@@ -957,10 +957,7 @@ var SPOTS = {
 var SPOT_LINKS = {
   hq:[{x:'💬 LINKERS Slack 열기', h:SL.home}],
   meet:[{x:'💬 LINKERS Slack 열기', h:SL.home}],
-  sports:[{x:'💬 #스포츠분석앱 채널 열기', h:SL.sports}],
-  coffee:[{x:'💬 #중고딩-커피챗 채널 열기', h:SL.coffee}],
-  viral:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}],
-  yt:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}],
+  sports:[], coffee:[], viral:[], yt:[],
   pickle:[],
   lounge:[]
 };
@@ -2033,7 +2030,7 @@ function liveHeadline(){
   if(!LIVE.at) return '실시간 동기화<br>대기 중이에요';
   var n = liveActiveCount();
   if(n > 0) return n + '개 파트가<br>최근 움직였어요';
-  return '지금은 조용해요<br>최근 6시간 새 보고 없음';
+  return '최근 6시간<br>새 보고는 없었어요';
 }
 function liveActiveCount(){
   var n = 0;
@@ -2195,7 +2192,7 @@ function liveMsgList(ch, limit){
     t.textContent = [liveWhen(m.at), (m.at ? liveAgo(m.at) : '')].filter(Boolean).join(' · ');
     var x = document.createElement('span');
     x.className = 'm';
-    x.textContent = m.text || '';
+    x.textContent = liveShort(m.text || '', 150);
     li.appendChild(t);
     li.appendChild(x);
     ul.appendChild(li);
@@ -2267,9 +2264,11 @@ function liveRowCard(ch, msgLimit){
   head.appendChild(chip);
   body.appendChild(head);
 
-  var p = document.createElement('p');
-  p.textContent = ch.ok ? (ch.summary || '아직 메시지가 없어요') : ('Slack에서 채널을 읽지 못했어요 (' + (ch.error || 'error') + ')');
-  body.appendChild(p);
+  if(!ch.ok){
+    var pe = document.createElement('p');
+    pe.textContent = 'Slack에서 채널을 읽지 못했어요 (' + (ch.error || 'error') + ')';
+    body.appendChild(pe);
+  }
 
   if(ch.ok){
     body.appendChild(liveMeta([
@@ -2408,7 +2407,6 @@ function renderStatusLive(){
         ch.latest_at ? liveAgo(ch.latest_at) : '',
         ((ch.messages || []).length ? '최근 메시지 ' + ch.messages.length + '건' : '')
       ]));
-      card.appendChild(liveMsgList(ch, 2));
     }
 
     var links = document.createElement('div');
@@ -2441,6 +2439,7 @@ function renderSheetLive(key){
     sp.textContent = '⚙️ Worker를 연결하면 이 자리에 Slack 최근 메시지가 와요.';
     li.appendChild(sp);
     ul.appendChild(li);
+    if(isPart && SL[key]) links.appendChild(liveLink('💬 Slack 채널 열기', SL[key], true));
     return;
   }
   if(!LIVE.at){
@@ -2483,7 +2482,7 @@ function renderSheetLive(key){
     t.textContent = (isRoom ? item.ch.name + ' · ' : '') + when;
     var x = document.createElement('span');
     x.className = 'm';
-    x.textContent = item.m.text || '';
+    x.textContent = liveShort(item.m.text || '', 220);
     li.appendChild(t);
     li.appendChild(x);
     ul.appendChild(li);
