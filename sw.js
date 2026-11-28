@@ -1,13 +1,21 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v11: 아이콘 이중 테두리 제거 — 캔버스를 매트 블랙(#1A1918)으로 꽉 채우고 크림 창+스타버스트만
-        가운데 60%로 축소(바깥 스쿼클 윤곽/모서리 음영 삭제). manifest·link 아이콘 ?v=11.
-   v10: 앱 아이콘을 매트 블랙 스쿼클 + 웜 크림 + 8각 스타버스트 아이콘으로 교체(v9의 금색 왕관 → 새 이미지).
-        상단 헤더 아이콘·manifest·apple-touch-icon 를 icon-192/512(+maskable) 로 통일하고 ?v=10 으로 캐시 무효화.
-        — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v11';
+   v12: 앱 아이콘을 흰 종이를 찢고 나온 인물 포트레이트로 교체(스쿼클 회색 테두리 제거·풀블리드
+        흰 종이 + 개구부·인물 80.5% 안전영역). 오피스 맵을 2048px HD(assets/office-hd.webp)로
+        교체(확대해도 선명), 대표실에 5만원권 현금 다발 추가, 지도 핀치/더블탭 확대 +
+        캐릭터 표시/숨김 토글 지원. 캐시 이름을 v12 로 올림.
+   v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
+var CACHE = 'linkers-office-v12';
+var PRECACHE = ['assets/office-hd.webp?v=12', 'icon-192.png?v=12', 'icon-512.png?v=12'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return Promise.all(PRECACHE.map(function (u) {
+        return c.add(u).catch(function () { /* 개별 실패는 무시 */ });
+      }));
+    })
+  );
 });
 
 self.addEventListener('activate', function (event) {
