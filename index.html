@@ -1955,6 +1955,7 @@ document.getElementById('cfgSave').addEventListener('click', function(){
   renderOrders();
   closeCfg();
   orderStatus('ok', url ? '⚡ Worker 연결을 저장했어요. 이제 지시가 Slack으로 바로 올라가요.' : '연결을 해봤어요. 지시는 이 기기에 저장돼요.');
+  if(typeof loadLive === 'function'){ loadLive(true); }   /* 연결 상태가 바뀌면 현황도 바로 다시 */
 });
 document.getElementById('cfgTestBtn').addEventListener('click', function(){
   var test = document.getElementById('cfgTest');
