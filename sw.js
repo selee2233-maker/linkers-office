@@ -1,6 +1,6 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v4: 비서실 구조 개편(대표실·가운데 홀·분리된 대회의실·라운지) — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v4';
+   v5: 돌아다니는 미니 비서 캐릭터 + 대표실 작업 지시창 — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
+var CACHE = 'linkers-office-v5';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
