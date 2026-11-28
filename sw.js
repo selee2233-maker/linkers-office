@@ -1,9 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v9: 앱을 열 때마다(새로고침·포그라운드 복귀) Worker GET /live 로 4개 파트 실제 Slack 현황을
-       불러와 오피스 맵·회의실·작업실·비서현황·바텀시트를 덮어쓴다.
-       11/28 낮 고정 문구(D1 토큰·Cloudflare 토큰 설정 열기 등)는 제거.
-       — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v9';
+   v10: 앱 아이콘을 매트 블랙 스쿼클 + 웜 크림 + 8각 스타버스트 아이콘으로 교체(v9의 금색 왕관 → 새 이미지).
+        상단 헤더 아이콘·manifest·apple-touch-icon 를 icon-192/512(+maskable) 로 통일하고 ?v=10 으로 캐시 무효화.
+        — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
+var CACHE = 'linkers-office-v10';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
