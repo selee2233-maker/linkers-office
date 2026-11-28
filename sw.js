@@ -1,6 +1,7 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v6: 전담 비서 할 일을 Worker로 Slack(#비서실-리마인드)에 함께 기록 — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v6';
+   v7: 📝 할 일을 Slack #비서실-할일 과 동기화하고 완료(삭제)까지 처리 + 오피스 일러스트 리뉴얼
+       — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
+var CACHE = 'linkers-office-v7';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
