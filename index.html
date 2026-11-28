@@ -245,7 +245,36 @@
   .next-box ul li::before{background:var(--green);}
   .next-box ul li{color:#4A3A28;}
   .tail{font-size:11px;color:#A2937F;text-align:center;padding:14px 8px 4px;letter-spacing:-0.1px;}
-  /* ---------- PWA(standalone) ---------- */
+  /* ---------- 해결 화면 바로가기 ---------- */
+.act-row{
+  display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;
+  border-top:1px dashed #EFE3D2;
+}
+a.act-btn,
+a.next-link{
+  display:flex;align-items:center;gap:8px;text-decoration:none;
+  background:#fff;border:1px solid #E7D9C6;border-radius:13px;padding:10px 12px;
+  font-size:12.5px;font-weight:800;color:var(--brown);letter-spacing:-0.3px;line-height:1.35;
+  box-shadow:var(--shadow-soft);transition:transform .12s ease, background .18s ease;
+}
+a.act-btn .lb,
+a.next-link .lb{min-width:0;flex:1 1 auto;word-break:keep-all;overflow-wrap:anywhere;}
+a.act-btn .go,
+a.next-link .go{
+  margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;color:#8A6B48;
+  background:#FAF3E8;border-radius:999px;padding:3px 8px;white-space:nowrap;
+}
+a.act-btn.primary{background:var(--brown);border-color:var(--brown);color:#fff;
+  box-shadow:0 6px 14px rgba(107,66,38,.22);}
+a.act-btn.primary .go{background:rgba(255,255,255,.20);color:#FFF8EE;}
+a.act-btn:active,
+a.next-link:active{transform:scale(.98);}
+a.next-link{margin-top:9px;font-size:12.3px;}
+.next-box ul li{display:flex;flex-direction:column;align-items:stretch;}
+.solve-actions{display:flex;flex-direction:column;gap:8px;}
+.solve-actions[hidden]{display:none;}
+.solve-actions h4{margin-top:20px;}
+/* ---------- PWA(standalone) ---------- */
   @media (display-mode: standalone){
     .app{padding-top:calc(18px + env(safe-area-inset-top,0px));}
     body{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));}
@@ -320,6 +349,11 @@
         <p>16:00 WKBL <b>우리은행 vs 하나은행</b> 초안(pg-20261128-1507) 올라옴 — 15:50 확인 전까지 ✅ 필요.</p>
         <p>14:00 BNK vs KB스타즈 초안(pg-20261128-1313)은 앱에 반영 완료.</p>
         <p>승인 반영 루틴(12:46)은 <b>Cloudflare D1 토큰</b> 문제로 저장소를 못 읽어 대기 중.</p>
+        <div class="act-row">
+          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5/p1795839251465979?thread_ts=1795838864.355739" target="_blank" rel="noopener noreferrer"><span class="lb">💬 초안 스레드 열어서 ✅ 달기</span><span class="go">열기 ↗</span></a>
+          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #스포츠분석앱 채널 열기</span><span class="go">열기 ↗</span></a>
+          <a class="act-btn" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer"><span class="lb">☁️ Cloudflare 토큰 설정 열기</span><span class="go">열기 ↗</span></a>
+        </div>
       </div>
     </div>
 
@@ -332,6 +366,10 @@
         </div>
         <p>제보 3건 v3(화산 → 급식 → 시험) 카드 5장 인스타 업로드 완료(AI 레이블 켬, Threads 공유).</p>
         <p>릴스는 첫 화면을 훅으로 바꾼 수정본(<b>11/28릴스용.mp4</b>)으로 폰에서 다시 올리는 일만 남음.</p>
+        <div class="act-row">
+          <a class="act-btn primary" href="https://www.instagram.com/joong.go.ding/" target="_blank" rel="noopener noreferrer"><span class="lb">📱 인스타(@joong.go.ding) 열기</span><span class="go">열기 ↗</span></a>
+          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CMD8YTWK0" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #중고딩-커피챗 채널 열기</span><span class="go">열기 ↗</span></a>
+        </div>
       </div>
     </div>
 
@@ -344,6 +382,9 @@
         </div>
         <p>with 님의 <b>“mp3 file”</b> 메시지에 실제 첨부가 빠져 있어 선곡이 막혀 있어요.</p>
         <p>선곡 기준·공유 방식·영상 아이디어 정리 문서 4건은 채널에 올라가 있고, 대표님 결정만 남았어요.</p>
+        <div class="act-row">
+          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHX53QJQ1" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #바이럴마케팅 채널 열기</span><span class="go">열기 ↗</span></a>
+        </div>
       </div>
     </div>
 
@@ -356,6 +397,9 @@
         </div>
         <p>영상 1개 = 스레드 1개, [소재]→[기획]→[대본]→[검수]→[업로드]. 대표님 ✅ 없이는 업로드하지 않아요.</p>
         <p>오늘 새로 올라온 소재는 없고, 다음 소재 제안을 기다리는 중이에요.</p>
+        <div class="act-row">
+          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHP1G1C1H" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #유튜브제작 채널 열기</span><span class="go">열기 ↗</span></a>
+        </div>
       </div>
     </div>
     <div class="tail">Slack 기록 기준 · 11/28 16:40 확인</div>
@@ -431,6 +475,10 @@
       <p class="desc" style="margin-top:10px">오늘 초안 2건 · 반영 1건 · 승인 대기 1건(16:00 우리은행전)</p>
       <div class="meter"><i style="width:75%"></i></div>
       <div class="kv"><span>진행률 75%</span><span>막힌 곳: D1 토큰</span><span>다음 확인 매시 30분</span></div>
+      <div class="act-row">
+          <a class="act-btn primary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer"><span class="lb">☁️ Cloudflare 토큰 설정 열기</span><span class="go">열기 ↗</span></a>
+          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5/p1795839251465979?thread_ts=1795838864.355739" target="_blank" rel="noopener noreferrer"><span class="lb">💬 초안 스레드 열어서 ✅ 달기</span><span class="go">열기 ↗</span></a>
+      </div>
     </div>
 
     <div class="card">
@@ -441,6 +489,10 @@
       <p class="desc" style="margin-top:10px">카드 5장 게시 완료 · 릴스 수정본 재업로드만 남음</p>
       <div class="meter"><i style="width:82%"></i></div>
       <div class="kv"><span>진행률 82%</span><span>오늘 콘텐츠 3건</span><span>폰 작업 1건</span></div>
+      <div class="act-row">
+          <a class="act-btn primary" href="https://www.instagram.com/joong.go.ding/" target="_blank" rel="noopener noreferrer"><span class="lb">📱 인스타(@joong.go.ding) 열기</span><span class="go">열기 ↗</span></a>
+          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CMD8YTWK0" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #중고딩-커피챗 채널 열기</span><span class="go">열기 ↗</span></a>
+      </div>
     </div>
 
     <div class="card">
@@ -451,6 +503,9 @@
       <p class="desc" style="margin-top:10px">선곡 기준 문서 4건 정리 · mp3 첨부 누락으로 선곡 회의 멈춤</p>
       <div class="meter"><i style="width:45%"></i></div>
       <div class="kv"><span>진행률 45%</span><span>결정 대기 3건</span><span>첨부 누락 1건</span></div>
+      <div class="act-row">
+          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHX53QJQ1" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #바이럴마케팅 채널 열기</span><span class="go">열기 ↗</span></a>
+      </div>
     </div>
 
     <div class="card">
@@ -461,6 +516,9 @@
       <p class="desc" style="margin-top:10px">채널 규칙 정리 완료 · 새 소재 승인을 기다리는 중</p>
       <div class="meter"><i style="width:30%"></i></div>
       <div class="kv"><span>진행률 30%</span><span>소재 0건</span><span>✅ 승인 게이트</span></div>
+      <div class="act-row">
+          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHP1G1C1H" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #유튜브제작 채널 열기</span><span class="go">열기 ↗</span></a>
+      </div>
     </div>
     <div class="tail">진행률은 오늘 보고 기준 피클이 정리한 값이에요</div>
   </section>
@@ -498,6 +556,7 @@
   <ul id="sheetToday"></ul>
   <h4>다음 할 일</h4>
   <div class="next-box"><ul id="sheetNext"></ul></div>
+  <div class="solve-actions" id="sheetActions" hidden></div>
 </div>
 
 <script>
@@ -523,6 +582,18 @@ motionBtn.addEventListener('click', function(){
   motionBtn.textContent = motionOn ? '✨ 움직임 ON' : '✨ 움직임 OFF';
 });
 
+/* ---------- 해결 화면 바로가기 주소 (Slack LINKERS · 인스타 · Cloudflare) ---------- */
+var SL = {
+  home:'https://linkers-nit9724.slack.com/',
+  sports:'https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5',
+  draft:'https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5/p1795839251465979?thread_ts=1795838864.355739',
+  coffee:'https://linkers-nit9724.slack.com/archives/C0CMD8YTWK0',
+  viral:'https://linkers-nit9724.slack.com/archives/C0CHX53QJQ1',
+  yt:'https://linkers-nit9724.slack.com/archives/C0CHP1G1C1H'
+};
+var IG_URL = 'https://www.instagram.com/joong.go.ding/';
+var CF_URL = 'https://dash.cloudflare.com/';
+
 /* ---------- 파트별 현황 데이터 (2026-11-28 기준) ---------- */
 var SPOTS = {
   hq: {
@@ -534,9 +605,12 @@ var SPOTS = {
       '중고딩-커피챗 카드 5장은 인스타에 올라갔고, 릴스만 수정본으로 다시 올리면 돼요.'
     ],
     next:[
-      '클라우드 환경 CLOUDFLARE_API_TOKEN을 실제 D1 토큰으로 교체',
-      '릴스 재업로드 후 스토리 공유까지 확인',
-      '바이럴마케팅 mp3 첨부 누락 풀기'
+      { t:'클라우드 환경 CLOUDFLARE_API_TOKEN을 실제 D1 토큰으로 교체',
+        l:[{x:'☁️ Cloudflare 토큰 설정 열기', h:CF_URL}] },
+      { t:'릴스 재업로드 후 스토리 공유까지 확인',
+        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
+      { t:'바이럴마케팅 mp3 첨부 누락 풀기',
+        l:[{x:'💬 #바이럴마케팅 열기', h:SL.viral}] }
     ]
   },
   meet: {
@@ -549,9 +623,12 @@ var SPOTS = {
       '유튜브제작: 새 소재 없음 · ✅ 승인 게이트 유지.'
     ],
     next:[
-      '15:50 확인 전까지 16:00 경기 초안 ✅ 여부 결정',
-      '릴스 파일(11/28릴스용.mp4) 폰 업로드',
-      'mp3 파일 다시 받기'
+      { t:'15:50 확인 전까지 16:00 경기 초안 ✅ 여부 결정',
+        l:[{x:'💬 초안 스레드 열어서 ✅ 달기', h:SL.draft}] },
+      { t:'릴스 파일(11/28릴스용.mp4) 폰 업로드',
+        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
+      { t:'mp3 파일 다시 받기',
+        l:[{x:'💬 #바이럴마케팅 열기', h:SL.viral}] }
     ]
   },
   sports: {
@@ -563,9 +640,12 @@ var SPOTS = {
       '승인 반영 루틴(12:46)은 CLOUDFLARE_API_TOKEN이 자리 채움 글자로 남아 D1 저장소에 연결하지 못했어요.'
     ],
     next:[
-      '클라우드 환경에 D1 토큰 넣기',
-      '초안 댓글에 ✅ 달면 매시 30분·50분 루틴이 앱에 반영',
-      '경기 당일 명단(김단비·진안) 다시 확인'
+      { t:'클라우드 환경에 D1 토큰 넣기',
+        l:[{x:'☁️ Cloudflare 토큰 설정 열기', h:CF_URL}] },
+      { t:'초안 댓글에 ✅ 달면 매시 30분·50분 루틴이 앱에 반영',
+        l:[{x:'💬 초안 스레드 열어서 ✅ 달기', h:SL.draft}] },
+      { t:'경기 당일 명단(김단비·진안) 다시 확인',
+        l:[{x:'💬 #스포츠분석앱 채널 열기', h:SL.sports}] }
     ]
   },
   coffee: {
@@ -577,9 +657,12 @@ var SPOTS = {
       '오전 시안(NBA·게임·고고학)은 대표님 요청으로 올리지 않았어요.'
     ],
     next:[
-      '폰에서 기존 릴스 지우고 “11/28릴스용.mp4”로 다시 올리기(AI 레이블 켜기)',
-      '스토리는 게시글 공유로 올리기',
-      '다음 제보 링크 대기'
+      { t:'폰에서 기존 릴스 지우고 “11/28릴스용.mp4”로 다시 올리기(AI 레이블 켜기)',
+        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
+      { t:'스토리는 게시글 공유로 올리기',
+        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
+      { t:'다음 제보 링크 대기',
+        l:[{x:'💬 #중고딩-커피챗 채널 열기', h:SL.coffee}] }
     ]
   },
   viral: {
@@ -591,9 +674,12 @@ var SPOTS = {
       '‘슬픈초대장’ A/B안과 ‘거북이의 비행기’ 브리프는 대표님 선택을 기다리는 중이에요.'
     ],
     next:[
-      'mp3 파일 다시 요청하기',
-      '곡 2~3개로 콘셉트 3개씩 시안 만들기',
-      'A안/B안 선택 받기'
+      { t:'mp3 파일 다시 요청하기',
+        l:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}] },
+      { t:'곡 2~3개로 콘셉트 3개씩 시안 만들기',
+        l:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}] },
+      { t:'A안/B안 선택 받기',
+        l:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}] }
     ]
   },
   yt: {
@@ -605,9 +691,12 @@ var SPOTS = {
       '오늘 새로 올라온 소재는 없어요.'
     ],
     next:[
-      '다음 소재 1건 올리기',
-      '기획안 검토 후 대본으로 넘기기',
-      '업로드 전 ✅ 받기'
+      { t:'다음 소재 1건 올리기',
+        l:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}] },
+      { t:'기획안 검토 후 대본으로 넘기기',
+        l:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}] },
+      { t:'업로드 전 ✅ 받기',
+        l:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}] }
     ]
   },
   lounge: {
@@ -619,9 +708,31 @@ var SPOTS = {
     ],
     next:[
       '커피 한 잔 하고 지휘실에서 승인 1건 처리하기',
-      '긴 하루였으면 메모 탭에 내일 할 일만 남겨두기'
+      { t:'긴 하루였으면 메모 탭에 내일 할 일만 남겨두기',
+        l:[{x:'💬 LINKERS Slack 열기', h:SL.home}] }
     ]
   }
+};
+
+/* ---------- 파트별 해결 화면 바로가기 ---------- */
+var SPOT_LINKS = {
+  hq:[{x:'💬 LINKERS Slack 열기', h:SL.home}],
+  meet:[
+    {x:'💬 LINKERS Slack 열기', h:SL.home},
+    {x:'💬 스포츠분석앱 초안 스레드', h:SL.draft}
+  ],
+  sports:[
+    {x:'💬 초안 스레드 열어서 ✅ 달기', h:SL.draft},
+    {x:'💬 #스포츠분석앱 채널 열기', h:SL.sports},
+    {x:'☁️ Cloudflare 토큰 설정 열기', h:CF_URL}
+  ],
+  coffee:[
+    {x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL},
+    {x:'💬 #중고딩-커피챗 채널 열기', h:SL.coffee}
+  ],
+  viral:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}],
+  yt:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}],
+  lounge:[]
 };
 
 /* ---------- 바텀시트 ---------- */
@@ -633,6 +744,23 @@ function chipTone(text){
 var sheet = document.getElementById('sheet');
 var backdrop = document.getElementById('backdrop');
 var lastFocus = null;
+
+function makeLink(link, className){
+  var a = document.createElement('a');
+  a.className = className;
+  a.href = link.h;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  var lb = document.createElement('span');
+  lb.className = 'lb';
+  lb.textContent = link.x;
+  var go = document.createElement('span');
+  go.className = 'go';
+  go.textContent = '열기 ↗';
+  a.appendChild(lb);
+  a.appendChild(go);
+  return a;
+}
 
 function openSheet(key){
   var s = SPOTS[key];
@@ -660,11 +788,30 @@ function openSheet(key){
 
   var next = document.getElementById('sheetNext');
   next.innerHTML = '';
-  s.next.forEach(function(t){
+  s.next.forEach(function(item){
+    if(typeof item === 'string'){ item = { t:item }; }
     var li = document.createElement('li');
-    li.textContent = t;
+    var txt = document.createElement('span');
+    txt.textContent = item.t;
+    li.appendChild(txt);
+    (item.l || []).forEach(function(link){
+      li.appendChild(makeLink(link, 'next-link'));
+    });
     next.appendChild(li);
   });
+
+  var actions = document.getElementById('sheetActions');
+  actions.innerHTML = '';
+  var spotLinks = SPOT_LINKS[key] || [];
+  actions.hidden = spotLinks.length === 0;
+  if(spotLinks.length){
+    var actTitle = document.createElement('h4');
+    actTitle.textContent = '해결 화면 바로가기';
+    actions.appendChild(actTitle);
+    spotLinks.forEach(function(link, i){
+      actions.appendChild(makeLink(link, 'act-btn' + (i === 0 ? ' primary' : '')));
+    });
+  }
 
   lastFocus = document.activeElement;
   sheet.classList.add('show');
