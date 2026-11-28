@@ -580,6 +580,43 @@
     .app{padding-top:calc(18px + env(safe-area-inset-top,0px));}
     body{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));}
   }
+  /* ---------- 오피스 맵 / 실시간 배지 ---------- */
+  .fb-dot{position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;
+    background:#64748B;box-shadow:0 0 0 2px rgba(8,13,24,.88);}
+  .fb[data-live="active"] .fb-dot{background:#34D399;box-shadow:0 0 8px rgba(52,211,153,.95),0 0 0 2px rgba(8,13,24,.88);}
+  .fb[data-live="block"] .fb-dot{background:#FB923C;box-shadow:0 0 8px rgba(251,146,60,.95),0 0 0 2px rgba(8,13,24,.88);}
+  .fb[data-live="block"]{border-color:rgba(251,146,60,.6);}
+  .map-live{
+    margin:2px 4px 8px;padding:8px 11px;border-radius:12px;
+    background:rgba(99,102,241,.12);border:1px solid rgba(129,140,248,.24);
+    font-size:11.5px;font-weight:700;color:#C7D2FE;line-height:1.5;letter-spacing:-0.2px;
+  }
+  .map-live.warn{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.3);color:#FECDD3;}
+  .map-live b{color:#F1F5F9;}
+
+  /* ---------- 실시간(Slack) 현황 카드 ---------- */
+  .live-h{margin:20px 4px 9px;font-size:13px;font-weight:800;color:var(--txt-2);letter-spacing:-0.2px;}
+  .live-msgs{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .live-msgs li{background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:12px;padding:8px 10px;}
+  .live-msgs .t{display:block;font-size:10.5px;font-weight:800;color:#93A4BE;letter-spacing:-0.2px;}
+  .live-msgs .m{display:block;margin-top:3px;font-size:12.3px;color:var(--txt);line-height:1.55;letter-spacing:-0.2px;
+    word-break:keep-all;overflow-wrap:anywhere;}
+  .live-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .live-links a{
+    display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:7px 10px;
+    font-size:11.8px;font-weight:800;color:#E0E7FF;letter-spacing:-0.2px;
+  }
+  .live-links a.primary{background:rgba(99,102,241,.24);border-color:rgba(129,140,248,.4);color:#E0E7FF;}
+  .live-empty-card p{margin:4px 0 0;font-size:12.5px;color:var(--txt-2);line-height:1.6;}
+  .live-block{margin-top:14px;padding-top:4px;}
+  .live-block[hidden]{display:none;}
+  .live-block h4{margin-top:16px;}
+  .live-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}
+  .live-meta span{
+    background:rgba(255,255,255,.055);border:1px solid var(--line-soft);border-radius:10px;padding:5px 9px;
+    font-size:11.5px;font-weight:700;color:var(--txt-2);letter-spacing:-0.2px;
+  }
 </style>
 </head>
 <body>
@@ -606,13 +643,13 @@
   <section class="panel is-active" id="panel-map">
     <div class="card">
       <span class="label">👑 LINKERS 비서실 본부</span>
-      <h2>대표님, 4개 파트가<br>대기 중이에요</h2>
-      <p class="desc">방이나 배지를 눌러 보세요. 파트별 최근 보고와 진행 상황을 바로 볼 수 있어요.</p>
+      <h2 id="mapHead">실시간 동기화<br>대기 중이에요</h2>
+      <p class="desc" id="mapDesc">방이나 배지를 눌러 보세요. 파트별 Slack 최신 보고를 바로 볼 수 있어요.</p>
     </div>
 
     <div class="pills">
       <button class="pill on" id="motionBtn">✨ 움직임 ON</button>
-      <button class="pill static"><span class="gdot"></span>4개 파트 가동</button>
+      <button class="pill static" id="livePill" type="button"><span class="gdot"></span>실시간 동기화 대기 중</button>
       <button class="pill static">👥 피클 외 4파트</button>
     </div>
 
@@ -628,7 +665,8 @@
         <button class="fb" data-key="yt" style="left:72%;top:63%;animation-delay:1.8s">🎬 유튜브제작</button>
         <button class="fb" data-key="lounge" style="left:74%;top:76%;animation-delay:2.2s">☕ 라운지</button>
       </div>
-      <div class="map-cap">방·파트 배지를 탭하면 오늘(11/28) 기준 진행 현황이 열려요</div>
+      <div class="map-live" id="mapLive" hidden></div>
+      <div class="map-cap">배지를 탭하면 Slack 실시간 현황이 열려요</div>
     </div>
 
     <!-- ================= 대표실 작업 지시 ================= -->
@@ -666,75 +704,15 @@
   <!-- ================= 회의실 ================= -->
   <section class="panel" id="panel-meet">
     <div class="card">
-      <span class="label">💬 회의실 · 11월 28일</span>
-      <h2>오늘 Slack에서<br>결정할 것들</h2>
-      <p class="desc">LINKERS 워크스페이스의 주요 안건과 결정을 파트별로 모았어요.</p>
+      <span class="label" id="meetLabel">💬 회의실 · 실시간</span>
+      <h2>Slack에서<br>오간 최신 이야기</h2>
+      <p class="desc">4개 파트 채널의 최신 메시지를 Slack에서 그대로 가져와 시간순으로 보여드려요.</p>
     </div>
 
-    <div class="row-card">
-      <div class="ico">🏀</div>
-      <div class="body">
-        <div class="row-head">
-          <h3>#스포츠분석앱</h3>
-          <span class="chip wait">승인 대기</span>
-        </div>
-        <p>16:00 WKBL <b>우리은행 vs 하나은행</b> 초안(pg-20261128-1507) 올라옴 — 15:50 확인 전까지 ✅ 필요.</p>
-        <p>14:00 BNK vs KB스타즈 초안(pg-20261128-1313)은 앱에 반영 완료.</p>
-        <p>승인 반영 루틴(12:46)은 <b>Cloudflare D1 토큰</b> 문제로 저장소를 못 읽어 대기 중.</p>
-        <div class="act-row">
-          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5/p1795839251465979?thread_ts=1795838864.355739" target="_blank" rel="noopener noreferrer"><span class="lb">💬 초안 스레드 열어서 ✅ 달기</span><span class="go">열기 ↗</span></a>
-          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #스포츠분석앱 채널 열기</span><span class="go">열기 ↗</span></a>
-          <a class="act-btn" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer"><span class="lb">☁️ Cloudflare 토큰 설정 열기</span><span class="go">열기 ↗</span></a>
-        </div>
-      </div>
+    <div id="meetLive" class="live-list">
+      <div class="row-card live-empty-card"><div class="ico">🛰️</div><div class="body"><div class="row-head"><h3>실시간 동기화 대기 중</h3></div><p>Slack 최신 메시지를 불러오는 중이에요.</p></div></div>
     </div>
-
-    <div class="row-card">
-      <div class="ico">☕</div>
-      <div class="body">
-        <div class="row-head">
-          <h3>#중고딩-커피챗</h3>
-          <span class="chip done">게시 완료</span>
-        </div>
-        <p>제보 3건 v3(화산 → 급식 → 시험) 카드 5장 인스타 업로드 완료(AI 레이블 켬, Threads 공유).</p>
-        <p>릴스는 첫 화면을 훅으로 바꾼 수정본(<b>11/28릴스용.mp4</b>)으로 폰에서 다시 올리는 일만 남음.</p>
-        <div class="act-row">
-          <a class="act-btn primary" href="https://www.instagram.com/joong.go.ding/" target="_blank" rel="noopener noreferrer"><span class="lb">📱 인스타(@joong.go.ding) 열기</span><span class="go">열기 ↗</span></a>
-          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CMD8YTWK0" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #중고딩-커피챗 채널 열기</span><span class="go">열기 ↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="row-card">
-      <div class="ico">📣</div>
-      <div class="body">
-        <div class="row-head">
-          <h3>#바이럴마케팅</h3>
-          <span class="chip warn">확인 필요</span>
-        </div>
-        <p>with 님의 <b>“mp3 file”</b> 메시지에 실제 첨부가 빠져 있어 선곡이 막혀 있어요.</p>
-        <p>선곡 기준·공유 방식·영상 아이디어 정리 문서 4건은 채널에 올라가 있고, 대표님 결정만 남았어요.</p>
-        <div class="act-row">
-          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHX53QJQ1" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #바이럴마케팅 채널 열기</span><span class="go">열기 ↗</span></a>
-        </div>
-      </div>
-    </div>
-
-    <div class="row-card">
-      <div class="ico">🎬</div>
-      <div class="body">
-        <div class="row-head">
-          <h3>#유튜브제작</h3>
-          <span class="chip idle">대기</span>
-        </div>
-        <p>영상 1개 = 스레드 1개, [소재]→[기획]→[대본]→[검수]→[업로드]. 대표님 ✅ 없이는 업로드하지 않아요.</p>
-        <p>오늘 새로 올라온 소재는 없고, 다음 소재 제안을 기다리는 중이에요.</p>
-        <div class="act-row">
-          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHP1G1C1H" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #유튜브제작 채널 열기</span><span class="go">열기 ↗</span></a>
-        </div>
-      </div>
-    </div>
-    <div class="tail">Slack 기록 기준 · 11/28 16:40 확인</div>
+    <div class="tail" id="meetTail">⚙️ Worker를 연결하면 Slack 최신 메시지가 여기에 바로 와요</div>
   </section>
 
   <!-- ================= 작업실 ================= -->
@@ -744,6 +722,9 @@
       <h2>매일 돌아가는<br>정기 루틴</h2>
       <p class="desc">대표님이 따로 챙기지 않아도 피클이 정해진 시각에 처리해요.</p>
     </div>
+
+    <h4 class="live-h">🛰️ 파트 실시간 상태</h4>
+    <div id="workLive" class="live-list"></div>
 
     <div class="row-card">
       <div class="ico">☀️</div>
@@ -794,65 +775,13 @@
   <!-- ================= 비서현황 ================= -->
   <section class="panel" id="panel-status">
     <div class="card">
-      <span class="label">📊 비서현황 · 11월 28일</span>
-      <h2>4개 파트 중<br>2개가 살아 움직여요</h2>
-      <p class="desc">오늘 보고된 진행률과 걸림돌을 한눈에 정리했어요.</p>
+      <span class="label" id="statusLabel">📊 비서현황 · 실시간</span>
+      <h2 id="statusHead">실시간 동기화<br>대기 중이에요</h2>
+      <p class="desc" id="statusDesc">4개 파트의 실제 최신 상태와 마지막 업데이트 시각을 보여드려요.</p>
     </div>
 
-    <div class="card">
-      <div class="status-top">
-        <span class="mini-label">🏀 스포츠분석앱</span>
-        <span class="chip done">가동 중</span>
-      </div>
-      <p class="desc" style="margin-top:10px">오늘 초안 2건 · 반영 1건 · 승인 대기 1건(16:00 우리은행전)</p>
-      <div class="meter"><i style="width:75%"></i></div>
-      <div class="kv"><span>진행률 75%</span><span>막힌 곳: D1 토큰</span><span>다음 확인 매시 30분</span></div>
-      <div class="act-row">
-          <a class="act-btn primary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer"><span class="lb">☁️ Cloudflare 토큰 설정 열기</span><span class="go">열기 ↗</span></a>
-          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5/p1795839251465979?thread_ts=1795838864.355739" target="_blank" rel="noopener noreferrer"><span class="lb">💬 초안 스레드 열어서 ✅ 달기</span><span class="go">열기 ↗</span></a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="status-top">
-        <span class="mini-label">☕ 중고딩-커피챗</span>
-        <span class="chip done">가동 중</span>
-      </div>
-      <p class="desc" style="margin-top:10px">카드 5장 게시 완료 · 릴스 수정본 재업로드만 남음</p>
-      <div class="meter"><i style="width:82%"></i></div>
-      <div class="kv"><span>진행률 82%</span><span>오늘 콘텐츠 3건</span><span>폰 작업 1건</span></div>
-      <div class="act-row">
-          <a class="act-btn primary" href="https://www.instagram.com/joong.go.ding/" target="_blank" rel="noopener noreferrer"><span class="lb">📱 인스타(@joong.go.ding) 열기</span><span class="go">열기 ↗</span></a>
-          <a class="act-btn" href="https://linkers-nit9724.slack.com/archives/C0CMD8YTWK0" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #중고딩-커피챗 채널 열기</span><span class="go">열기 ↗</span></a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="status-top">
-        <span class="mini-label">📣 바이럴마케팅</span>
-        <span class="chip wait">대기</span>
-      </div>
-      <p class="desc" style="margin-top:10px">선곡 기준 문서 4건 정리 · mp3 첨부 누락으로 선곡 회의 멈춤</p>
-      <div class="meter"><i style="width:45%"></i></div>
-      <div class="kv"><span>진행률 45%</span><span>결정 대기 3건</span><span>첨부 누락 1건</span></div>
-      <div class="act-row">
-          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHX53QJQ1" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #바이럴마케팅 채널 열기</span><span class="go">열기 ↗</span></a>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="status-top">
-        <span class="mini-label">🎬 유튜브제작</span>
-        <span class="chip idle">대기</span>
-      </div>
-      <p class="desc" style="margin-top:10px">채널 규칙 정리 완료 · 새 소재 승인을 기다리는 중</p>
-      <div class="meter"><i style="width:30%"></i></div>
-      <div class="kv"><span>진행률 30%</span><span>소재 0건</span><span>✅ 승인 게이트</span></div>
-      <div class="act-row">
-          <a class="act-btn primary" href="https://linkers-nit9724.slack.com/archives/C0CHP1G1C1H" target="_blank" rel="noopener noreferrer"><span class="lb">💬 #유튜브제작 채널 열기</span><span class="go">열기 ↗</span></a>
-      </div>
-    </div>
-    <div class="tail">진행률은 오늘 보고 기준 피클이 정리한 값이에요</div>
+    <div id="statusLive" class="live-list"></div>
+    <div class="tail" id="statusTail">Slack 실시간 · 불러오는 중</div>
   </section>
 
   <!-- ================= 메모 ================= -->
@@ -917,6 +846,11 @@
     <button class="x" id="sheetClose" aria-label="닫기">✕</button>
   </div>
   <div class="sheet-chips" id="sheetChips"></div>
+  <div class="live-block" id="sheetLive" hidden>
+    <h4>🛰️ Slack 최근 메시지</h4>
+    <ul class="live-msgs" id="sheetLiveMsgs"></ul>
+    <div class="live-links" id="sheetLiveLinks"></div>
+  </div>
   <div class="todo-block" id="sheetTodoBlock" hidden>
     <h4>🎩 전담 비서 · 할 일 <span class="todo-sync" id="sheetTodoSync"></span> <button type="button" class="todo-refresh" id="sheetTodoRefresh" aria-label="Slack 할 일 새로고침">🔄</button></h4>
     <form class="todo-form" id="sheetTodoForm" autocomplete="off">
@@ -926,10 +860,10 @@
     <p class="todo-note" id="sheetTodoNote" hidden></p>
     <ul class="todo-list" id="sheetTodos"></ul>
   </div>
-  <h4>오늘 현황</h4>
+  <h4 id="sheetTodayH">오늘 현황</h4>
   <ul id="sheetToday"></ul>
-  <h4>다음 할 일</h4>
-  <div class="next-box"><ul id="sheetNext"></ul></div>
+  <h4 id="sheetNextH">다음 할 일</h4>
+  <div class="next-box" id="sheetNextBox"><ul id="sheetNext"></ul></div>
   <div class="solve-actions" id="sheetActions" hidden></div>
 </div>
 
@@ -944,6 +878,7 @@ document.querySelectorAll('.tab').forEach(function(btn){
     if(panel){ panel.classList.add('is-active'); }
     window.scrollTo({top:0,behavior:'smooth'});
     if(btn.dataset.tab === 'memo' && typeof loadRemoteTodos === 'function'){ loadRemoteTodos(); }
+    if(typeof loadLive === 'function'){ loadLive(); }
   });
 });
 
@@ -958,123 +893,40 @@ motionBtn.addEventListener('click', function(){
   setCrewMotion(motionOn);
 });
 
-/* ---------- 해결 화면 바로가기 주소 (Slack LINKERS · 인스타 · Cloudflare) ---------- */
+/* ---------- Slack 바로가기 주소 ---------- */
 var SL = {
   home:'https://linkers-nit9724.slack.com/',
   sports:'https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5',
-  draft:'https://linkers-nit9724.slack.com/archives/C0CKXUCD9T5/p1795839251465979?thread_ts=1795838864.355739',
   coffee:'https://linkers-nit9724.slack.com/archives/C0CMD8YTWK0',
   viral:'https://linkers-nit9724.slack.com/archives/C0CHX53QJQ1',
   yt:'https://linkers-nit9724.slack.com/archives/C0CHP1G1C1H'
 };
 var IG_URL = 'https://www.instagram.com/joong.go.ding/';
-var CF_URL = 'https://dash.cloudflare.com/';
 
-/* ---------- 파트별 현황 데이터 (2026-11-28 기준) ---------- */
+/* ---------- 방·파트 기본 정보 (실제 최신 현황은 GET /live 로 채운다) ---------- */
 var SPOTS = {
   hq: {
     icon:'👑', title:'대표실', sub:'대표님 집무실 · 4개 파트 조율',
-    chips:['🟢 가동 중','승인 대기 1건'],
-    today:[
-      '스포츠분석앱 16:00 WKBL 우리은행 vs 하나은행 초안(pg-20261128-1507, 15:07 작성)이 승인을 기다려요.',
-      'BNK vs KB스타즈 초안(pg-20261128-1313)은 앱 반영까지 끝났어요.',
-      '중고딩-커피챗 카드 5장은 인스타에 올라갔고, 릴스만 수정본으로 다시 올리면 돼요.'
-    ],
+    chips:['🛰️ Slack 실시간'],
+    today:[],
     next:[
-      { t:'클라우드 환경 CLOUDFLARE_API_TOKEN을 실제 D1 토큰으로 교체',
-        l:[{x:'☁️ Cloudflare 토큰 설정 열기', h:CF_URL}] },
-      { t:'릴스 재업로드 후 스토리 공유까지 확인',
-        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
-      { t:'바이럴마케팅 mp3 첨부 누락 풀기',
-        l:[{x:'💬 #바이럴마케팅 열기', h:SL.viral}] }
+      { t:'파트 배지를 눌러 그 파트의 Slack 최근 메시지 확인하기',
+        l:[{x:'💬 LINKERS Slack 열기', h:SL.home}] }
     ]
   },
   meet: {
-    icon:'🏛️', title:'대회의실', sub:'오늘의 안건 · 결정 사항',
-    chips:['안건 4건','승인 대기 1건'],
-    today:[
-      '스포츠분석앱: 경기 전 초안 2건, 그중 1건 반영 완료 · 16:00 경기분 승인 대기.',
-      '중고딩-커피챗: 제보 3건 v3 게시 완료(AI 레이블), 릴스 재업로드 대기.',
-      '바이럴마케팅: with 님 “mp3 file” 첨부 누락 확인.',
-      '유튜브제작: 새 소재 없음 · ✅ 승인 게이트 유지.'
-    ],
+    icon:'🏛️', title:'대회의실', sub:'4개 파트 최신 메시지',
+    chips:['🛰️ Slack 실시간'],
+    today:[],
     next:[
-      { t:'15:50 확인 전까지 16:00 경기 초안 ✅ 여부 결정',
-        l:[{x:'💬 초안 스레드 열어서 ✅ 달기', h:SL.draft}] },
-      { t:'릴스 파일(11/28릴스용.mp4) 폰 업로드',
-        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
-      { t:'mp3 파일 다시 받기',
-        l:[{x:'💬 #바이럴마케팅 열기', h:SL.viral}] }
+      { t:'회의실 탭에서 4개 채널 타임라인 보기',
+        l:[{x:'💬 LINKERS Slack 열기', h:SL.home}] }
     ]
   },
-  sports: {
-    icon:'🏀', title:'스포츠분석앱', sub:'#스포츠분석앱 · NBA·KBL·WKBL',
-    chips:['🟢 가동 중','반영 1건','승인 대기 1건'],
-    today:[
-      '14:00 BNK vs KB스타즈: pg-20261128-1313 반영 완료 — 앱을 당겨서 새로고침하면 보여요.',
-      '16:00 우리은행 vs 하나은행: pg-20261128-1507 초안, 15:07 분석 기준 명단 확인까지 마침.',
-      '승인 반영 루틴(12:46)은 CLOUDFLARE_API_TOKEN이 자리 채움 글자로 남아 D1 저장소에 연결하지 못했어요.'
-    ],
-    next:[
-      { t:'클라우드 환경에 D1 토큰 넣기',
-        l:[{x:'☁️ Cloudflare 토큰 설정 열기', h:CF_URL}] },
-      { t:'초안 댓글에 ✅ 달면 매시 30분·50분 루틴이 앱에 반영',
-        l:[{x:'💬 초안 스레드 열어서 ✅ 달기', h:SL.draft}] },
-      { t:'경기 당일 명단(김단비·진안) 다시 확인',
-        l:[{x:'💬 #스포츠분석앱 채널 열기', h:SL.sports}] }
-    ]
-  },
-  coffee: {
-    icon:'☕', title:'중고딩-커피챗', sub:'#중고딩-커피챗 · 제보 콘텐츠',
-    chips:['🟢 게시 완료','폰 작업 1건'],
-    today:[
-      '제보 3건 v3(화산 → 급식 → 시험) 카드 5장 인스타 업로드 완료 · AI 레이블·Threads 공유 켬.',
-      '릴스는 첫 화면을 훅(화산 사진 + 질문)으로 바꾼 약 37초 수정본이 나왔어요.',
-      '오전 시안(NBA·게임·고고학)은 대표님 요청으로 올리지 않았어요.'
-    ],
-    next:[
-      { t:'폰에서 기존 릴스 지우고 “11/28릴스용.mp4”로 다시 올리기(AI 레이블 켜기)',
-        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
-      { t:'스토리는 게시글 공유로 올리기',
-        l:[{x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL}] },
-      { t:'다음 제보 링크 대기',
-        l:[{x:'💬 #중고딩-커피챗 채널 열기', h:SL.coffee}] }
-    ]
-  },
-  viral: {
-    icon:'📣', title:'바이럴마케팅', sub:'#바이럴마케팅 · 음원 바이럴',
-    chips:['🟡 확인 필요','첨부 누락 1건'],
-    today:[
-      'with 님의 “mp3 file” 메시지에 실제 파일이 붙어 있지 않아요.',
-      '선곡 기준(공유할 사람·이유 6가지), AI 영상 아이디어, 공유 방식 정리 문서 4건은 채널에 올라가 있어요.',
-      '‘슬픈초대장’ A/B안과 ‘거북이의 비행기’ 브리프는 대표님 선택을 기다리는 중이에요.'
-    ],
-    next:[
-      { t:'mp3 파일 다시 요청하기',
-        l:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}] },
-      { t:'곡 2~3개로 콘셉트 3개씩 시안 만들기',
-        l:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}] },
-      { t:'A안/B안 선택 받기',
-        l:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}] }
-    ]
-  },
-  yt: {
-    icon:'🎬', title:'유튜브제작', sub:'#유튜브제작 · 쇼츠·영상',
-    chips:['⚪ 대기','소재 0건'],
-    today:[
-      '영상 1개 = 스레드 1개 규칙, [소재] → [기획] → [대본] → [검수] → [업로드] 단계로 진행해요.',
-      '재원·서원이 소재와 검수를 맡고, 대표님 ✅ 없이는 업로드하지 않아요.',
-      '오늘 새로 올라온 소재는 없어요.'
-    ],
-    next:[
-      { t:'다음 소재 1건 올리기',
-        l:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}] },
-      { t:'기획안 검토 후 대본으로 넘기기',
-        l:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}] },
-      { t:'업로드 전 ✅ 받기',
-        l:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}] }
-    ]
-  },
+  sports: { icon:'🏀', title:'스포츠분석앱', sub:'#스포츠분석앱 · NBA·KBL·WKBL', chips:[], today:[], next:[] },
+  coffee: { icon:'☕', title:'중고딩-커피챗', sub:'#중고딩-커피챗 · 제보 콘텐츠', chips:[], today:[], next:[] },
+  viral:  { icon:'📣', title:'바이럴마케팅', sub:'#바이럴마케팅 · 음원 바이럴', chips:[], today:[], next:[] },
+  yt:     { icon:'🎬', title:'유튜브제작', sub:'#유튜브제작 · 쇼츠·영상', chips:[], today:[], next:[] },
   pickle: {
     icon:'🎩', title:'전담 비서 피클', sub:'할 일·리마인드 담당 · 대표님 전용',
     chips:['🎩 대기 중','리마인드 담당'],
@@ -1091,11 +943,10 @@ var SPOTS = {
     icon:'☕', title:'라운지', sub:'잠깐 쉬어가는 자리',
     chips:['조용해요'],
     today:[
-      '오늘은 파트 보고만 오갔어요. 라운지에는 새 소식이 없어요.',
-      '4개 파트가 각자 자리에서 대기 중이에요.'
+      '라운지에는 새 소식이 없어요. 파트 소식은 Slack에서 실시간으로 가져와요.'
     ],
     next:[
-      '커피 한 잔 하고 대표실에서 승인 1건 처리하기',
+      '커피 한 잔 하고 대표실에서 할 일 하나 처리하기',
       { t:'긴 하루였으면 메모 탭에 내일 할 일만 남겨두기',
         l:[{x:'💬 LINKERS Slack 열기', h:SL.home}] }
     ]
@@ -1105,21 +956,12 @@ var SPOTS = {
 /* ---------- 파트별 해결 화면 바로가기 ---------- */
 var SPOT_LINKS = {
   hq:[{x:'💬 LINKERS Slack 열기', h:SL.home}],
-  meet:[
-    {x:'💬 LINKERS Slack 열기', h:SL.home},
-    {x:'💬 스포츠분석앱 초안 스레드', h:SL.draft}
-  ],
-  sports:[
-    {x:'💬 초안 스레드 열어서 ✅ 달기', h:SL.draft},
-    {x:'💬 #스포츠분석앱 채널 열기', h:SL.sports},
-    {x:'☁️ Cloudflare 토큰 설정 열기', h:CF_URL}
-  ],
-  coffee:[
-    {x:'📱 인스타(@joong.go.ding) 열기', h:IG_URL},
-    {x:'💬 #중고딩-커피챗 채널 열기', h:SL.coffee}
-  ],
+  meet:[{x:'💬 LINKERS Slack 열기', h:SL.home}],
+  sports:[{x:'💬 #스포츠분석앱 채널 열기', h:SL.sports}],
+  coffee:[{x:'💬 #중고딩-커피챗 채널 열기', h:SL.coffee}],
   viral:[{x:'💬 #바이럴마케팅 채널 열기', h:SL.viral}],
   yt:[{x:'💬 #유튜브제작 채널 열기', h:SL.yt}],
+  pickle:[],
   lounge:[]
 };
 
@@ -1153,6 +995,7 @@ function makeLink(link, className){
 function openSheet(key){
   var s = SPOTS[key];
   if(!s) return;
+  CURRENT_SHEET = key;
   document.getElementById('sheetIcon').textContent = s.icon;
   document.getElementById('sheetTitle').textContent = s.title;
   document.getElementById('sheetSub').textContent = s.sub;
@@ -1168,7 +1011,8 @@ function openSheet(key){
 
   var chips = document.getElementById('sheetChips');
   chips.innerHTML = '';
-  s.chips.forEach(function(c){
+  var chipList = (typeof liveChips === 'function' && liveChips(key)) || s.chips || [];
+  chipList.forEach(function(c){
     var el = document.createElement('span');
     el.className = 'chip' + chipTone(c);
     el.textContent = c;
@@ -1182,6 +1026,8 @@ function openSheet(key){
     li.textContent = t;
     today.appendChild(li);
   });
+  var todayH = document.getElementById('sheetTodayH');
+  if(todayH) todayH.hidden = s.today.length === 0;
 
   var next = document.getElementById('sheetNext');
   next.innerHTML = '';
@@ -1196,6 +1042,12 @@ function openSheet(key){
     });
     next.appendChild(li);
   });
+  var nextH = document.getElementById('sheetNextH');
+  var nextBox = document.getElementById('sheetNextBox');
+  if(nextH) nextH.hidden = s.next.length === 0;
+  if(nextBox) nextBox.hidden = s.next.length === 0;
+
+  if(typeof renderSheetLive === 'function') renderSheetLive(key);
 
   var actions = document.getElementById('sheetActions');
   actions.innerHTML = '';
@@ -1400,10 +1252,7 @@ setCrewMotion(true);
 
 /* ---------- 메모 (localStorage) ---------- */
 var MEMO_KEY = 'linkers-office-memos-v1';
-var DEFAULT_MEMOS = [
-  { id:'d1', text:'폰에서 릴스 “11/28릴스용.mp4”로 다시 올리기 (AI 레이블 켜기)', at:'11/28 16:40' },
-  { id:'d2', text:'클라우드 환경 CLOUDFLARE_API_TOKEN → 실제 D1 토큰으로 교체', at:'11/28 16:40' }
-];
+var DEFAULT_MEMOS = [];   /* 예전 11/28 고정 메모는 두지 않는다 — 대표님이 적은 것만 남긴다 */
 
 function loadMemos(){
   try{
@@ -2135,6 +1984,552 @@ document.getElementById('cfgTestBtn').addEventListener('click', function(){
 
 renderOrders();
 loadRemoteTodos();
+</script>
+<script>
+
+/* ================= 🛰️ Slack 실시간 현황 (GET /live) =================
+   앱이 열릴 때 · 새로고침 · 포그라운드 복귀 · 탭 전환 때 Worker /live 를 불러
+   오피스 맵·회의실·작업실·비서현황·바텀시트를 실제 Slack 최신 메시지로 덮어쓴다. */
+var LIVE = { channels: [], at: 0, error: '', loading: false, loaded: false };
+var LIVE_MIN_GAP = 20000;            /* 같은 화면에서 20초 안에 두 번 부르지 않음 */
+var LIVE_ICON = { sports:'🏀', coffee:'☕', viral:'📣', yt:'🎬' };
+var LIVE_PARTS = ['sports','coffee','viral','yt'];
+var CURRENT_SHEET = '';
+
+function liveFor(part){
+  for(var i=0;i<LIVE.channels.length;i++){
+    if(LIVE.channels[i] && LIVE.channels[i].part === part) return LIVE.channels[i];
+  }
+  return null;
+}
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function liveWhen(iso){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return (d.getMonth()+1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function liveAgo(iso){
+  if(!iso) return '';
+  var t = new Date(iso).getTime();
+  if(isNaN(t)) return '';
+  var min = Math.round(Math.max(0, (Date.now() - t)) / 60000);
+  if(min < 1) return '방금';
+  if(min < 60) return min + '분 전';
+  var hr = Math.round(min / 60);
+  if(hr < 24) return hr + '시간 전';
+  return Math.round(hr / 24) + '일 전';
+}
+function liveShort(text, max){
+  var t = String(text || '');
+  return t.length > max ? t.slice(0, max).trim() + '…' : t;
+}
+function liveFresh(iso){
+  if(!iso) return false;
+  var t = new Date(iso).getTime();
+  return !isNaN(t) && (Date.now() - t) < 6 * 3600 * 1000;   /* 최근 6시간 = 가동 중 */
+}
+function liveHeadline(){
+  if(!LIVE.at) return '실시간 동기화<br>대기 중이에요';
+  var n = liveActiveCount();
+  if(n > 0) return n + '개 파트가<br>최근 움직였어요';
+  return '지금은 조용해요<br>최근 6시간 새 보고 없음';
+}
+function liveActiveCount(){
+  var n = 0;
+  LIVE.channels.forEach(function(ch){ if(ch && ch.ok && liveFresh(ch.latest_at)) n++; });
+  return n;
+}
+/* 바텀시트 칩 — 실제 상태가 있으면 그걸로 대체 */
+function liveChips(part){
+  var ch = liveFor(part);
+  if(!ch || !ch.ok) return null;
+  var out = [ch.has_blocker ? '확인 필요' : '가동 중'];
+  if(ch.latest_at) out.push(liveAgo(ch.latest_at));
+  return out;
+}
+
+function loadLive(force){
+  var cfg = loadCfg();
+  if(!cfg.url){
+    LIVE.channels = []; LIVE.at = 0; LIVE.loaded = false; LIVE.error = '';
+    renderLiveAll();
+    return;
+  }
+  if(LIVE.loading) return;
+  if(!force && LIVE.at && (Date.now() - LIVE.at) < LIVE_MIN_GAP) return;
+  LIVE.loading = true;
+  renderLiveBadge();
+  workerFetch(cfg, '/live', { method:'GET' }).then(function(r){
+    return r.text().then(function(t){
+      var j = null;
+      try{ j = JSON.parse(t); }catch(e){}
+      return { ok:r.ok, status:r.status, body:j };
+    });
+  }).then(function(res){
+    LIVE.loading = false;
+    if(res.ok && res.body && res.body.ok && Array.isArray(res.body.channels)){
+      LIVE.channels = res.body.channels;
+      LIVE.at = Date.now();
+      LIVE.error = '';
+      LIVE.loaded = true;
+    } else {
+      LIVE.error = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
+    }
+    renderLiveAll();
+  }).catch(function(err){
+    LIVE.loading = false;
+    LIVE.error = (err && err.message) || '네트워크';
+    renderLiveAll();
+  });
+}
+
+function renderLiveAll(){
+  renderLiveBadge();
+  renderMapLive();
+  renderMeetLive();
+  renderWorkLive();
+  renderStatusLive();
+  if(CURRENT_SHEET && document.getElementById('sheet').classList.contains('show')) renderSheetLive(CURRENT_SHEET);
+  renderCrewWords();
+}
+
+function renderLiveBadge(){
+  var pill = document.getElementById('livePill');
+  if(pill){
+    if(!loadCfg().url) pill.textContent = '⚙️ Worker 미연결';
+    else if(LIVE.loading && !LIVE.at) pill.textContent = '🔄 Slack 확인 중…';
+    else if(LIVE.at) pill.textContent = '🔄 실시간 동기화 · ' + liveWhen(new Date(LIVE.at).toISOString());
+    else if(LIVE.error) pill.textContent = '⚠️ 실시간 연결 실패';
+    else pill.textContent = '실시간 동기화 대기 중';
+  }
+  var badges = document.querySelectorAll('.fb');
+  for(var i=0;i<badges.length;i++){
+    var b = badges[i];
+    var key = b.dataset.key;
+    if(LIVE_PARTS.indexOf(key) === -1) continue;
+    var ch = liveFor(key);
+    var dot = b.querySelector('.fb-dot');
+    if(!dot){
+      dot = document.createElement('i');
+      dot.className = 'fb-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      b.appendChild(dot);
+    }
+    if(!ch || !ch.ok) b.dataset.live = 'idle';
+    else if(ch.has_blocker) b.dataset.live = 'block';
+    else b.dataset.live = liveFresh(ch.latest_at) ? 'active' : 'idle';
+    b.title = (ch && ch.summary ? ch.name + ' · ' + ch.summary : '');
+  }
+}
+
+/* 오피스 맵 — 상단 문구 + 최신 한 줄 */
+function renderMapLive(){
+  var el = document.getElementById('mapLive');
+  var head = document.getElementById('mapHead');
+  var desc = document.getElementById('mapDesc');
+  if(head) head.innerHTML = liveHeadline();
+  if(desc && LIVE.at) desc.textContent = '배지를 누르면 그 파트의 Slack 최근 메시지와 채널 바로가기가 열려요.';
+  if(!el) return;
+
+  el.innerHTML = '';
+  el.className = 'map-live';
+  el.hidden = false;
+
+  var cfg = loadCfg();
+  if(!cfg.url){
+    el.textContent = '⚙️ Worker를 연결하면 4개 파트의 Slack 최신 현황이 실시간으로 표시돼요.';
+    return;
+  }
+  if(LIVE.error && !LIVE.at){
+    el.className = 'map-live warn';
+    el.textContent = '⚠️ Slack 실시간 연결 실패 — ' + LIVE.error + ' (⚙️에서 Worker 주소·비밀값을 확인하세요)';
+    return;
+  }
+  if(!LIVE.at){
+    el.textContent = '🔄 Slack 실시간 동기화 대기 중…';
+    return;
+  }
+
+  var line = document.createElement('div');
+  var b = document.createElement('b');
+  b.textContent = liveWhen(new Date(LIVE.at).toISOString());
+  line.appendChild(document.createTextNode('🛰️ 실시간 동기화 · '));
+  line.appendChild(b);
+  line.appendChild(document.createTextNode(' 기준'));
+  el.appendChild(line);
+
+  var best = null;
+  LIVE.channels.forEach(function(ch){
+    if(ch && ch.ok && ch.latest_at && (!best || String(ch.latest_at) > String(best.latest_at))) best = ch;
+  });
+  if(best){
+    var l2 = document.createElement('div');
+    l2.style.marginTop = '3px';
+    l2.textContent = '가장 최근: ' + (LIVE_ICON[best.part] || '') + ' ' + best.name + ' · '
+      + liveAgo(best.latest_at) + ' · ' + liveShort(best.summary, 34);
+    el.appendChild(l2);
+  }
+}
+
+/* 공통 조각 */
+function liveMeta(parts){
+  var box = document.createElement('div');
+  box.className = 'live-meta';
+  (parts || []).forEach(function(t){
+    if(!t) return;
+    var sp = document.createElement('span');
+    sp.textContent = t;
+    box.appendChild(sp);
+  });
+  return box;
+}
+function liveMsgList(ch, limit){
+  var ul = document.createElement('ul');
+  ul.className = 'live-msgs';
+  var msgs = ((ch && ch.messages) || []).slice(0, limit || 3);
+  msgs.forEach(function(m){
+    var li = document.createElement('li');
+    var t = document.createElement('span');
+    t.className = 't';
+    t.textContent = [liveWhen(m.at), (m.at ? liveAgo(m.at) : '')].filter(Boolean).join(' · ');
+    var x = document.createElement('span');
+    x.className = 'm';
+    x.textContent = m.text || '';
+    li.appendChild(t);
+    li.appendChild(x);
+    ul.appendChild(li);
+  });
+  if(!msgs.length){
+    var li = document.createElement('li');
+    var x = document.createElement('span');
+    x.className = 'm';
+    x.textContent = '아직 메시지가 없어요.';
+    li.appendChild(x);
+    ul.appendChild(li);
+  }
+  return ul;
+}
+function liveLink(label, href, primary){
+  var a = document.createElement('a');
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.className = primary ? 'primary' : '';
+  a.textContent = label;
+  return a;
+}
+function liveEmptyCard(text, icon){
+  var card = document.createElement('div');
+  card.className = 'row-card live-empty-card';
+  var ic = document.createElement('div');
+  ic.className = 'ico';
+  ic.textContent = icon || '🛰️';
+  var body = document.createElement('div');
+  body.className = 'body';
+  var head = document.createElement('div');
+  head.className = 'row-head';
+  var h3 = document.createElement('h3');
+  h3.textContent = '실시간 동기화 대기 중';
+  head.appendChild(h3);
+  body.appendChild(head);
+  var p = document.createElement('p');
+  p.textContent = text;
+  body.appendChild(p);
+  card.appendChild(ic);
+  card.appendChild(body);
+  return card;
+}
+function liveTailText(){
+  if(!loadCfg().url) return '⚙️ Worker를 연결하면 Slack 최신 메시지가 여기에 바로 와요';
+  if(LIVE.error && !LIVE.at) return '⚠️ Slack 실시간 연결 실패 — ' + LIVE.error;
+  if(!LIVE.at) return '🔄 Slack 실시간 동기화 대기 중…';
+  return 'Slack 실시간 · ' + liveWhen(new Date(LIVE.at).toISOString()) + ' 기준';
+}
+
+/* 회의실 — 4개 채널 타임라인 카드 */
+function liveRowCard(ch, msgLimit){
+  var card = document.createElement('div');
+  card.className = 'row-card';
+  var ic = document.createElement('div');
+  ic.className = 'ico';
+  ic.textContent = LIVE_ICON[ch.part] || '🏷️';
+  var body = document.createElement('div');
+  body.className = 'body';
+  var head = document.createElement('div');
+  head.className = 'row-head';
+  var h3 = document.createElement('h3');
+  h3.textContent = ch.name || ch.part;
+  var chip = document.createElement('span');
+  chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : ' done') : ' idle');
+  chip.textContent = ch.ok ? (ch.has_blocker ? '확인 필요' : (liveFresh(ch.latest_at) ? '가동 중' : '최근 보고')) : '연결 오류';
+  head.appendChild(h3);
+  head.appendChild(chip);
+  body.appendChild(head);
+
+  var p = document.createElement('p');
+  p.textContent = ch.ok ? (ch.summary || '아직 메시지가 없어요') : ('Slack에서 채널을 읽지 못했어요 (' + (ch.error || 'error') + ')');
+  body.appendChild(p);
+
+  if(ch.ok){
+    body.appendChild(liveMeta([
+      '마지막 업데이트 ' + (liveWhen(ch.latest_at) || '—'),
+      ch.latest_at ? liveAgo(ch.latest_at) : '',
+      ((ch.messages || []).length ? '최근 메시지 ' + ch.messages.length + '건' : '')
+    ]));
+    body.appendChild(liveMsgList(ch, msgLimit || 3));
+  }
+
+  var links = document.createElement('div');
+  links.className = 'live-links';
+  if(ch.url) links.appendChild(liveLink('💬 ' + (ch.name || 'Slack 채널') + ' 열기', ch.url, true));
+  body.appendChild(links);
+
+  card.appendChild(ic);
+  card.appendChild(body);
+  return card;
+}
+
+function renderMeetLive(){
+  var box = document.getElementById('meetLive');
+  if(!box) return;
+  box.innerHTML = '';
+  var label = document.getElementById('meetLabel');
+  if(label) label.textContent = '💬 회의실 · ' + (LIVE.at ? liveWhen(new Date(LIVE.at).toISOString()) : '실시간');
+  var tail = document.getElementById('meetTail');
+  if(tail) tail.textContent = liveTailText();
+
+  var cfg = loadCfg();
+  if(!cfg.url){ box.appendChild(liveEmptyCard('⚙️ Worker를 연결하면 4개 채널의 최신 메시지가 여기로 와요.', '🛰️')); return; }
+  if(LIVE.error && !LIVE.at){ box.appendChild(liveEmptyCard('Slack 실시간 연결 실패 — ' + LIVE.error, '⚠️')); return; }
+  if(!LIVE.at){ box.appendChild(liveEmptyCard('Slack 최신 메시지를 불러오는 중이에요.', '🔄')); return; }
+
+  LIVE.channels.forEach(function(ch){ box.appendChild(liveRowCard(ch, 3)); });
+}
+
+/* 작업실 — 파트별 실제 최신 상태 요약 */
+function renderWorkLive(){
+  var box = document.getElementById('workLive');
+  if(!box) return;
+  box.innerHTML = '';
+  var cfg = loadCfg();
+  if(!cfg.url){ box.appendChild(liveEmptyCard('⚙️ Worker를 연결하면 파트별 최신 상태가 여기로 와요.', '🛰️')); return; }
+  if(LIVE.error && !LIVE.at){ box.appendChild(liveEmptyCard('Slack 실시간 연결 실패 — ' + LIVE.error, '⚠️')); return; }
+  if(!LIVE.at){ box.appendChild(liveEmptyCard('Slack 최신 상태를 불러오는 중이에요.', '🔄')); return; }
+
+  LIVE.channels.forEach(function(ch){
+    var card = document.createElement('div');
+    card.className = 'row-card';
+    var ic = document.createElement('div');
+    ic.className = 'ico';
+    ic.textContent = LIVE_ICON[ch.part] || '🏷️';
+    var body = document.createElement('div');
+    body.className = 'body';
+    var head = document.createElement('div');
+    head.className = 'row-head';
+    var h3 = document.createElement('h3');
+    h3.textContent = (ch.name || ch.part) + (ch.has_blocker ? ' · 확인 필요' : '');
+    var chip = document.createElement('span');
+    chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : ' done') : ' idle');
+    chip.textContent = ch.ok ? (liveFresh(ch.latest_at) ? '가동 중' : '대기') : '연결 오류';
+    head.appendChild(h3);
+    head.appendChild(chip);
+    body.appendChild(head);
+
+    var p = document.createElement('p');
+    p.textContent = ch.ok ? (ch.summary || '아직 메시지가 없어요') : ('채널을 읽지 못했어요 (' + (ch.error || 'error') + ')');
+    body.appendChild(p);
+    if(ch.ok) body.appendChild(liveMeta(['마지막 업데이트 ' + (liveWhen(ch.latest_at) || '—'), ch.latest_at ? liveAgo(ch.latest_at) : '']));
+
+    var links = document.createElement('div');
+    links.className = 'live-links';
+    if(ch.url) links.appendChild(liveLink('💬 ' + (ch.name || 'Slack 채널') + ' 열기', ch.url, false));
+    body.appendChild(links);
+
+    card.appendChild(ic);
+    card.appendChild(body);
+    box.appendChild(card);
+  });
+}
+
+/* 비서현황 — 실제 blocker가 있을 때만 막힌 곳을 알린다 */
+function renderStatusLive(){
+  var box = document.getElementById('statusLive');
+  var head = document.getElementById('statusHead');
+  var desc = document.getElementById('statusDesc');
+  var tail = document.getElementById('statusTail');
+  var label = document.getElementById('statusLabel');
+  if(label) label.textContent = '📊 비서현황 · ' + (LIVE.at ? liveWhen(new Date(LIVE.at).toISOString()) : '실시간');
+  if(!box) return;
+  box.innerHTML = '';
+
+  if(head) head.innerHTML = liveHeadline();
+  if(desc){
+    desc.textContent = LIVE.at
+      ? 'Slack 최신 메시지 기준 · 마지막 확인 ' + liveWhen(new Date(LIVE.at).toISOString())
+      : '4개 파트의 실제 최신 상태와 마지막 업데이트 시각을 보여드려요.';
+  }
+  if(tail) tail.textContent = liveTailText();
+
+  var cfg = loadCfg();
+  if(!cfg.url){ box.appendChild(liveEmptyCard('⚙️ Worker를 연결하면 파트별 실제 현황이 여기로 와요.', '🛰️')); return; }
+  if(LIVE.error && !LIVE.at){ box.appendChild(liveEmptyCard('Slack 실시간 연결 실패 — ' + LIVE.error, '⚠️')); return; }
+  if(!LIVE.at){ box.appendChild(liveEmptyCard('Slack 현황을 불러오는 중이에요.', '🔄')); return; }
+
+  LIVE.channels.forEach(function(ch){
+    var card = document.createElement('div');
+    card.className = 'card';
+
+    var top = document.createElement('div');
+    top.className = 'status-top';
+    var mini = document.createElement('span');
+    mini.className = 'mini-label';
+    mini.textContent = (LIVE_ICON[ch.part] || '') + ' ' + (ch.name || ch.part).replace(/^#/, '');
+    var chip = document.createElement('span');
+    chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : ' done') : ' idle');
+    chip.textContent = ch.ok ? (ch.has_blocker ? '확인 필요' : (liveFresh(ch.latest_at) ? '가동 중' : '대기')) : '연결 오류';
+    top.appendChild(mini);
+    top.appendChild(chip);
+    card.appendChild(top);
+
+    var p = document.createElement('p');
+    p.className = 'desc';
+    p.style.marginTop = '10px';
+    if(ch.ok){
+      p.textContent = ch.summary || '아직 메시지가 없어요';
+    } else {
+      p.textContent = 'Slack 채널을 읽지 못했어요 (' + (ch.error || 'error') + ')';
+    }
+    card.appendChild(p);
+
+    if(ch.ok){
+      card.appendChild(liveMeta([
+        '마지막 업데이트 ' + (liveWhen(ch.latest_at) || '—'),
+        ch.latest_at ? liveAgo(ch.latest_at) : '',
+        ((ch.messages || []).length ? '최근 메시지 ' + ch.messages.length + '건' : '')
+      ]));
+      card.appendChild(liveMsgList(ch, 2));
+    }
+
+    var links = document.createElement('div');
+    links.className = 'live-links';
+    if(ch.url) links.appendChild(liveLink('💬 ' + (ch.name || 'Slack 채널') + ' 열기', ch.url, true));
+    card.appendChild(links);
+
+    box.appendChild(card);
+  });
+}
+
+/* 바텀시트 — 최근 Slack 메시지 3건 + 채널 바로가기 */
+function renderSheetLive(key){
+  var block = document.getElementById('sheetLive');
+  var ul = document.getElementById('sheetLiveMsgs');
+  var links = document.getElementById('sheetLiveLinks');
+  if(!block || !ul || !links) return;
+  ul.innerHTML = '';
+  links.innerHTML = '';
+
+  var isPart = LIVE_PARTS.indexOf(key) !== -1;
+  var isRoom = (key === 'hq' || key === 'meet');
+  if(!isPart && !isRoom){ block.hidden = true; return; }
+  block.hidden = false;
+
+  if(!loadCfg().url){
+    var li = document.createElement('li');
+    var sp = document.createElement('span');
+    sp.className = 'm';
+    sp.textContent = '⚙️ Worker를 연결하면 이 자리에 Slack 최근 메시지가 와요.';
+    li.appendChild(sp);
+    ul.appendChild(li);
+    return;
+  }
+  if(!LIVE.at){
+    var li2 = document.createElement('li');
+    var sp2 = document.createElement('span');
+    sp2.className = 'm';
+    sp2.textContent = '🔄 Slack 최신 메시지를 불러오는 중이에요.';
+    li2.appendChild(sp2);
+    ul.appendChild(li2);
+    return;
+  }
+
+  var list = [];
+  if(isPart){
+    var ch = liveFor(key);
+    if(ch && ch.ok){
+      (ch.messages || []).slice(0, 3).forEach(function(m){ list.push({ ch: ch, m: m }); });
+    }
+  } else {
+    LIVE.channels.forEach(function(c){
+      if(!c || !c.ok || !(c.messages || []).length) return;
+      list.push({ ch: c, m: c.messages[0] });
+    });
+  }
+
+  if(!list.length){
+    var li3 = document.createElement('li');
+    var sp3 = document.createElement('span');
+    sp3.className = 'm';
+    sp3.textContent = '아직 Slack에 새 메시지가 없어요.';
+    li3.appendChild(sp3);
+    ul.appendChild(li3);
+  }
+
+  list.forEach(function(item){
+    var li = document.createElement('li');
+    var t = document.createElement('span');
+    t.className = 't';
+    var when = [liveWhen(item.m.at), (item.m.at ? liveAgo(item.m.at) : '')].filter(Boolean).join(' · ');
+    t.textContent = (isRoom ? item.ch.name + ' · ' : '') + when;
+    var x = document.createElement('span');
+    x.className = 'm';
+    x.textContent = item.m.text || '';
+    li.appendChild(t);
+    li.appendChild(x);
+    ul.appendChild(li);
+  });
+
+  var seen = {};
+  list.forEach(function(item){
+    var c = item.ch;
+    if(!c || !c.url || seen[c.part]) return;
+    seen[c.part] = true;
+    links.appendChild(liveLink('💬 ' + (c.name || 'Slack 채널') + ' 열기', c.url, true));
+  });
+  var rf = document.createElement('a');
+  rf.href = '#';
+  rf.textContent = '🔄 새로고침';
+  rf.addEventListener('click', function(e){
+    e.preventDefault();
+    loadLive(true);
+  });
+  links.appendChild(rf);
+}
+
+/* 캐릭터 말풍선 — 실제 요약으로 */
+function renderCrewWords(){
+  if(typeof charStates === 'undefined') return;
+  charStates.forEach(function(st){
+    var ch = liveFor(st.el.dataset.key);
+    if(!ch || !ch.ok) return;
+    var lines = [liveShort(ch.summary || '최근 보고 없음', 18)];
+    if(ch.latest_at) lines.push(liveAgo(ch.latest_at) + ' 보고');
+    if(ch.has_blocker) lines.unshift('확인 필요');
+    st.words = lines;
+    st.wi = 0;
+  });
+}
+
+/* 불러오기 트리거 */
+var livePillBtn = document.getElementById('livePill');
+if(livePillBtn) livePillBtn.addEventListener('click', function(){ loadLive(true); });
+document.addEventListener('visibilitychange', function(){
+  if(document.visibilityState === 'visible') loadLive(true);
+});
+window.addEventListener('focus', function(){ loadLive(); });
+window.addEventListener('online', function(){ loadLive(true); });
+
+loadLive(true);
 </script>
 <script>
 if ('serviceWorker' in navigator) {

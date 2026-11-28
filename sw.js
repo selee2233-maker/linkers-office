@@ -1,8 +1,9 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v8: 지시 대상을 🎩 전담 비서(피클) 하나로 통합 — 날짜·시간이 있으면 일정·리마인드,
-       없으면 할 일로 자동 저장
+   v9: 앱을 열 때마다(새로고침·포그라운드 복귀) Worker GET /live 로 4개 파트 실제 Slack 현황을
+       불러와 오피스 맵·회의실·작업실·비서현황·바텀시트를 덮어쓴다.
+       11/28 낮 고정 문구(D1 토큰·Cloudflare 토큰 설정 열기 등)는 제거.
        — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v8';
+var CACHE = 'linkers-office-v9';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
