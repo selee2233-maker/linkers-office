@@ -1021,6 +1021,23 @@ var mapZoom = { z: 1, tx: 0, ty: 0 };
     var r = stage.getBoundingClientRect();
     zoomTo(mapZoom.z > 1.01 ? 1 : 2, e.clientX - r.left, e.clientY - r.top);
   });
+
+  /* 데스크톱: 확대 상태에서 마우스로 끌어 이동 */
+  var mDown = null;
+  stage.addEventListener('mousedown', function(e){
+    if(mapZoom.z <= 1.01 || e.button !== 0) return;
+    if(e.target.closest('.fb, .char')) return;
+    mDown = { x: e.clientX, y: e.clientY };
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', function(e){
+    if(!mDown) return;
+    mapZoom.tx += e.clientX - mDown.x;
+    mapZoom.ty += e.clientY - mDown.y;
+    mDown.x = e.clientX; mDown.y = e.clientY;
+    clamp(); apply();
+  });
+  window.addEventListener('mouseup', function(){ mDown = null; });
   if(zBtn){ zBtn.addEventListener('click', function(){ zoomTo(mapZoom.z > 1.01 ? 1 : 2); }); }
   apply();
 })();
