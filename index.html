@@ -53,6 +53,7 @@
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
     padding-bottom:28px;
   }
   .app{max-width:520px;margin:0 auto;padding:18px 16px 8px;}
@@ -171,7 +172,7 @@
     position:absolute;transform:translate(-50%,-50%);
     background:rgba(12,18,32,.74);
     border:1px solid rgba(255,255,255,.20);border-radius:999px;
-    padding:6px 11px;font-size:11.5px;font-weight:800;color:#F1F5F9;letter-spacing:-0.3px;
+    padding:5px 9px;font-size:clamp(10px,2.75vw,11.5px);font-weight:800;color:#F1F5F9;letter-spacing:-0.3px;
     white-space:nowrap;cursor:pointer;font-family:inherit;
     box-shadow:0 8px 20px rgba(2,6,23,.6), inset 0 1px 0 rgba(255,255,255,.16);
     backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%);
@@ -412,7 +413,7 @@
         <button class="fb" data-key="hq" style="left:50%;top:11%;animation-delay:0s">🎯 지휘실</button>
         <button class="fb" data-key="meet" style="left:28%;top:33%;animation-delay:.5s">🏛️ 대회의실</button>
         <button class="fb" data-key="sports" style="left:43%;top:74%;animation-delay:1s">🏀 스포츠분석앱</button>
-        <button class="fb" data-key="coffee" style="left:14%;top:52%;animation-delay:1.5s">☕ 중고딩-커피챗</button>
+        <button class="fb" data-key="coffee" style="left:16%;top:52%;animation-delay:1.5s">☕ 중고딩-커피챗</button>
         <button class="fb hot" data-key="viral" style="left:82%;top:34%;animation-delay:.8s">📣 바이럴마케팅</button>
         <button class="fb" data-key="yt" style="left:79%;top:81%;animation-delay:1.8s">🎬 유튜브제작</button>
         <button class="fb" data-key="lounge" style="left:66%;top:59%;animation-delay:2.2s">☕ 라운지</button>
