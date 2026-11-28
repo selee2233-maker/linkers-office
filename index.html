@@ -500,6 +500,15 @@
   }
   .todo-form input::placeholder{color:#7C8AA3;font-weight:600;}
   .todo-form input:focus{outline:none;border-color:rgba(250,204,21,.55);box-shadow:0 0 0 3px rgba(250,204,21,.14);}
+  .todo-note{
+    margin:-2px 0 10px;font-size:11.5px;font-weight:700;letter-spacing:-0.2px;line-height:1.5;
+    padding:7px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.05);color:var(--txt-2);
+  }
+  .todo-note[hidden]{display:none;}
+  .todo-note.ok{color:#A7F3D0;border-color:rgba(52,211,153,.35);background:rgba(16,185,129,.12);}
+  .todo-note.err{color:#FCA5A5;border-color:rgba(248,113,113,.35);background:rgba(239,68,68,.12);}
+  .todo-note.busy{color:#FDE68A;border-color:rgba(250,204,21,.32);background:rgba(250,204,21,.1);}
   .todo-form button{
     flex:0 0 auto;border-radius:12px;border:1px solid rgba(255,255,255,.2);
     background:linear-gradient(150deg,#B45309,#F59E0B 60%,#FDE68A 165%);color:#1F1300;
@@ -854,11 +863,12 @@
 
     <div class="card memo-todo">
       <span class="label">🎩 전담 비서 · 할 일</span>
-      <p class="desc" style="margin-top:8px">지시창에서 🎩 전담 비서에게 보낸 할 일·리마인드가 여기 쌓여요. 체크하면 완료, ✕하면 삭제돼요.</p>
+      <p class="desc" style="margin-top:8px">지시창에서 🎩 전담 비서에게 보낸 할 일·리마인드가 여기 쌓여요. 체크하면 완료, ✕하면 삭제돼요. ⚙️ Worker 연결 시 Slack #비서실-리마인드에도 함께 기록돼요.</p>
       <form class="todo-form" id="memoTodoForm" autocomplete="off">
         <input id="memoTodoInput" type="text" maxlength="200" placeholder="예) 내일 10시 택배 반품 접수" aria-label="전담 비서 할 일 추가">
         <button type="submit">추가</button>
       </form>
+      <p class="todo-note" id="memoTodoNote" hidden></p>
       <ul class="todo-list" id="memoTodoList"></ul>
     </div>
 
@@ -903,6 +913,7 @@
       <input id="sheetTodoInput" type="text" maxlength="200" placeholder="할 일이나 리마인드를 한 줄로" aria-label="할 일 추가">
       <button type="submit">추가</button>
     </form>
+    <p class="todo-note" id="sheetTodoNote" hidden></p>
     <ul class="todo-list" id="sheetTodos"></ul>
   </div>
   <h4>오늘 현황</h4>
@@ -1524,7 +1535,7 @@ function renderOrders(){
   var cfg = loadCfg();
   var note = document.getElementById('orderNote');
   note.innerHTML = cfg.url
-    ? '⚡ Worker 연결됨 — 지시하면 선택한 Slack 채널에 바로 올라가요.'
+    ? '⚡ Worker 연결됨 — 지시하면 선택한 Slack 채널에 바로 올라가요. 🎩 전담 비서는 #비서실-리마인드에 기록돼요.'
     : 'Worker 미연결 — 지시는 이 기기에 저장·복사하고 Slack 채널을 열어요. ⚙️에서 Worker URL을 넣으면 바로 전송돼요.';
 
   var bar = document.getElementById('orderBar');
@@ -1671,11 +1682,10 @@ document.getElementById('orderForm').addEventListener('submit', function(e){
   var text = input.value.trim();
   if(!text){ input.focus(); return; }
 
-  /* 전담 비서 — 할 일·리마인드 목록에 바로 쌓기 */
+  /* 전담 비서 — 할 일·리마인드 목록에 바로 쌓기 (+ Worker 연결 시 Slack 기록) */
   if(part === 'pickle'){
-    addTodo(text);
+    addTodoAndNotify(text, null);
     input.value = '';
-    orderStatus('ok', '🎩 전담 비서에게 할 일로 등록했어요. 전담 비서 캐릭터나 메모 탭에서 확인·완료할 수 있어요.');
     return;
   }
 
@@ -1798,20 +1808,53 @@ function addTodo(text){
   saveTodos(list);
   renderTodos();
 }
-function bindTodoForm(formId, inputId){
+/* 전담 비서 할 일 — localStorage 저장 + Worker 연결 시 Slack #리마인드채널(part:pickle)에도 기록 */
+function todoNote(el, kind, msg){
+  if(!el) return;
+  if(!msg){ el.hidden = true; el.textContent = ''; el.className = 'todo-note'; return; }
+  el.hidden = false;
+  el.className = 'todo-note ' + (kind || 'busy');
+  el.textContent = msg;
+}
+function addTodoAndNotify(text, noteEl){
+  addTodo(text);
+  var cfg = loadCfg();
+  if(!cfg.url){
+    todoNote(noteEl, 'ok', '🎩 목록에 저장했어요 (정시 알림은 ⚙️ Worker 연결 시 작동)');
+    orderStatus('ok', '🎩 목록에 저장했어요 (정시 알림은 ⚙️ Worker 연결 시 작동)');
+    return;
+  }
+  todoNote(noteEl, 'busy', '⏳ 피클 알림으로 보내는 중…');
+  postCommand(cfg, 'pickle', text).then(function(res){
+    if(res.ok && res.body && res.body.ok){
+      todoNote(noteEl, 'ok', '🎩 할 일 등록 + 피클 알림 연동 완료!');
+      orderStatus('ok', '🎩 할 일 등록 + 피클 알림 연동 완료!');
+    } else {
+      var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
+      todoNote(noteEl, 'err', '🎩 목록에는 저장했어요. 피클 알림 전송은 실패했어요: ' + msg);
+      orderStatus('err', '🎩 목록에는 저장했어요. 피클 알림 전송은 실패했어요: ' + msg);
+    }
+  }).catch(function(err){
+    var msg = (err && err.message) || '네트워크';
+    todoNote(noteEl, 'err', '🎩 목록에는 저장했어요. Worker에 연결하지 못했어요(' + msg + ').');
+    orderStatus('err', '🎩 목록에는 저장했어요. Worker에 연결하지 못했어요(' + msg + ').');
+  });
+}
+function bindTodoForm(formId, inputId, noteId){
   var form = document.getElementById(formId);
   var input = document.getElementById(inputId);
+  var note = noteId ? document.getElementById(noteId) : null;
   if(!form || !input) return;
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var text = input.value.trim();
     if(!text) return;
-    addTodo(text);
+    addTodoAndNotify(text, note);
     input.value = '';
   });
 }
-bindTodoForm('sheetTodoForm', 'sheetTodoInput');
-bindTodoForm('memoTodoForm', 'memoTodoInput');
+bindTodoForm('sheetTodoForm', 'sheetTodoInput', 'sheetTodoNote');
+bindTodoForm('memoTodoForm', 'memoTodoInput', 'memoTodoNote');
 renderTodos();
 
 /* ---------- Worker 연결 설정 모달 ---------- */
