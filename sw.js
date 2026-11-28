@@ -1,11 +1,16 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v13: 오피스 맵을 전면 인테리어 리모델링 — 사무실 전체(대표실·대회의실·홀·라운지)에
+        웜 토프/차콜 직조 카페트, 가운데 4개 파트를 곡선형 Y 모듈러 워크스테이션
+        (오크 상판·패브릭 파티션·듀얼 모니터 암·데스크 램프·화분·메쉬 의자)으로 교체,
+        대표실은 매트 블랙·월넛 패널링 + 대리석 포인트 + 터프티드 가죽 소파 + 5만원권 다발.
+        배경에서는 로봇·글자·배지를 모두 제거(HTML 오버레이로만 표시). 캐시 이름을 v13 으로 올림.
    v12: 앱 아이콘을 흰 종이를 찢고 나온 인물 포트레이트로 교체(스쿼클 회색 테두리 제거·풀블리드
         흰 종이 + 개구부·인물 80.5% 안전영역). 오피스 맵을 2048px HD(assets/office-hd.webp)로
         교체(확대해도 선명), 대표실에 5만원권 현금 다발 추가, 지도 핀치/더블탭 확대 +
         캐릭터 표시/숨김 토글 지원. 캐시 이름을 v12 로 올림.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v12';
-var PRECACHE = ['assets/office-hd.webp?v=12', 'icon-192.png?v=12', 'icon-512.png?v=12'];
+var CACHE = 'linkers-office-v13';
+var PRECACHE = ['assets/office-hd.webp?v=13', 'icon-192.png?v=12', 'icon-512.png?v=12'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
