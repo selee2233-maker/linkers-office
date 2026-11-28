@@ -1,7 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v7: 📝 할 일을 Slack #비서실-할일 과 동기화하고 완료(삭제)까지 처리 + 오피스 일러스트 리뉴얼
+   v8: 지시 대상을 🎩 전담 비서(피클) 하나로 통합 — 날짜·시간이 있으면 일정·리마인드,
+       없으면 할 일로 자동 저장
        — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v7';
+var CACHE = 'linkers-office-v8';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

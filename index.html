@@ -639,18 +639,18 @@
       </div>
       <form class="order-form" id="orderForm" autocomplete="off">
         <div class="sel">
-          <select id="orderTarget" aria-label="지시할 파트 선택">
-            <option value="todo">📝 할 일 (아침 브리핑·알람 없음)</option>
-            <option value="remind">⏰ 리마인드 (캘린더·정시 알람)</option>
+          <select id="orderTarget" aria-label="지시 대상 선택">
+            <option value="pickle" selected>🎩 전담 비서 (피클)</option>
             <option value="sports">🏀 #스포츠분석앱</option>
             <option value="coffee">☕ #중고딩-커피챗</option>
             <option value="viral">📣 #바이럴마케팅</option>
             <option value="yt">🎬 #유튜브제작</option>
           </select>
         </div>
-        <input id="orderText" type="text" maxlength="300" placeholder="예) 내일 10시까지 릴스 재업로드 챙겨줘" aria-label="지시 내용">
+        <input id="orderText" type="text" maxlength="300" placeholder="예) 내일 10시 택배 반품 접수 / 우유 사기" aria-label="지시 내용">
         <button type="submit" id="orderSend">지시 전송</button>
       </form>
+      <p class="order-note" id="orderGuide">날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요.</p>
       <p class="order-note" id="orderNote"></p>
       <div class="order-status" id="orderStatus" hidden></div>
       <div class="order-bar" id="orderBar" hidden>
@@ -868,10 +868,10 @@
     </div>
 
     <div class="card memo-todo">
-      <span class="label">📝 전담 비서 · 할 일</span>
-      <p class="desc" style="margin-top:8px">📝 할 일은 Slack <b>#비서실-할일</b> 에 쌓이고, 여기서 ✓를 누르면 Slack에서도 바로 지워져요. ⏰ 리마인드는 지시창에서 따로 보내요.</p>
+      <span class="label">🎩 전담 비서 · 할 일</span>
+      <p class="desc" style="margin-top:8px">날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요. 할 일은 Slack <b>#비서실-할일</b> 에 쌓이고 ✓를 누르면 Slack에서도 지워져요.</p>
       <form class="todo-form" id="memoTodoForm" autocomplete="off">
-        <input id="memoTodoInput" type="text" maxlength="200" placeholder="예) 내일 10시 택배 반품 접수" aria-label="전담 비서 할 일 추가">
+        <input id="memoTodoInput" type="text" maxlength="200" placeholder="예) 내일 10시 택배 반품 접수 / 우유 사기" aria-label="전담 비서 할 일 추가">
         <button type="submit">추가</button>
       </form>
       <p class="todo-note" id="memoTodoNote" hidden></p>
@@ -918,9 +918,9 @@
   </div>
   <div class="sheet-chips" id="sheetChips"></div>
   <div class="todo-block" id="sheetTodoBlock" hidden>
-    <h4>📝 할 일 <span class="todo-sync" id="sheetTodoSync"></span> <button type="button" class="todo-refresh" id="sheetTodoRefresh" aria-label="Slack 할 일 새로고침">🔄</button></h4>
+    <h4>🎩 전담 비서 · 할 일 <span class="todo-sync" id="sheetTodoSync"></span> <button type="button" class="todo-refresh" id="sheetTodoRefresh" aria-label="Slack 할 일 새로고침">🔄</button></h4>
     <form class="todo-form" id="sheetTodoForm" autocomplete="off">
-      <input id="sheetTodoInput" type="text" maxlength="200" placeholder="할 일을 한 줄로 (Slack #비서실-할일)" aria-label="할 일 추가">
+      <input id="sheetTodoInput" type="text" maxlength="200" placeholder="한 줄로 — 날짜·시간이 있으면 캘린더·알람" aria-label="할 일 추가">
       <button type="submit">추가</button>
     </form>
     <p class="todo-note" id="sheetTodoNote" hidden></p>
@@ -1079,12 +1079,12 @@ var SPOTS = {
     icon:'🎩', title:'전담 비서 피클', sub:'할 일·리마인드 담당 · 대표님 전용',
     chips:['🎩 대기 중','리마인드 담당'],
     today:[
-      '대표님이 시키신 할 일과 리마인드를 이 자리에서 챙겨요.',
-      '지시창에서 📝 할 일을 고르면 Slack #비서실-할일 에 쌓이고, 여기와 메모 탭에 같이 보여요. ✓를 누르면 Slack에서도 지워져요.'
+      '대표님이 시키신 할 일과 일정·리마인드를 이 자리에서 챙겨요.',
+      '지시창에 그냥 적으면 돼요 — 날짜·시간이 있으면 캘린더·알람으로, 없으면 Slack #비서실-할일 할 일로 자동으로 나뉘어요.'
     ],
     next:[
       '아래 할 일에 ✓를 눌러 하나씩 끝내기',
-      '잊으면 안 되는 건 지시창 ⏰ 리마인드로 따로 보내두기'
+      '잊으면 안 되는 일은 날짜·시간을 붙여서 적기 (예: 내일 10시)'
     ]
   },
   lounge: {
@@ -1477,9 +1477,10 @@ renderMemos();
 
 /* ---------- 대표실 작업 지시 ---------- */
 var PARTS = {
+  pickle: { label:'🎩 전담 비서', icon:'🎩', url:'', local:true },
+  /* v7 이전에 대기 목록에 남은 지시를 읽기 위한 표시용 — 드롭다운에는 없음 */
   todo:   { label:'📝 할 일', icon:'📝', url:'', local:true },
   remind: { label:'⏰ 리마인드', icon:'⏰', url:'', local:true },
-  pickle: { label:'🎩 전담 비서', icon:'🎩', url:'', local:true },
   sports: { label:'#스포츠분석앱', icon:'🏀', url:SL.sports },
   coffee: { label:'#중고딩-커피챗', icon:'☕', url:SL.coffee },
   viral:  { label:'#바이럴마케팅', icon:'📣', url:SL.viral },
@@ -1549,7 +1550,7 @@ function renderOrders(){
   var cfg = loadCfg();
   var note = document.getElementById('orderNote');
   note.innerHTML = cfg.url
-    ? '⚡ Worker 연결됨 — 📝 할 일은 Slack #비서실-할일 에 쌓이고, ⏰ 리마인드는 #비서실-리마인드로 가요.'
+    ? '⚡ Worker 연결됨 — 🎩 전담 비서에게 보내면 날짜·시간이 있을 때 #비서실-리마인드, 없을 때 #비서실-할일 로 바로 올라가요.'
     : 'Worker 미연결 — 지시는 이 기기에 저장·복사하고 Slack 채널을 열어요. ⚙️에서 Worker URL을 넣으면 바로 전송돼요.';
 
   var bar = document.getElementById('orderBar');
@@ -1654,18 +1655,25 @@ function sendQueued(id){
   var o = loadOrders().filter(function(x){ return x.id === id; })[0];
   if(!o) return;
   orderStatus('busy', '⏳ ' + (PARTS[o.part] ? PARTS[o.part].label : o.part) + '로 보내는 중…');
-  postCommand(cfg, o.part, o.text).then(function(res){
-    if(res.ok && res.body && res.body.ok){
+  sendQueuedOrder(cfg, o).then(function(ok){
+    if(ok){
       saveOrders(loadOrders().filter(function(x){ return x.id !== id; }));
       renderOrders();
       orderStatus('ok', '✅ ' + (PARTS[o.part] ? PARTS[o.part].label : o.part) + '에 지시를 올렸어요.');
     } else {
-      var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
-      orderStatus('err', '전송 실패: ' + msg + ' — 대기 목록에 남겨 뒀어요.');
+      orderStatus('err', '전송 실패 — 대기 목록에 남겨 뒀어요.');
     }
-  }).catch(function(err){
-    orderStatus('err', 'Worker에 연결하지 못했어요(' + ((err && err.message) || '네트워크') + '). 대기 목록에 남겨 뒀어요.');
   });
+}
+
+/* 대기 지시 1건 전송 — v7 이전 📝 할 일은 /todos, 나머지는 /command */
+function sendQueuedOrder(cfg, o){
+  var p = o.part === 'todo'
+    ? todoApi(cfg, '/todos', 'POST', { text: o.text })
+    : postCommand(cfg, o.part, o.text);
+  return p.then(function(res){
+    return !!(res && res.ok && res.body && res.body.ok);
+  }).catch(function(){ return false; });
 }
 document.getElementById('orderSendAll').addEventListener('click', function(){
   var cfg = loadCfg();
@@ -1677,12 +1685,12 @@ document.getElementById('orderSendAll').addEventListener('click', function(){
   var chain = Promise.resolve();
   rest.forEach(function(o){
     chain = chain.then(function(){
-      return postCommand(cfg, o.part, o.text).then(function(res){
-        if(res.ok && res.body && res.body.ok){
+      return sendQueuedOrder(cfg, o).then(function(ok){
+        if(ok){
           done++;
           saveOrders(loadOrders().filter(function(x){ return x.id !== o.id; }));
         } else { failed++; }
-      }).catch(function(){ failed++; });
+      });
     });
   });
   chain.then(function(){
@@ -1699,14 +1707,9 @@ document.getElementById('orderForm').addEventListener('submit', function(e){
   var text = input.value.trim();
   if(!text){ input.focus(); return; }
 
-  /* 📝 할 일 → Slack #비서실-할일 저장 / ⏰ 리마인드 → #비서실-리마인드 전송 */
-  if(part === 'todo'){
-    addTodoAndNotify(text, null);
-    input.value = '';
-    return;
-  }
-  if(part === 'remind'){
-    sendRemindAndNotify(text);
+  /* 🎩 전담 비서 — 날짜·시간 표현이 있으면 일정·리마인드, 없으면 할 일로 알아서 나눠 보낸다 */
+  if(part === 'pickle'){
+    dispatchPickle(text, null);
     input.value = '';
     return;
   }
@@ -1753,11 +1756,9 @@ document.getElementById('orderForm').addEventListener('submit', function(e){
 
 document.getElementById('orderTarget').addEventListener('change', function(){
   var v = this.value;
-  document.getElementById('orderText').placeholder = v === 'todo'
-    ? '예) 내일 10시 택배 반품 접수 (할 일 · 알람 없음)'
-    : v === 'remind'
-      ? '예) 오늘 20시 30분에 차 빼라고 알려줘 (리마인드 · 정시 알람)'
-      : '예) 16시 경기 초안 확인하고 앱에 반영해줘';
+  document.getElementById('orderText').placeholder = v === 'pickle'
+    ? '예) 내일 10시 택배 반품 접수 / 우유 사기'
+    : '예) 16시 경기 초안 확인하고 앱에 반영해줘';
 });
 
 /* ---------- 전담 비서 할 일 — Slack #비서실-할일 동기화 (미연결 시 localStorage) ---------- */
@@ -1828,8 +1829,8 @@ function fillTodoList(ul){
     var empty = document.createElement('li');
     empty.className = 'todo-empty';
     empty.textContent = cfg.url
-      ? '아직 할 일이 없어요. 위에 한 줄 적으면 Slack #비서실-할일 에 쌓여요.'
-      : '아직 할 일이 없어요. 위에 한 줄 적어두면 전담 비서가 챙겨요.';
+      ? '아직 할 일이 없어요. 위에 한 줄 적으면 Slack #비서실-할일 에 쌓여요. 날짜·시간을 붙이면 캘린더·알람으로 접수돼요.'
+      : '아직 할 일이 없어요. 위에 한 줄 적어두면 전담 비서가 챙겨요. 날짜·시간을 붙이면 캘린더·알람으로 접수돼요.';
     ul.appendChild(empty);
     return;
   }
@@ -1974,6 +1975,27 @@ function completeTodo(t, btn){
   renderTodos();
 }
 
+/* 🎩 전담 비서 — 날짜·시간 표현 탐지 (있으면 일정·리마인드, 없으면 할 일) */
+var WHEN_RE = new RegExp(
+  '(오늘|내일|모레|글피|주말|이번\\s*주|다음\\s*주|이번\\s*달|다음\\s*달|'
+  + '(월|화|수|목|금|토|일)\\s*요일|'
+  + '오전|오후|아침|점심|저녁|밤|새벽|정오|자정|'
+  + '\\d{1,2}\\s*월|\\d{1,2}\\s*일|\\d{1,2}\\s*시|\\d{1,2}\\s*:\\s*\\d{2}|'
+  + '\\d{1,2}\\s*분\\s*(뒤|후|안|이내)|\\d{1,2}\\s*시간\\s*(뒤|후|안|이내)|'
+  + '\\d{1,2}\\s*일\\s*(뒤|후|안|이내))'
+);
+function hasWhen(text){
+  return WHEN_RE.test(String(text || ''));
+}
+
+/* 🎩 전담 비서 라우팅 — 지시창·전담 비서 시트·메모 탭이 모두 이 함수를 쓴다 */
+function dispatchPickle(text, noteEl){
+  var t = String(text || '').trim();
+  if(!t) return;
+  if(hasWhen(t)) sendRemindAndNotify(t, noteEl);
+  else addTodoAndNotify(t, noteEl);
+}
+
 /* 📝 할 일 추가 — Worker 연결 시 Slack #비서실-할일(POST /todos), 미연결 시 기기 저장 */
 function addTodoAndNotify(text, noteEl){
   var cfg = loadCfg();
@@ -1992,8 +2014,8 @@ function addTodoAndNotify(text, noteEl){
         TODO_REMOTE = [{ ts: todo.ts, text: todo.text, at: new Date().toISOString() }].concat(TODO_REMOTE);
       }
       renderTodos();
-      todoNote(noteEl, 'ok', '✅ Slack #비서실-할일 에 저장했어요.');
-      orderStatus('ok', '✅ Slack #비서실-할일 에 저장했어요.');
+      todoNote(noteEl, 'ok', '📝 할 일 목록에 저장했어요 (아침 브리핑 포함)');
+      orderStatus('ok', '📝 할 일 목록에 저장했어요 (아침 브리핑 포함)');
     } else {
       var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
       addTodo(text);
@@ -2008,24 +2030,30 @@ function addTodoAndNotify(text, noteEl){
   });
 }
 
-/* ⏰ 리마인드 — #비서실-리마인드(part: pickle)로 전송 */
-function sendRemindAndNotify(text){
+/* ⏰ 일정·리마인드 — #비서실-리마인드(Worker part: pickle)로 전송 → 피클이 폰 캘린더·정시 알람 등록 */
+function sendRemindAndNotify(text, noteEl){
   var cfg = loadCfg();
   if(!cfg.url){
     copyText(text);
-    orderStatus('err', '⏰ 리마인드는 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
+    todoNote(noteEl, 'err', '⏰ 일정·리마인드는 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
+    orderStatus('err', '⏰ 일정·리마인드는 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
     return;
   }
+  todoNote(noteEl, 'busy', '⏳ 피클에게 일정·리마인드로 접수하는 중…');
   orderStatus('busy', '⏳ #비서실-리마인드 로 보내는 중…');
-  postCommand(cfg, 'remind', text).then(function(res){
+  postCommand(cfg, 'pickle', text).then(function(res){
     if(res.ok && res.body && res.body.ok){
-      orderStatus('ok', '⏰ #비서실-리마인드 에 리마인드를 올렸어요.');
+      todoNote(noteEl, 'ok', '⏰ 일정·리마인드로 접수했어요 (피클이 캘린더·알람 등록)');
+      orderStatus('ok', '⏰ 일정·리마인드로 접수했어요 (피클이 캘린더·알람 등록)');
     } else {
       var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
-      orderStatus('err', '리마인드 전송 실패: ' + msg);
+      todoNote(noteEl, 'err', '일정·리마인드 전송 실패: ' + msg);
+      orderStatus('err', '일정·리마인드 전송 실패: ' + msg);
     }
   }).catch(function(err){
-    orderStatus('err', 'Worker에 연결하지 못했어요(' + ((err && err.message) || '네트워크') + ').');
+    var msg = (err && err.message) || '네트워크';
+    todoNote(noteEl, 'err', 'Worker에 연결하지 못했어요(' + msg + ').');
+    orderStatus('err', 'Worker에 연결하지 못했어요(' + msg + ').');
   });
 }
 
@@ -2038,7 +2066,7 @@ function bindTodoForm(formId, inputId, noteId){
     e.preventDefault();
     var text = input.value.trim();
     if(!text) return;
-    addTodoAndNotify(text, note);
+    dispatchPickle(text, note);
     input.value = '';
   });
 }
