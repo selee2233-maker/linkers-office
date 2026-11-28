@@ -2258,7 +2258,7 @@ function liveRowCard(ch, msgLimit){
   var h3 = document.createElement('h3');
   h3.textContent = ch.name || ch.part;
   var chip = document.createElement('span');
-  chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : ' done') : ' idle');
+  chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : (liveFresh(ch.latest_at) ? ' done' : ' idle')) : ' idle');
   chip.textContent = ch.ok ? (ch.has_blocker ? '확인 필요' : (liveFresh(ch.latest_at) ? '가동 중' : '최근 보고')) : '연결 오류';
   head.appendChild(h3);
   head.appendChild(chip);
@@ -2329,7 +2329,7 @@ function renderWorkLive(){
     var h3 = document.createElement('h3');
     h3.textContent = (ch.name || ch.part) + (ch.has_blocker ? ' · 확인 필요' : '');
     var chip = document.createElement('span');
-    chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : ' done') : ' idle');
+    chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : (liveFresh(ch.latest_at) ? ' done' : ' idle')) : ' idle');
     chip.textContent = ch.ok ? (liveFresh(ch.latest_at) ? '가동 중' : '대기') : '연결 오류';
     head.appendChild(h3);
     head.appendChild(chip);
@@ -2385,7 +2385,7 @@ function renderStatusLive(){
     mini.className = 'mini-label';
     mini.textContent = (LIVE_ICON[ch.part] || '') + ' ' + (ch.name || ch.part).replace(/^#/, '');
     var chip = document.createElement('span');
-    chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : ' done') : ' idle');
+    chip.className = 'chip' + (ch.ok ? (ch.has_blocker ? ' wait' : (liveFresh(ch.latest_at) ? ' done' : ' idle')) : ' idle');
     chip.textContent = ch.ok ? (ch.has_blocker ? '확인 필요' : (liveFresh(ch.latest_at) ? '가동 중' : '대기')) : '연결 오류';
     top.appendChild(mini);
     top.appendChild(chip);
@@ -2511,7 +2511,7 @@ function renderCrewWords(){
   charStates.forEach(function(st){
     var ch = liveFor(st.el.dataset.key);
     if(!ch || !ch.ok) return;
-    var lines = [liveShort(ch.summary || '최근 보고 없음', 18)];
+    var lines = [liveShort(ch.summary || '최근 보고 없음', 12)];
     if(ch.latest_at) lines.push(liveAgo(ch.latest_at) + ' 보고');
     if(ch.has_blocker) lines.unshift('확인 필요');
     st.words = lines;
