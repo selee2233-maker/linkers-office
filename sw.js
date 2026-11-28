@@ -1,6 +1,6 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
-   v2: 해결 화면 바로가기(링크 버튼) 추가 배포 — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
-var CACHE = 'linkers-office-v2';
+   v3: 다크 스튜디오 · 글래스 리디자인 — 설치된 앱도 새 버전을 받도록 캐시 이름을 올림 */
+var CACHE = 'linkers-office-v3';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
