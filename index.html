@@ -413,6 +413,17 @@
   .char.is-assistant{width:clamp(24px,6.4vw,33px);}
   .char.is-assistant .spr{filter:drop-shadow(0 0 7px rgba(250,204,21,.55)) drop-shadow(0 3px 6px rgba(2,6,23,.62));}
   .char.is-assistant .bub{border-color:rgba(250,204,21,.55);box-shadow:0 6px 18px rgba(2,6,23,.7), 0 0 14px rgba(250,204,21,.22);}
+  /* 👑 대표이사 — 대표실 책상 자리에 서 있는 왕관 쓴 사장님 */
+  .char.is-ceo{width:clamp(25px,6.6vw,34px);z-index:2;}
+  .char.is-ceo .spr{filter:drop-shadow(0 0 8px rgba(251,191,36,.65)) drop-shadow(0 0 3px rgba(255,255,255,.45)) drop-shadow(0 3px 6px rgba(2,6,23,.75));}
+  .char.is-ceo .bub{border-color:rgba(251,191,36,.65);box-shadow:0 6px 18px rgba(2,6,23,.7), 0 0 14px rgba(251,191,36,.28);}
+  .char.is-ceo .ceo-tag{
+    position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);
+    background:linear-gradient(180deg,#F7C948,#D99A22);color:#241A05;
+    font-size:clamp(7px,1.85vw,8.5px);font-weight:900;letter-spacing:-0.2px;
+    padding:1px 4px;border-radius:5px;white-space:nowrap;line-height:1.25;
+    box-shadow:0 2px 6px rgba(2,6,23,.6);
+  }
   body.no-motion .char.walking .spr{animation:none;}
   @media (prefers-reduced-motion:reduce){
     .char .spr{animation:none !important;}
@@ -667,7 +678,7 @@
     <div class="map-card">
       <div class="map-stage" id="mapStage">
         <div class="map-inner" id="mapInner">
-        <img id="mapImg" src="assets/office-hd.webp?v=14" alt="LINKERS 비서실 오피스" width="2048" height="2048">
+        <img id="mapImg" src="assets/office-hd.webp?v=15" alt="LINKERS 비서실 오피스" width="2048" height="2048">
         <div class="crew" id="crew"></div>
         <button class="fb" data-key="hq" style="left:50%;top:15%;animation-delay:0s">👑 대표실</button>
         <button class="fb" data-key="meet" style="left:18%;top:54%;animation-delay:.5s">🏛️ 대회의실</button>
@@ -1295,11 +1306,56 @@ function secretarySVG(){
     + '</svg>';
 }
 
+/* 👑 대표이사 — 왕관 쓴 사장님(네이비 수트·흰 셔츠·골드 넥타이), 대표실 책상 자리 상주 */
+function ceoSVG(){
+  return '<svg class="spr" viewBox="0 0 28 38" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    + '<ellipse cx="14" cy="35.6" rx="7.4" ry="1.9" fill="rgba(2,6,23,.55)"/>'
+    /* 다리·구두 */
+    + '<rect x="11.5" y="27.2" width="3.1" height="7.2" rx="1.5" fill="#1B2434"/>'
+    + '<rect x="13.4" y="27.2" width="3.1" height="7.2" rx="1.5" fill="#151C2A"/>'
+    + '<rect x="11.1" y="33.9" width="3.5" height="1.6" rx=".75" fill="#0A0E16"/>'
+    + '<rect x="13.6" y="33.9" width="3.5" height="1.6" rx=".75" fill="#0A0E16"/>'
+    /* 수트 재킷 */
+    + '<path d="M14 13.4c-3.8 0-6.4 1.7-6.6 4.2l-.5 10.1h14.2l-.5-10.1c-.2-2.5-2.8-4.2-6.6-4.2z" fill="#26324C"/>'
+    + '<path d="M14 13.4c-1.1 0-2.1.2-3 .5l3 3.4 3-3.4c-.9-.3-1.9-.5-3-.5z" fill="#1B2438"/>'
+    /* 셔츠·골드 넥타이 */
+    + '<path d="M12.3 13.7h3.4l-1.7 4.6z" fill="#F7FAFF"/>'
+    + '<path d="M14 16.9l-1.05 1.2 1.05 5.1 1.05-5.1z" fill="#E3A82B"/>'
+    /* 라펠 */
+    + '<path d="M11.6 13.9l2.05 5.5-2.75-1.6.7-3.9z" fill="#1E2740"/>'
+    + '<path d="M16.4 13.9l-2.05 5.5 2.75-1.6-.7-3.9z" fill="#1E2740"/>'
+    /* 가슴 포켓 손수건 */
+    + '<path d="M16.7 19.1h1.9l-.95 1.5z" fill="#EAF1FA"/>'
+    /* 팔·손 */
+    + '<rect x="6.9" y="16.2" width="2.3" height="7.6" rx="1.15" fill="#202B42"/>'
+    + '<rect x="18.8" y="16.2" width="2.3" height="7.6" rx="1.15" fill="#202B42"/>'
+    + '<circle cx="8.05" cy="24.4" r="1.15" fill="#EFC3A0"/>'
+    + '<circle cx="19.95" cy="24.4" r="1.15" fill="#EFC3A0"/>'
+    /* 목·머리 */
+    + '<rect x="12.4" y="10.7" width="3.2" height="3.3" rx="1.5" fill="#E4B28B"/>'
+    + '<ellipse cx="14" cy="7.2" rx="4.3" ry="4.5" fill="#F6D3B0"/>'
+    /* 머리카락 */
+    + '<path d="M9.7 6.4c.2-2.8 1.9-4.5 4.3-4.5s4.1 1.7 4.3 4.5c-1.2-1.2-2.6-1.7-4.3-1.7s-3.1.5-4.3 1.7z" fill="#20242C"/>'
+    /* 눈·입 */
+    + '<circle cx="12.4" cy="7.5" r=".68" fill="#1E2430"/>'
+    + '<circle cx="15.6" cy="7.5" r=".68" fill="#1E2430"/>'
+    + '<path d="M13.3 9.8q.7.55 1.4 0" stroke="#C2785F" stroke-width=".55" fill="none" stroke-linecap="round"/>'
+    /* 👑 왕관 */
+    + '<path d="M10.4 3.4l.35-2.35 1.85 1.35L14 .55l1.4 1.85 1.85-1.35.35 2.35z" fill="#F7C948" stroke="#B0741A" stroke-width=".35" stroke-linejoin="round"/>'
+    + '<rect x="10.3" y="3.15" width="7.4" height="1.45" rx=".6" fill="#EFAF2C" stroke="#B0741A" stroke-width=".3"/>'
+    + '<circle cx="14" cy="3.05" r=".55" fill="#FFF3C4"/>'
+    + '<circle cx="11.45" cy="3.05" r=".42" fill="#FDE9A6"/>'
+    + '<circle cx="16.55" cy="3.05" r=".42" fill="#FDE9A6"/>'
+    + '</svg>';
+}
+
 /* 지도 바닥 통로(책상 사이 복도)만 잇는 웨이포인트 · 좌표는 지도 대비 % */
 var CREW = [
   { key:'pickle', name:'전담 비서 피클', color:'#FBBF24', assistant:true, crown:false,
     route:[[54,28],[54,37],[36,37],[27,40],[14,40],[8,54],[14,66],[26,66],[31,57],[45,57],[57.5,57],[57.5,37],[54,37]],
     words:['리마인드 챙기는 중','할 일 대기 중','대표님 일정 정리 중'] },
+  { key:'ceo', name:'대표이사', color:'#F5B93B', ceo:true, crown:false, route:[[55.8,20.8]],
+    words:['대표실 재실 중','4파트 점검 중','결재 승인 중','오늘 매출 확인 중'] },
   { key:'hq', name:'대표 비서', color:'#818CF8', crown:true,
     route:[[57.5,29],[57.5,37],[35,37],[35,57],[35,71.5],[57.5,71.5],[57.5,57],[57.5,37]],
     words:['대표실 보고','4파트 점검 중','승인 정리 중'] },
@@ -1321,19 +1377,22 @@ var charStates = [];
 CREW.forEach(function(c){
   var b = document.createElement('button');
   b.type = 'button';
-  b.className = 'char' + (c.assistant ? ' is-assistant' : '');
+  b.className = 'char' + (c.assistant ? ' is-assistant' : '') + (c.ceo ? ' is-ceo' : '');
   b.dataset.key = c.key;
   b.style.setProperty('--c', c.color);
   b.style.setProperty('--dur', '0ms');
   b.style.left = c.route[0][0] + '%';
   b.style.top = c.route[0][1] + '%';
-  b.setAttribute('aria-label', c.assistant
-    ? '전담 비서 피클 — 탭하면 할 일·리마인드가 열려요'
-    : c.name + ' 캐릭터 — 탭하면 파트 현황이 열려요');
+  b.setAttribute('aria-label', c.ceo
+    ? '대표이사 캐릭터 — 탭하면 대표실 현황이 열려요'
+    : c.assistant
+      ? '전담 비서 피클 — 탭하면 할 일·리마인드가 열려요'
+      : c.name + ' 캐릭터 — 탭하면 파트 현황이 열려요');
   b.innerHTML = '<span class="bub"></span><span class="fw">'
-    + (c.assistant ? secretarySVG() : robotSVG(c.color)) + '</span>'
-    + (c.crown ? '<span class="mini-crown" aria-hidden="true">👑</span>' : '');
-  b.addEventListener('click', function(){ openSheet(c.key); });
+    + (c.ceo ? ceoSVG() : c.assistant ? secretarySVG() : robotSVG(c.color)) + '</span>'
+    + (c.crown ? '<span class="mini-crown" aria-hidden="true">👑</span>' : '')
+    + (c.ceo ? '<span class="ceo-tag" aria-hidden="true">대표이사</span>' : '');
+  b.addEventListener('click', function(){ openSheet(c.ceo ? 'hq' : c.key); });
   crewEl.appendChild(b);
   charStates.push({
     el:b, route:c.route, words:c.words,
