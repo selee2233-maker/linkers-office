@@ -463,7 +463,7 @@
   }
   /* v18: 여러 줄 입력 — 엔터는 줄바꿈, 높이는 내용에 맞춰 늘어남(최대 8줄쯤에서 스크롤) */
   .order-form textarea{
-    display:block;resize:none;overflow-y:auto;line-height:1.5;min-height:64px;max-height:196px;
+    display:block;resize:none;overflow-y:auto;line-height:1.5;min-height:68px;max-height:196px;
     white-space:pre-wrap;overflow-wrap:anywhere;
   }
   .order-form input::placeholder,
@@ -529,7 +529,7 @@
   }
   /* v18: 할 일도 여러 줄 — 엔터는 줄바꿈 */
   .todo-form textarea{
-    display:block;resize:none;overflow-y:auto;line-height:1.5;min-height:58px;max-height:196px;
+    display:block;resize:none;overflow-y:auto;line-height:1.5;min-height:62px;max-height:196px;
     white-space:pre-wrap;overflow-wrap:anywhere;
   }
   .todo-form input::placeholder,
@@ -946,6 +946,10 @@ document.querySelectorAll('.tab').forEach(function(btn){
     if(panel){ panel.classList.add('is-active'); }
     window.scrollTo({top:0,behavior:'smooth'});
     if(btn.dataset.tab === 'memo' && typeof loadRemoteTodos === 'function'){ loadRemoteTodos(); }
+    if(typeof autoGrowTa === 'function'){
+      autoGrowTa(document.getElementById('memoTodoInput'));
+      autoGrowTa(document.getElementById('orderText'));
+    }
     if(typeof loadLive === 'function'){ loadLive(); }
   });
 });
@@ -1266,6 +1270,11 @@ function openSheet(key){
   sheet.classList.add('show');
   backdrop.classList.add('show');
   sheet.scrollTop = 0;
+  /* v18: 숨어 있는 동안에는 높이를 못 재므로, 시트를 열 때 여러 줄 입력창 높이를 다시 맞춘다 */
+  if(typeof autoGrowTa === 'function'){
+    autoGrowTa(document.getElementById('sheetTodoInput'));
+    document.querySelectorAll('.todo-edit textarea').forEach(function(ta){ autoGrowTa(ta); });
+  }
   document.getElementById('sheetClose').focus();
 }
 
@@ -1483,6 +1492,8 @@ renderMemos();
 /* v18: 여러 줄 textarea — 내용만큼 높이가 늘고, 최대 높이(CSS max-height)에서 스크롤 */
 function autoGrowTa(el){
   if(!el || el.tagName !== 'TEXTAREA') return;
+  /* 숨겨진 패널(다른 탭·닫힌 시트)에서는 scrollHeight가 0이라 높이를 건드리지 않는다 */
+  if(!el.offsetParent && !el.scrollHeight){ el.style.height = ''; return; }
   el.style.height = 'auto';
   var max = parseInt(getComputedStyle(el).maxHeight, 10);
   if(!max || isNaN(max)) max = 200;
