@@ -379,7 +379,7 @@
   .crew{position:absolute;inset:0;z-index:1;pointer-events:none;}
   .char{
     position:absolute;transform:translate(-50%,-50%);
-    width:clamp(21px,5.7vw,29px);
+    width:clamp(25px,6.6vw,33px);
     padding:0;border:0;background:transparent;line-height:0;
     font-family:inherit;cursor:pointer;pointer-events:auto;
     transition:left var(--dur,1600ms) linear, top var(--dur,1600ms) linear;
@@ -410,11 +410,11 @@
   }
   .char:active .spr{filter:drop-shadow(0 0 6px rgba(255,255,255,.6));}
   .char:focus-visible{outline:2px solid rgba(129,140,248,.9);outline-offset:2px;border-radius:8px;}
-  .char.is-assistant{width:clamp(24px,6.4vw,33px);}
+  .char.is-assistant{width:clamp(29px,7.8vw,38px);}
   .char.is-assistant .spr{filter:drop-shadow(0 0 7px rgba(250,204,21,.55)) drop-shadow(0 3px 6px rgba(2,6,23,.62));}
   .char.is-assistant .bub{border-color:rgba(250,204,21,.55);box-shadow:0 6px 18px rgba(2,6,23,.7), 0 0 14px rgba(250,204,21,.22);}
   /* 👑 대표이사 — 대표실 책상 자리에 서 있는 왕관 쓴 사장님 */
-  .char.is-ceo{width:clamp(27px,7.2vw,37px);z-index:2;}
+  .char.is-ceo{width:clamp(31px,8.2vw,42px);z-index:2;}
   .char.is-ceo .spr{filter:drop-shadow(0 0 8px rgba(251,191,36,.65)) drop-shadow(0 0 3px rgba(255,255,255,.45)) drop-shadow(0 3px 6px rgba(2,6,23,.75));}
   .char.is-ceo .bub{border-color:rgba(251,191,36,.65);box-shadow:0 6px 18px rgba(2,6,23,.7), 0 0 14px rgba(251,191,36,.28);}
   .char.is-ceo .ceo-tag{
