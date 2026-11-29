@@ -1,4 +1,7 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v17: 오피스 맵을 위에서 내려다보는(탑다운 2.5D) 직사각형 풀블리드 평면도로 새로 제작(assets/office-v17.webp, 2048²).
+        아이소메트릭 각도에서 생기던 모서리 여백을 없애 사무실이 프레임 끝까지 차고, 대표실·대회의실·4파트·라운지
+        배치를 평면도에 맞춰 다시 잡음. 배지·캐릭터 좌표도 새 도면 기준으로 재조정. 캐시 이름을 v17 으로 올림.
    v16: 앱 아이콘을 새 디자인(크림 타일 + 캐릭터 + '비서실' 배지)으로 교체. 타일 바깥 검정 모서리를
         크림·배지 톤으로 채워 풀블리드 정사각형으로 만들고 테두리 선·림을 제거해 삼성 스쿼클 마스크와
         겹쳐도 이중 테두리가 생기지 않게 함. 아이콘 요청 ?v=16, 캐시 이름을 v16 으로 올림.
@@ -20,8 +23,11 @@
         교체(확대해도 선명), 대표실에 5만원권 현금 다발 추가, 지도 핀치/더블탭 확대 +
         캐릭터 표시/숨김 토글 지원. 캐시 이름을 v12 로 올림.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v16';
-var PRECACHE = ['assets/office-hd.webp?v=15', 'icon-192.png?v=16', 'icon-512.png?v=16'];
+var CACHE = 'linkers-office-v17';
+var PRECACHE = ['assets/office-v17.webp?v=17',
+  'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
+  'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
+  'assets/crew/yt.png?v=17', 'icon-192.png?v=16', 'icon-512.png?v=16'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
