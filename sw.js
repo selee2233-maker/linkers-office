@@ -1,4 +1,7 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v19: 🎩 전담 비서에게 보낼 때 캘린더를 고를 수 있게 함 — [G] 갤럭시 / [N] 네이버(5개 폴더 중 선택).
+        고른 값은 localStorage 에 기억하고, 날짜·시간이 있는 지시(#비서실-리마인드)에만 [G] / [N: 폴더] 표를 앞에 붙임.
+        캐시 이름을 v19 로 올림.
    v18: 대표실 작업 지시·전담 비서 할 일 입력창을 여러 줄 <textarea> 로 바꿈(엔터=줄바꿈, 전송은 버튼).
         저장된 할 일을 ✏️ 로 다시 열어 수정(PATCH /todos → Slack chat.update)할 수 있게 하고,
         앱 아이콘과 상단 로고를 새 'Linkers' 워드마크(다크 네이비)로 교체(icon ?v=18, assets/linkers-logo.webp).
@@ -12,7 +15,7 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v18';
+var CACHE = 'linkers-office-v19';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
