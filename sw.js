@@ -1,4 +1,6 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v20: 할 일 목록 오른쪽 ✏️(수정)·✓(완료/삭제) 버튼 터치 영역을 38×38 로 키우고 테두리·눌림 반응을 넣어
+        손가락으로 한 번에 눌리게 함. 두 버튼 사이 간격도 벌림. 캐시 이름을 v20 으로 올림.
    v19: 🎩 전담 비서에게 보낼 때 캘린더를 고를 수 있게 함 — [G] 갤럭시 / [N] 네이버(5개 폴더 중 선택).
         고른 값은 localStorage 에 기억하고, 날짜·시간이 있는 지시(#비서실-리마인드)에만 [G] / [N: 폴더] 표를 앞에 붙임.
         캐시 이름을 v19 로 올림.
@@ -15,7 +17,7 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v19';
+var CACHE = 'linkers-office-v20';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
