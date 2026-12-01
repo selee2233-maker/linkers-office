@@ -1,4 +1,12 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v23: 첫 화면을 스케줄·리마인드 중심으로 리뉴얼.
+        ① 오피스 맵을 아래로 내리고 '대표실 작업 지시(#orderCard)' 카드를 #panel-map 맨 위로 — 앱을 열면 스크롤 없이 바로 입력.
+        ② 입력창 바로 위에 빠른 날짜·시간 칩(.quick-chips) — 오늘·내일·모레 / 오전 9시·10시·14시·17시·20시.
+           누르면 textarea 맨 앞에 넣고, 같은 종류가 앞에 있으면 바꿔 끼움(중복 없음). 입력창·메모 탭·전담 비서 시트 3곳.
+        ③ G 갤럭시 / N 네이버 선택 줄과 '지시 전송' + '🔔 1시간 리마인드' 두 버튼을 한 줄에 정돈(리마인드 버튼이 없으면 전송이 한 줄 전체).
+        ④ 첫 화면 입력 카드 바로 아래에 '📋 진행 중인 할 일 · 리마인드' 카드(#officeTodoCard/#officeTodos) 추가 —
+           메모 탭을 열지 않아도 목록·🔔 배지·✏️ 수정·✓ 완료·🔄 새로고침을 첫 화면에서 바로. 목록은 카드 안에서 스크롤.
+        입력란 placeholder=""(v22)는 그대로 유지. 캐시 이름을 v23 으로 올림.
    v22: 입력란 샘플 문구(placeholder)를 모두 비움 — 대표실 지시창(#orderText), 메모장(#memoInput),
         메모 탭 할 일(#memoTodoInput), 전담 비서 시트 할 일(#sheetTodoInput), Slack 연동 설정(#cfgUrl·#cfgSecret).
         지시 대상(orderTarget)을 바꿀 때 placeholder 를 샘플 문구로 되돌리던 코드도 '' 로 바꿔 다시 생기지 않게 함.
@@ -25,7 +33,7 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v22';
+var CACHE = 'linkers-office-v23';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',

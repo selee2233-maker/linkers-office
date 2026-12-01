@@ -681,6 +681,53 @@
   .todo-refresh:disabled{opacity:.45;}
   .todo-sync{font-size:10.5px;font-weight:800;color:#8C9AB3;letter-spacing:-0.2px;line-height:1.4;margin:0 0 6px;}
 
+  /* ================= v23: 첫 화면 스케줄·리마인드 중심 리뉴얼 ================= */
+  /* 첫 화면 맨 위 — 빠른 입력 카드(tabs 아래 바로) */
+  #panel-map > #orderCard{margin-top:2px;}
+  /* 빠른 날짜·시간 칩 — 입력창 바로 위 두 줄(날짜 / 시간) */
+  .quick-chips{grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;min-width:0;margin:1px 0 0;}
+  .quick-chips[hidden]{display:none;}
+  .qc-row{display:flex;gap:5px;min-width:0;}
+  .chip-q{
+    appearance:none;-webkit-appearance:none;flex:1 1 0;min-width:0;
+    border:1px solid var(--line);background:rgba(255,255,255,.055);color:var(--txt-2);
+    font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-0.3px;line-height:1.2;
+    padding:7px 4px;border-radius:999px;text-align:center;white-space:nowrap;cursor:pointer;
+    touch-action:manipulation;
+    transition:background .14s ease,color .14s ease,border-color .14s ease,transform .12s ease;
+  }
+  .qc-time .chip-q{font-size:11px;}
+  .chip-q:active{transform:scale(.96);}
+  .qc-date .chip-q[aria-pressed="true"]{
+    background:linear-gradient(150deg,rgba(79,70,229,.94),rgba(99,102,241,.72));
+    border-color:rgba(129,140,248,.62);color:#fff;
+    box-shadow:0 2px 8px rgba(79,70,229,.32), inset 0 1px 0 rgba(255,255,255,.20);
+  }
+  .qc-time .chip-q[aria-pressed="true"]{
+    background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.52);color:#A5F3FC;
+  }
+  /* 지시 전송 + 🔔 1시간 리마인드 — 입력창 아래 한 줄에 나란히, 남는 폭은 나눠 채움 */
+  .order-actions{display:grid;grid-template-columns:minmax(92px,.85fr) minmax(150px,1.15fr);gap:7px;align-items:stretch;}
+  .order-actions > button{width:100%;}
+  .order-actions #orderSend{min-width:0;padding:0 10px;}
+  .order-actions .hourly-btn{min-width:0;padding:0 8px;}
+  .order-actions.is-solo{grid-template-columns:1fr;}
+
+  /* 첫 화면 입력 카드 바로 아래 — 진행 중인 할 일 · 리마인드 */
+  .office-todo-card{
+    background:linear-gradient(160deg, rgba(251,191,36,.10) 0%, rgba(255,255,255,.042) 46%, rgba(255,255,255,.03) 100%);
+    border-color:rgba(251,191,36,.26);padding:14px 14px 12px;
+  }
+  .office-todo-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .office-todo-head .label{font-size:11.5px;font-weight:800;padding:5px 10px;}
+  .office-todo-head .todo-refresh{margin-left:auto;}
+  .office-todo-card .todo-sync{margin:0 2px 8px;}
+  .office-todo-card .todo-note{margin:0 0 8px;}
+  /* 목록이 많으면 카드 안에서 자연스럽게 스크롤 */
+  .office-todos{max-height:268px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;}
+  .office-todos::-webkit-scrollbar{width:4px;}
+  .office-todos::-webkit-scrollbar-thumb{background:rgba(148,163,184,.4);border-radius:999px;}
+
   /* ---------- Worker 연결 설정 ---------- */
   .cfg-mask{
     position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
@@ -780,6 +827,51 @@
 
   <!-- ================= 오피스 맵 ================= -->
   <section class="panel is-active" id="panel-map">
+    <!-- ================= v23: 첫 화면 맨 위 = 대표실 작업 지시(빠른 입력) ================= -->
+    <div class="order-card" id="orderCard">
+      <div class="order-head">
+        <span class="label">👑 대표실 작업 지시</span>
+        <button class="gear" id="orderCfgBtn" type="button" aria-label="Slack 연동 설정">⚙️</button>
+      </div>
+      <form class="order-form" id="orderForm" autocomplete="off">
+        <div class="sel">
+          <select id="orderTarget" aria-label="지시 대상 선택">
+            <option value="pickle" selected>🎩 전담 비서 (피클)</option>
+            <option value="sports">🏀 #스포츠분석앱</option>
+            <option value="coffee">☕ #중고딩-커피챗</option>
+            <option value="viral">📣 #바이럴마케팅</option>
+            <option value="yt">🎬 #유튜브제작</option>
+          </select>
+        </div>
+        <div class="cal-pick" id="calRowOrder" data-cal-slot="order" hidden></div>
+        <div class="quick-chips" id="quickChipsOrder" data-quick-for="orderText" hidden></div>
+        <textarea id="orderText" rows="2" maxlength="1000" placeholder="" aria-label="지시 내용"></textarea>
+        <div class="order-actions">
+          <button type="submit" id="orderSend">지시 전송</button>
+          <button type="button" class="hourly-btn" id="orderHourlyRemind" data-hourly-for="orderText" data-hourly-note="" title="완료할 때까지 1시간마다 리마인드">🔔 1시간 리마인드</button>
+        </div>
+      </form>
+      <p class="order-note" id="orderGuide">엔터는 줄바꿈이에요. 다 적었으면 <b>지시 전송</b> 버튼을 누르세요. 날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요.</p>
+      <p class="order-note" id="orderNote"></p>
+      <div class="order-status" id="orderStatus" hidden></div>
+      <div class="order-bar" id="orderBar" hidden>
+        <span class="cnt" id="orderCount"></span>
+        <button type="button" id="orderSendAll">대기 지시 모두 보내기</button>
+      </div>
+      <ul class="order-list" id="orderList"></ul>
+    </div>
+
+    <!-- v23: 입력 카드 바로 아래 — 진행 중인 할 일 · 리마인드 -->
+    <div class="card office-todo-card" id="officeTodoCard">
+      <div class="office-todo-head">
+        <span class="label">📋 진행 중인 할 일 · 리마인드</span>
+        <button type="button" class="todo-refresh" id="officeTodoRefresh" aria-label="Slack 할 일 새로고침">🔄 새로고침</button>
+      </div>
+      <p class="todo-sync" id="officeTodoSync"></p>
+      <p class="todo-note" id="officeTodoNote" hidden></p>
+      <ul class="todo-list office-todos" id="officeTodos"></ul>
+    </div>
+
     <div class="card">
       <span class="label">👑 LINKERS 비서실 본부</span>
       <h2 id="mapHead">실시간 동기화<br>대기 중이에요</h2>
@@ -811,39 +903,6 @@
       </div>
       <div class="map-live" id="mapLive" hidden></div>
       <div class="map-cap">배지를 탭하면 Slack 실시간 현황 · 두 손가락으로 확대할 수 있어요</div>
-    </div>
-
-    <!-- ================= 대표실 작업 지시 ================= -->
-    <div class="order-card" id="orderCard">
-      <div class="order-head">
-        <span class="label">👑 대표실 작업 지시</span>
-        <button class="gear" id="orderCfgBtn" type="button" aria-label="Slack 연동 설정">⚙️</button>
-      </div>
-      <form class="order-form" id="orderForm" autocomplete="off">
-        <div class="sel">
-          <select id="orderTarget" aria-label="지시 대상 선택">
-            <option value="pickle" selected>🎩 전담 비서 (피클)</option>
-            <option value="sports">🏀 #스포츠분석앱</option>
-            <option value="coffee">☕ #중고딩-커피챗</option>
-            <option value="viral">📣 #바이럴마케팅</option>
-            <option value="yt">🎬 #유튜브제작</option>
-          </select>
-        </div>
-        <div class="cal-pick" id="calRowOrder" data-cal-slot="order" hidden></div>
-        <textarea id="orderText" rows="2" maxlength="1000" placeholder="" aria-label="지시 내용"></textarea>
-        <div class="order-actions">
-          <button type="submit" id="orderSend">지시 전송</button>
-          <button type="button" class="hourly-btn" id="orderHourlyRemind" data-hourly-for="orderText" data-hourly-note="" title="완료할 때까지 1시간마다 리마인드">🔔 1시간 리마인드</button>
-        </div>
-      </form>
-      <p class="order-note" id="orderGuide">엔터는 줄바꿈이에요. 다 적었으면 <b>지시 전송</b> 버튼을 누르세요. 날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요.</p>
-      <p class="order-note" id="orderNote"></p>
-      <div class="order-status" id="orderStatus" hidden></div>
-      <div class="order-bar" id="orderBar" hidden>
-        <span class="cnt" id="orderCount"></span>
-        <button type="button" id="orderSendAll">대기 지시 모두 보내기</button>
-      </div>
-      <ul class="order-list" id="orderList"></ul>
     </div>
 
     <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이</div>
@@ -949,6 +1008,7 @@
       <p class="desc" style="margin-top:8px">날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요. 할 일은 Slack <b>#비서실-할일</b> 에 쌓이고 ✓를 누르면 Slack에서도 지워져요.</p>
       <div class="cal-pick" data-cal-slot="memo" style="margin-bottom:7px"></div>
       <form class="todo-form" id="memoTodoForm" autocomplete="off">
+        <div class="quick-chips" data-quick-for="memoTodoInput"></div>
         <textarea id="memoTodoInput" rows="2" maxlength="1000" placeholder="" aria-label="전담 비서 할 일 추가"></textarea>
         <div class="todo-actions">
           <button type="submit">추가</button>
@@ -1007,6 +1067,7 @@
     <h4>🎩 전담 비서 · 할 일 <span class="todo-sync" id="sheetTodoSync"></span> <button type="button" class="todo-refresh" id="sheetTodoRefresh" aria-label="Slack 할 일 새로고침">🔄</button></h4>
     <div class="cal-pick" data-cal-slot="sheet" style="margin-bottom:7px"></div>
     <form class="todo-form" id="sheetTodoForm" autocomplete="off">
+      <div class="quick-chips" data-quick-for="sheetTodoInput"></div>
       <textarea id="sheetTodoInput" rows="2" maxlength="1000" placeholder="" aria-label="할 일 추가"></textarea>
       <div class="todo-actions">
         <button type="submit">추가</button>
@@ -2142,7 +2203,7 @@ function todoSyncText(){
 }
 function updateTodoSyncLine(){
   var msg = todoSyncText();
-  ['sheetTodoSync', 'memoTodoSync'].forEach(function(id){
+  ['sheetTodoSync', 'memoTodoSync', 'officeTodoSync'].forEach(function(id){
     var el = document.getElementById(id);
     if(el) el.textContent = msg;
   });
@@ -2150,10 +2211,11 @@ function updateTodoSyncLine(){
 function renderTodos(){
   fillTodoList(document.getElementById('sheetTodos'));
   fillTodoList(document.getElementById('memoTodoList'));
+  fillTodoList(document.getElementById('officeTodos'));
   updateTodoSyncLine();
 }
 function setRefreshBusy(busy){
-  ['sheetTodoRefresh', 'memoTodoRefresh'].forEach(function(id){
+  ['sheetTodoRefresh', 'memoTodoRefresh', 'officeTodoRefresh'].forEach(function(id){
     var el = document.getElementById(id);
     if(el) el.disabled = !!busy;
   });
@@ -2168,6 +2230,7 @@ function todoNote(el, kind, msg){
 function todoNoteBoth(kind, msg){
   todoNote(document.getElementById('sheetTodoNote'), kind, msg);
   todoNote(document.getElementById('memoTodoNote'), kind, msg);
+  todoNote(document.getElementById('officeTodoNote'), kind, msg);
 }
 
 /* 기기(localStorage)에만 저장 */
@@ -2347,8 +2410,104 @@ function syncCalRows(){
   /* v21: 🔔 1시간 리마인드도 전담 비서(피클) 지시일 때만 보여 준다 */
   var hourlyBtn = document.getElementById('orderHourlyRemind');
   if(hourlyBtn && tgt) hourlyBtn.hidden = tgt.value !== 'pickle';
+  /* v23: 빠른 날짜·시간 칩도 전담 비서(피클) 지시일 때만 — 다른 파트는 G/N 줄과 함께 숨긴다 */
+  var qc = document.getElementById('quickChipsOrder');
+  if(qc && tgt) qc.hidden = tgt.value !== 'pickle';
+  /* v23: 리마인드 버튼이 숨어 있으면 '지시 전송'이 한 줄을 다 쓰게 */
+  var acts = document.querySelector('#orderForm .order-actions');
+  if(acts && tgt) acts.classList.toggle('is-solo', tgt.value !== 'pickle');
 }
 loadCal();
+
+/* ================= v23: 빠른 날짜·시간 칩 =================
+   입력창 바로 위에서 오늘/내일/모레 · 오전 9시/10시/14시/17시/20시 를 한 번에.
+   칩을 누르면 textarea 맨 앞에 넣고, 같은 종류(날짜/시간)가 이미 앞에 있으면 바꿔 끼운다. */
+var QUICK_DATES = ['오늘', '내일', '모레'];
+var QUICK_TIMES = ['오전 9시', '10시', '14시', '17시', '20시'];
+var Q_DATE_RE = /^(오늘|내일|모레)(\s*)/;
+var Q_TIME_RE = /^((?:오전|오후)?\s*\d{1,2}\s*시(?!간))(\s*)/;
+
+/* 앞머리의 날짜·시간을 떼어 위치를 잡는다 (뒤 문장은 그대로 둔다) */
+function quickSplit(text){
+  var v = String(text || '');
+  var mD = v.match(Q_DATE_RE);
+  var dEnd = mD ? mD[0].length : 0;
+  var rest = v.slice(dEnd);
+  var mT = rest.match(Q_TIME_RE);
+  return {
+    date: mD ? mD[1] : '',
+    dateSep: mD ? mD[2] : '',
+    time: mT ? mT[1].replace(/\s+/g, ' ').trim() : '',
+    dEnd: dEnd,
+    tEnd: dEnd + (mT ? mT[0].length : 0),
+    timeSep: mT ? mT[2] : '',
+    restAfterDate: rest
+  };
+}
+
+function quickApply(ta, kind, value){
+  if(!ta) return;
+  var v = String(ta.value || '');
+  var p = quickSplit(v);
+  if(kind === 'date'){
+    v = p.date ? (value + (p.dateSep || ' ') + v.slice(p.dEnd)) : (value + ' ' + v);
+  } else {
+    if(p.time){
+      v = (p.date ? p.date + ' ' : '') + value + (p.timeSep || '') + v.slice(p.tEnd);
+    } else if(p.date){
+      v = p.date + ' ' + value + ' ' + p.restAfterDate;
+    } else {
+      v = value + ' ' + v;
+    }
+  }
+  ta.value = v;
+  autoGrowTa(ta);
+  ta.focus();
+  try{ ta.setSelectionRange(v.length, v.length); }catch(e){}
+  syncQuickChips(ta);
+}
+
+/* 지금 입력창 앞머리와 같은 날짜/시간 칩을 눌린 상태로 표시 */
+function syncQuickChips(ta){
+  if(!ta || !ta.id) return;
+  var box = document.querySelector('.quick-chips[data-quick-for="' + ta.id + '"]');
+  if(!box) return;
+  var p = quickSplit(ta.value);
+  box.querySelectorAll('.chip-q').forEach(function(b){
+    var on = b.dataset.kind === 'date' ? (b.dataset.val === p.date) : (b.dataset.val === p.time);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+
+function buildQuickChips(box){
+  if(!box || box.dataset.qcReady === '1') return;
+  var ta = document.getElementById(box.dataset.quickFor || '');
+  if(!ta) return;
+  box.innerHTML = '';
+  [['date', 'qc-date', QUICK_DATES], ['time', 'qc-time', QUICK_TIMES]].forEach(function(g){
+    var row = document.createElement('div');
+    row.className = 'qc-row ' + g[1];
+    g[2].forEach(function(val){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip-q';
+      b.dataset.kind = g[0];
+      b.dataset.val = val;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', (g[0] === 'date' ? '날짜 ' : '시간 ') + val + ' 앞에 넣기');
+      b.textContent = val;
+      b.addEventListener('click', function(){ quickApply(ta, g[0], val); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+  box.dataset.qcReady = '1';
+  syncQuickChips(ta);
+  ta.addEventListener('input', function(){ syncQuickChips(ta); });
+}
+function buildAllQuickChips(){
+  document.querySelectorAll('.quick-chips[data-quick-for]').forEach(buildQuickChips);
+}
 
 /* 🎩 전담 비서 라우팅 — 지시창·전담 비서 시트·메모 탭이 모두 이 함수를 쓴다 */
 function dispatchPickle(text, noteEl){
@@ -2523,7 +2682,9 @@ function bindHourlyButtons(){
 bindHourlyButtons();
 bindTodoRefresh('sheetTodoRefresh');
 bindTodoRefresh('memoTodoRefresh');
+bindTodoRefresh('officeTodoRefresh');
 bindAllAutoGrow();
+buildAllQuickChips();   /* v23: 첫 화면·메모 탭·전담 비서 시트의 빠른 날짜·시간 칩 */
 syncCalRows();   /* v19: 캘린더 선택 UI 초기화 + 마지막 선택값 복원 */
 renderTodos();
 
