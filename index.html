@@ -444,7 +444,8 @@
     color:var(--txt-2);width:30px;height:30px;border-radius:50%;font-size:13px;cursor:pointer;
     font-family:inherit;line-height:1;
   }
-  .order-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end;}
+  /* v21: 지시 전송 + 🔔 1시간 리마인드 버튼을 입력창 아래 한 줄에 — 좁은 폰에서도 안 깨지게 */
+  .order-form{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-items:end;}
   .order-form .sel{grid-column:1 / -1;position:relative;}
   .order-form select{
     appearance:none;-webkit-appearance:none;width:100%;
@@ -481,6 +482,20 @@
   }
   .order-form button[type=submit]:active{transform:scale(.97);}
   .order-form button[type=submit][disabled]{opacity:.6;cursor:default;}
+  .order-actions{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-end;gap:7px;}
+  .order-actions #orderSend{min-width:96px;}
+  /* v21: 🔔 1시간 리마인드 — 완료(✓)할 때까지 매시간 반복. 기본 등록 버튼과 구분되는 앰버·골드 테두리형 */
+  .hourly-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    min-height:44px;min-width:150px;white-space:nowrap;border-radius:12px;
+    border:1px solid rgba(251,191,36,.62);background:rgba(251,191,36,.14);
+    color:#FCD34D;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-0.2px;
+    padding:0 12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+    transition:transform .12s ease,background .18s ease;
+  }
+  .hourly-btn:active{transform:scale(.97);background:rgba(251,191,36,.24);}
+  .hourly-btn[disabled]{opacity:.55;cursor:default;}
+  .hourly-btn[hidden]{display:none;}
   .order-note{font-size:11px;color:#8C9AB3;margin:9px 2px 0;line-height:1.55;letter-spacing:-0.2px;}
   .order-note b{color:#BFDBFE;}
 
@@ -560,10 +575,11 @@
   .order-list .ops .danger{color:#FCA5A5;}
 
   /* ---------- 전담 비서 할 일·리마인드 ---------- */
-  .todo-form{display:flex;gap:6px;margin:8px 0 10px;align-items:flex-end;}
+  /* v21: 입력창은 한 줄 전체, 버튼은 그 아래 줄 — '추가'와 '🔔 1시간 리마인드' 두 버튼이 좁은 폰에서도 안 깨진다 */
+  .todo-form{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px;}
   .todo-form input,
   .todo-form textarea{
-    flex:1;min-width:0;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;
+    width:100%;min-width:0;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;
     color:var(--txt);font-family:inherit;font-size:13px;letter-spacing:-0.2px;padding:9px 11px;
   }
   /* v18: 할 일도 여러 줄 — 엔터는 줄바꿈 */
@@ -584,12 +600,22 @@
   .todo-note.ok{color:#A7F3D0;border-color:rgba(52,211,153,.35);background:rgba(16,185,129,.12);}
   .todo-note.err{color:#FCA5A5;border-color:rgba(248,113,113,.35);background:rgba(239,68,68,.12);}
   .todo-note.busy{color:#FDE68A;border-color:rgba(250,204,21,.32);background:rgba(250,204,21,.1);}
+  .todo-actions{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:flex-end;gap:6px;}
+  .todo-actions button[type=submit]{min-width:76px;}
   .todo-form button{
     flex:0 0 auto;min-height:44px;white-space:nowrap;border-radius:12px;border:1px solid rgba(255,255,255,.2);
     background:linear-gradient(150deg,#B45309,#F59E0B 60%,#FDE68A 165%);color:#1F1300;
     font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-0.2px;padding:0 10px;cursor:pointer;
     box-shadow:0 8px 18px rgba(180,83,9,.35), inset 0 1px 0 rgba(255,255,255,.35);
   }
+  /* v21: 할 일 입력줄의 🔔 버튼은 채운 앰버(추가)와 구분되는 테두리형 골드 — 우선순위를 높여 덮어쓴다 */
+  .todo-actions .hourly-btn{
+    min-width:150px;padding:0 12px;
+    border:1px solid rgba(251,191,36,.62);
+    background:rgba(251,191,36,.14);color:#FCD34D;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+  }
+  .todo-actions .hourly-btn:active{transform:scale(.97);background:rgba(251,191,36,.24);}
   .todo-block[hidden]{display:none;}
   .todo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
   .todo-item{
@@ -630,6 +656,12 @@
   .todo-edit .ops button:disabled{opacity:.55;cursor:default;}
   .todo-edit .hint{font-size:10.5px;font-weight:800;color:#8C9AB3;letter-spacing:-0.2px;}
   .todo-item .when{display:block;margin-top:3px;font-size:10.5px;color:var(--txt-3);font-weight:800;}
+  /* v21: [1시간 리마인드] 항목은 본문 앞에 🔔 배지로 깔끔하게 */
+  .hourly-badge{
+    display:inline-block;margin-right:5px;padding:1px 7px;border-radius:999px;
+    font-size:10.5px;font-weight:900;letter-spacing:-0.2px;vertical-align:1px;
+    color:#FCD34D;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.42);
+  }
   .todo-item.done .txt{color:#8C9AB3;text-decoration:line-through;}
   /* v20: ✓ 완료/삭제 버튼 — 38×38 터치 영역, 초록 강조, 누르면 살짝 들어가는 반응 */
   .todo-item .del{
@@ -801,7 +833,10 @@
         <textarea id="orderText" rows="2" maxlength="1000" placeholder="예) 법인관련 - 재무제표, 25년 부가세과세표준증명,
 법인 등기부등본, 4대보험 완납증명
 (엔터는 줄바꿈 · 전송은 지시 전송 버튼)" aria-label="지시 내용"></textarea>
-        <button type="submit" id="orderSend">지시 전송</button>
+        <div class="order-actions">
+          <button type="submit" id="orderSend">지시 전송</button>
+          <button type="button" class="hourly-btn" id="orderHourlyRemind" data-hourly-for="orderText" data-hourly-note="" title="완료할 때까지 1시간마다 리마인드">🔔 1시간 리마인드</button>
+        </div>
       </form>
       <p class="order-note" id="orderGuide">엔터는 줄바꿈이에요. 다 적었으면 <b>지시 전송</b> 버튼을 누르세요. 날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요.</p>
       <p class="order-note" id="orderNote"></p>
@@ -918,7 +953,10 @@
       <form class="todo-form" id="memoTodoForm" autocomplete="off">
         <textarea id="memoTodoInput" rows="2" maxlength="1000" placeholder="예) 내일 10시 택배 반품 접수
 또는 여러 줄로: 법인관련 - 재무제표, 부가세과세표준증명" aria-label="전담 비서 할 일 추가"></textarea>
-        <button type="submit">추가</button>
+        <div class="todo-actions">
+          <button type="submit">추가</button>
+          <button type="button" class="hourly-btn" data-hourly-for="memoTodoInput" data-hourly-note="memoTodoNote" title="완료할 때까지 1시간마다 리마인드">🔔 1시간 리마인드</button>
+        </div>
       </form>
       <p class="todo-note" id="memoTodoNote" hidden></p>
       <div class="todo-head">
@@ -973,7 +1011,10 @@
     <div class="cal-pick" data-cal-slot="sheet" style="margin-bottom:7px"></div>
     <form class="todo-form" id="sheetTodoForm" autocomplete="off">
       <textarea id="sheetTodoInput" rows="2" maxlength="1000" placeholder="여러 줄로 적어도 돼요 — 엔터는 줄바꿈, 추가는 버튼&#10;날짜·시간이 있으면 캘린더·알람" aria-label="할 일 추가"></textarea>
-      <button type="submit">추가</button>
+      <div class="todo-actions">
+        <button type="submit">추가</button>
+        <button type="button" class="hourly-btn" data-hourly-for="sheetTodoInput" data-hourly-note="sheetTodoNote" title="완료할 때까지 1시간마다 리마인드">🔔 1시간 리마인드</button>
+      </div>
     </form>
     <p class="todo-note" id="sheetTodoNote" hidden></p>
     <ul class="todo-list" id="sheetTodos"></ul>
@@ -1857,6 +1898,14 @@ var TODO_KEY = 'linkers-office-todos-v1';
 var TODO_REMOTE = null;   /* GET /todos 로 받아온 Slack 목록. null이면 아직 못 불러옴 → 기기 목록 표시 */
 var TODO_LOADING = false;
 
+/* v21: 🔔 1시간 리마인드 — 할 일 제목 앞에 붙는 태그. 목록에서는 🔔 배지로 보여 준다 */
+var HOURLY_TAG = '[1시간 리마인드] ';
+function hourlySplit(text){
+  var s = String(text || '');
+  if(s.indexOf(HOURLY_TAG) === 0) return { hourly:true, body:s.slice(HOURLY_TAG.length) };
+  return { hourly:false, body:s };
+}
+
 function loadTodos(){
   try{
     var raw = localStorage.getItem(TODO_KEY);
@@ -1947,7 +1996,15 @@ function fillTodoList(ul){
 
     var txt = document.createElement('div');
     txt.className = 'txt';
-    txt.textContent = t.text;
+    /* v21: [1시간 리마인드] 항목은 앞 태그를 🔔 배지로 보여 주고 본문만 표시(ts·✏️·✓ 는 그대로) */
+    var hp = hourlySplit(t.text);
+    txt.textContent = hp.body;
+    if(hp.hourly){
+      var hb = document.createElement('span');
+      hb.className = 'hourly-badge';
+      hb.textContent = '🔔 1시간마다';
+      txt.insertBefore(hb, txt.firstChild);
+    }
     var when = document.createElement('span');
     when.className = 'when';
     when.textContent = (t.at ? todoWhen(t.at) + ' · ' : '')
@@ -2292,6 +2349,9 @@ function syncCalRows(){
   var tgt = document.getElementById('orderTarget');
   var row = document.getElementById('calRowOrder');
   if(row && tgt) row.hidden = tgt.value !== 'pickle';
+  /* v21: 🔔 1시간 리마인드도 전담 비서(피클) 지시일 때만 보여 준다 */
+  var hourlyBtn = document.getElementById('orderHourlyRemind');
+  if(hourlyBtn && tgt) hourlyBtn.hidden = tgt.value !== 'pickle';
 }
 loadCal();
 
@@ -2371,6 +2431,57 @@ function sendRemindAndNotify(text, noteEl){
   });
 }
 
+/* 🔔 1시간 리마인드 — 할 일로 등록해 목록에 보이고 ✓로 완료(삭제)할 수 있게 하고,
+   #비서실-리마인드 에는 todo_ts 를 붙여 보내 5분 감시가 매시간 반복 리마인드를 걸게 한다.
+   반환: Promise<boolean> (true 면 입력창을 비워도 됨) */
+function addHourlyRemindAndNotify(text, noteEl){
+  var t = String(text || '').trim();
+  if(!t) return Promise.resolve(false);
+  var cfg = loadCfg();
+  if(!cfg.url){
+    todoNote(noteEl, 'err', '🔔 1시간 리마인드는 ⚙️ Worker 연결이 필요해요. 위 ⚙️에서 Worker 주소를 넣어 주세요.');
+    orderStatus('err', '🔔 1시간 리마인드는 ⚙️ Worker 연결이 필요해요. 위 ⚙️에서 Worker 주소를 넣어 주세요.');
+    return Promise.resolve(false);
+  }
+  todoNote(noteEl, 'busy', '⏳ 할 일에 등록하고 1시간 리마인드를 거는 중…');
+  orderStatus('busy', '⏳ 할 일에 등록하고 1시간 리마인드를 거는 중…');
+  return todoApi(cfg, '/todos', 'POST', { text: HOURLY_TAG + t }).then(function(res){
+    if(!(res.ok && res.body && res.body.ok)){
+      var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
+      todoNote(noteEl, 'err', '🔔 할 일 등록 실패: ' + msg + ' — 다시 눌러 주세요.');
+      orderStatus('err', '🔔 할 일 등록 실패: ' + msg + ' — 다시 눌러 주세요.');
+      return false;
+    }
+    var todo = (res.body && res.body.todo) || { ts:'', text: HOURLY_TAG + t };
+    if(TODO_REMOTE){
+      TODO_REMOTE = [{ ts: todo.ts, text: todo.text || (HOURLY_TAG + t), at: new Date().toISOString() }].concat(TODO_REMOTE);
+    }
+    renderTodos();
+    var cmd = HOURLY_TAG + '(todo_ts:' + (todo.ts || '') + ') ' + t;
+    return postCommand(cfg, 'pickle', cmd).then(function(r2){
+      if(r2.ok && r2.body && r2.body.ok){
+        todoNote(noteEl, 'ok', '🔔 할 일에 등록했고, 완료(✓)할 때까지 피클이 1시간마다 리마인드할게요.');
+        orderStatus('ok', '🔔 할 일에 등록했고, 완료(✓)할 때까지 피클이 1시간마다 리마인드할게요.');
+        return true;
+      }
+      var msg2 = (r2.body && (r2.body.error || r2.body.message)) || ('HTTP ' + r2.status);
+      todoNote(noteEl, 'err', '🔔 할 일에는 등록했어요. 리마인드 전송만 실패했어요(' + msg2 + ') — 목록에서 그 항목을 ✓로 지우고 🔔를 다시 눌러 주세요.');
+      orderStatus('err', '🔔 할 일에는 등록했어요. 리마인드 전송만 실패했어요(' + msg2 + ') — 목록에서 그 항목을 ✓로 지우고 🔔를 다시 눌러 주세요.');
+      return true;
+    }).catch(function(err){
+      var m = (err && err.message) || '네트워크';
+      todoNote(noteEl, 'err', '🔔 할 일에는 등록했어요. 리마인드 전송은 연결 실패(' + m + ') — 목록에서 그 항목을 ✓로 지우고 🔔를 다시 눌러 주세요.');
+      orderStatus('err', '🔔 할 일에는 등록했어요. 리마인드 전송은 연결 실패(' + m + ') — 목록에서 그 항목을 ✓로 지우고 🔔를 다시 눌러 주세요.');
+      return true;
+    });
+  }).catch(function(err){
+    var m = (err && err.message) || '네트워크';
+    todoNote(noteEl, 'err', 'Worker에 연결하지 못했어요(' + m + ') — 다시 눌러 주세요.');
+    orderStatus('err', 'Worker에 연결하지 못했어요(' + m + ') — 다시 눌러 주세요.');
+    return false;
+  });
+}
+
 function bindTodoForm(formId, inputId, noteId){
   var form = document.getElementById(formId);
   var input = document.getElementById(inputId);
@@ -2392,6 +2503,29 @@ function bindTodoRefresh(btnId){
 }
 bindTodoForm('sheetTodoForm', 'sheetTodoInput', 'sheetTodoNote');
 bindTodoForm('memoTodoForm', 'memoTodoInput', 'memoTodoNote');
+/* v21: 🔔 1시간 리마인드 버튼 — 지시창·전담 비서 시트·메모 탭 3곳 공통 */
+function bindHourlyButtons(){
+  document.querySelectorAll('[data-hourly-for]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var input = document.getElementById(btn.dataset.hourlyFor);
+      var note = btn.dataset.hourlyNote ? document.getElementById(btn.dataset.hourlyNote) : null;
+      if(!input) return;
+      var text = input.value.trim();
+      if(!text){
+        todoNote(note, 'err', '🔔 1시간 리마인드할 일을 먼저 적어 주세요.');
+        if(!note) orderStatus('err', '🔔 1시간 리마인드할 일을 먼저 적어 주세요.');
+        input.focus();
+        return;
+      }
+      btn.disabled = true;
+      addHourlyRemindAndNotify(text, note).then(function(ok){
+        btn.disabled = false;
+        if(ok){ input.value = ''; autoGrowTa(input); }
+      });
+    });
+  });
+}
+bindHourlyButtons();
 bindTodoRefresh('sheetTodoRefresh');
 bindTodoRefresh('memoTodoRefresh');
 bindAllAutoGrow();
