@@ -1,4 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v25: 캘린더 선택에 'N 할일' 세 번째 선택지를 추가 — 네이버 캘린더 '내 할 일'.
+        G 갤럭시 / N 네이버 / N 할일 중 고르고, N 할일이면 날짜·시간이 없어도
+        #비서실-리마인드 로 [N-할일] <내용> 이 가서 5분 감시가 네이버 캘린더 할 일에 등록함.
+        고른 값은 localStorage 에 기억('G'|'N'|'NT'). 캐시 이름을 v25 로 올림.
    v24: 앱 아이콘을 화이트 카드 + 네이비 스크립트 L + 오렌지 밑줄 디자인(downloads/linkers-light-2.png)으로 교체.
         원본 시안의 둥근 카드 테두리·그림자를 잘라내고 카드 안쪽만 잘라 배경을 오프화이트(#F3F1F0) 한 색으로 평탄화 —
         홈 화면에서 아이콘 안에 이중 테두리가 보이지 않게 함. 4모서리는 배경색으로 채움.
@@ -38,7 +42,7 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v24';
+var CACHE = 'linkers-office-v25';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',

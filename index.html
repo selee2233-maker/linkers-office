@@ -2318,8 +2318,8 @@ function hasWhen(text){
   return WHEN_RE.test(String(text || ''));
 }
 
-/* ---------- v19: 캘린더 선택 (G 갤럭시 / N 네이버 5개 폴더) ---------- */
-var CAL_KEY = 'linkers-office-cal-v1';                 /* 'G' | 'N' */
+/* ---------- v19: 캘린더 선택 (G 갤럭시 / N 네이버 5개 폴더) · v25: N 할일 추가 ---------- */
+var CAL_KEY = 'linkers-office-cal-v1';                 /* 'G' | 'N' | 'NT' */
 var CAL_FOLDER_KEY = 'linkers-office-cal-folder-v1';   /* 'PERSONAL' | 'PERSONAL/MONEY' | ... */
 var NAVER_FOLDERS = [
   { v:'PERSONAL',       label:'[기본] PERSONAL' },
@@ -2334,7 +2334,7 @@ function loadCal(){
   try{
     var c = localStorage.getItem(CAL_KEY);
     var f = localStorage.getItem(CAL_FOLDER_KEY);
-    if(c === 'N' || c === 'G') CAL.cal = c;
+    if(c === 'N' || c === 'G' || c === 'NT') CAL.cal = c;
     if(f && NAVER_FOLDERS.some(function(x){ return x.v === f; })) CAL.folder = f;
   }catch(e){}
   return CAL;
@@ -2345,11 +2345,13 @@ function saveCal(){
     localStorage.setItem(CAL_FOLDER_KEY, CAL.folder);
   }catch(e){}
 }
-/* Slack #비서실-리마인드 로 나갈 때 앞에 붙는 표 — [G] 또는 [N: PERSONAL/MONEY] */
+/* Slack #비서실-리마인드 로 나갈 때 앞에 붙는 표 — [G] · [N: PERSONAL/MONEY] · [N-할일] */
 function calTag(){
+  if(CAL.cal === 'NT') return '[N-할일]';
   return CAL.cal === 'N' ? '[N: ' + CAL.folder + ']' : '[G]';
 }
 function calLabel(){
+  if(CAL.cal === 'NT') return 'N 네이버 할 일';
   if(CAL.cal !== 'N') return 'G 갤럭시 캘린더';
   var f = NAVER_FOLDERS.filter(function(x){ return x.v === CAL.folder; })[0];
   return 'N 네이버 · ' + (f ? f.label : CAL.folder);
@@ -2362,7 +2364,7 @@ function renderCalRow(box){
   seg.className = 'cal-seg';
   seg.setAttribute('role','group');
   seg.setAttribute('aria-label','캘린더 선택');
-  [['G','G','갤럭시'],['N','N','네이버']].forEach(function(o){
+  [['G','G','갤럭시'],['N','N','네이버'],['NT','N','할일']].forEach(function(o){
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'cal-opt';
@@ -2523,7 +2525,10 @@ function buildAllQuickChips(){
 function dispatchPickle(text, noteEl){
   var t = String(text || '').trim();
   if(!t) return;
-  if(hasWhen(t)) sendRemindAndNotify(t, noteEl);
+  /* v25: 'N 할일'을 고르면 날짜·시간이 없어도 #비서실-리마인드 로 [N-할일] 을 보내
+     네이버 캘린더 '내 할 일'에 등록되게 한다 */
+  if(CAL.cal === 'NT') sendRemindAndNotify(t, noteEl);
+  else if(hasWhen(t)) sendRemindAndNotify(t, noteEl);
   else addTodoAndNotify(t, noteEl);
 }
 
@@ -2565,28 +2570,30 @@ function addTodoAndNotify(text, noteEl){
    v19: 앞에 고른 캘린더 표를 붙인다 — [G] 또는 [N: PERSONAL/MONEY] (이미 붙어 있으면 그대로) */
 function taggedLine(text){
   var t = String(text || '');
-  if(/^\[(G|N:)/.test(t.trim())) return t;
+  if(/^\[(G|N:|N-할일)/.test(t.trim())) return t;
   return calTag() + ' ' + t;
 }
 function sendRemindAndNotify(text, noteEl){
   var cfg = loadCfg();
   var line = taggedLine(text);
+  var toTask = CAL.cal === 'NT';   /* v25: 네이버 '내 할 일' */
+  var what = toTask ? '🗒 네이버 할 일' : '⏰ 일정·리마인드';
   if(!cfg.url){
     copyText(line);
-    todoNote(noteEl, 'err', '⏰ 일정·리마인드는 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
-    orderStatus('err', '⏰ 일정·리마인드는 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
+    todoNote(noteEl, 'err', what + ' 등록은 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
+    orderStatus('err', what + ' 등록은 ⚙️ Worker 연결이 필요해요. 문구는 클립보드에 복사해 뒀어요.');
     return;
   }
-  todoNote(noteEl, 'busy', '⏳ 피클에게 일정·리마인드로 접수하는 중… (' + calLabel() + ')');
+  todoNote(noteEl, 'busy', '⏳ ' + (toTask ? '네이버 할 일로 등록 요청하는 중… ' : '피클에게 일정·리마인드로 접수하는 중… ') + '(' + calLabel() + ')');
   orderStatus('busy', '⏳ #비서실-리마인드 로 보내는 중… (' + calLabel() + ')');
   postCommand(cfg, 'pickle', line).then(function(res){
     if(res.ok && res.body && res.body.ok){
-      todoNote(noteEl, 'ok', '⏰ 일정·리마인드로 접수 — ' + calLabel());
-      orderStatus('ok', '⏰ 일정·리마인드로 접수 — ' + calLabel());
+      todoNote(noteEl, 'ok', what + '로 접수 — ' + calLabel());
+      orderStatus('ok', what + '로 접수 — ' + calLabel());
     } else {
       var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
-      todoNote(noteEl, 'err', '일정·리마인드 전송 실패: ' + msg);
-      orderStatus('err', '일정·리마인드 전송 실패: ' + msg);
+      todoNote(noteEl, 'err', '전송 실패: ' + msg);
+      orderStatus('err', '전송 실패: ' + msg);
     }
   }).catch(function(err){
     var msg = (err && err.message) || '네트워크';
