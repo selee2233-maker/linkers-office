@@ -1,4 +1,9 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v24: 앱 아이콘을 화이트 카드 + 네이비 스크립트 L + 오렌지 밑줄 디자인(downloads/linkers-light-2.png)으로 교체.
+        원본 시안의 둥근 카드 테두리·그림자를 잘라내고 카드 안쪽만 잘라 배경을 오프화이트(#F3F1F0) 한 색으로 평탄화 —
+        홈 화면에서 아이콘 안에 이중 테두리가 보이지 않게 함. 4모서리는 배경색으로 채움.
+        icon-192/512(any)는 풀블리드, icon-maskable-192/512은 마크를 0.79배로 줄여 중앙 80% 안전 영역에 배치.
+        아이콘 요청 ?v=18 → ?v=24. 앱 상단 로고(assets/linkers-logo.webp?v=18)는 그대로. 캐시 이름을 v24 로 올림.
    v23: 첫 화면을 스케줄·리마인드 중심으로 리뉴얼.
         ① 오피스 맵을 아래로 내리고 '대표실 작업 지시(#orderCard)' 카드를 #panel-map 맨 위로 — 앱을 열면 스크롤 없이 바로 입력.
         ② 입력창 바로 위에 빠른 날짜·시간 칩(.quick-chips) — 오늘·내일·모레 / 오전 9시·10시·14시·17시·20시.
@@ -33,13 +38,13 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v23';
+var CACHE = 'linkers-office-v24';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=18', 'icon-512.png?v=18',
-  'icon-maskable-192.png?v=18', 'icon-maskable-512.png?v=18'];
+  'icon-192.png?v=24', 'icon-512.png?v=24',
+  'icon-maskable-192.png?v=24', 'icon-maskable-512.png?v=24'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
