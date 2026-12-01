@@ -1,4 +1,10 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v28: 앱 아이콘을 안드로이드 적응형 아이콘 크롭(중앙 66% 안전영역)에 맞춰 제작한
+        downloads/linkers-pillow-v28.png 로 교체. 여백 0% 풀블리드를 LANCZOS 리샘플링만 해서
+        icon-192/512(any) 와 icon-maskable-192/512 네 장 모두 엣지투엣지로 저장.
+        크림 쿠션 위 네이비 L 과 오렌지 밑줄이 중앙 66% 안에 들어와 One UI 스쿼클 마스크에서도 잘리지 않음
+        (66% 크롭 안 여백 좌 21.7%·우 18.0%·상 16.6%·하 10.5%).
+        아이콘 요청 ?v=27 → ?v=28. 캐시 이름을 v28 로 올림.
    v27: 앱 아이콘을 쿠션 로고 원본(downloads/linkers-pillow-fullbleed-L.png) 그대로 풀블리드로 교체.
         여백·패딩 0%, 원본 정사각형을 LANCZOS 로 리샘플링만 해서 icon-192/512(any) 와
         icon-maskable-192/512 네 장 모두 100% 엣지투엣지로 채움(v26 처럼 안쪽에 축소 배치하지 않음).
@@ -51,13 +57,13 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v27';
+var CACHE = 'linkers-office-v28';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=27', 'icon-512.png?v=27',
-  'icon-maskable-192.png?v=27', 'icon-maskable-512.png?v=27'];
+  'icon-192.png?v=28', 'icon-512.png?v=28',
+  'icon-maskable-192.png?v=28', 'icon-maskable-512.png?v=28'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
