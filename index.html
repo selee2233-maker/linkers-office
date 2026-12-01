@@ -851,7 +851,7 @@
           <button type="button" class="hourly-btn" id="orderHourlyRemind" data-hourly-for="orderText" data-hourly-note="" title="완료할 때까지 1시간마다 리마인드">🔔 1시간 리마인드</button>
         </div>
       </form>
-      <p class="order-note" id="orderGuide">엔터는 줄바꿈이에요. 다 적었으면 <b>지시 전송</b> 버튼을 누르세요. 날짜·시간을 적으면 캘린더·알람, 없으면 할 일 목록으로 자동 저장돼요.</p>
+      <p class="order-note" id="orderGuide">엔터는 줄바꿈 · <b>지시 전송</b>을 누르면 날짜·시간은 캘린더·알람, 나머지는 할 일로 저장돼요.</p>
       <p class="order-note" id="orderNote"></p>
       <div class="order-status" id="orderStatus" hidden></div>
       <div class="order-bar" id="orderBar" hidden>
@@ -1734,8 +1734,8 @@ function renderOrders(){
   var cfg = loadCfg();
   var note = document.getElementById('orderNote');
   note.innerHTML = cfg.url
-    ? '⚡ Worker 연결됨 — 🎩 전담 비서에게 보내면 날짜·시간이 있을 때 #비서실-리마인드, 없을 때 #비서실-할일 로 바로 올라가요. 캘린더는 위 G/N 표시대로 함께 전달돼요.'
-    : 'Worker 미연결 — 지시는 이 기기에 저장·복사하고 Slack 채널을 열어요. ⚙️에서 Worker URL을 넣으면 바로 전송돼요.';
+    ? '⚡ Worker 연결됨 · 위 G/N 캘린더로 함께 전달돼요'
+    : '📴 Worker 미연결 — ⚙️에서 연결하면 Slack으로 바로 전송돼요';
 
   var bar = document.getElementById('orderBar');
   var cnt = document.getElementById('orderCount');
