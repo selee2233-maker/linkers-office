@@ -1,4 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v26: 앱 아이콘을 화이트 쿠션 + 네이비 L + 오렌지 밑줄(downloads/linkers-pillow-white-L.png)로 교체.
+        원본의 흰 배경(254)을 순백(#FFFFFF)으로 올려 아이콘 배경과 이음매 없이 맞추고, 원본 비율·구도는 그대로.
+        icon-192/512(any)는 쿠션이 캔버스 높이의 84%, maskable 은 쿠션 최대 반경이 캔버스 반지름의 46%가 되게 배치.
+        아이콘 요청 ?v=24 → ?v=26. 캐시 이름을 v26 으로 올림.
    v25: 캘린더 선택에 'N 할일' 세 번째 선택지를 추가 — 네이버 캘린더 '내 할 일'.
         G 갤럭시 / N 네이버 / N 할일 중 고르고, N 할일이면 날짜·시간이 없어도
         #비서실-리마인드 로 [N-할일] <내용> 이 가서 5분 감시가 네이버 캘린더 할 일에 등록함.
@@ -42,13 +46,13 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v25';
+var CACHE = 'linkers-office-v26';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=24', 'icon-512.png?v=24',
-  'icon-maskable-192.png?v=24', 'icon-maskable-512.png?v=24'];
+  'icon-192.png?v=26', 'icon-512.png?v=26',
+  'icon-maskable-192.png?v=26', 'icon-maskable-512.png?v=26'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
