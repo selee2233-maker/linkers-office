@@ -1,4 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v22: 입력란 샘플 문구(placeholder)를 모두 비움 — 대표실 지시창(#orderText), 메모장(#memoInput),
+        메모 탭 할 일(#memoTodoInput), 전담 비서 시트 할 일(#sheetTodoInput), Slack 연동 설정(#cfgUrl·#cfgSecret).
+        지시 대상(orderTarget)을 바꿀 때 placeholder 를 샘플 문구로 되돌리던 코드도 '' 로 바꿔 다시 생기지 않게 함.
+        캐시 이름을 v22 로 올림.
    v21: ‘🔔 1시간 리마인드’ 버튼을 지시창·전담 비서 시트·메모 탭 3곳에 추가.
         누르면 할 일(#비서실-할일)에 먼저 등록해 목록에 보이고 ✓로 완료할 수 있게 한 뒤,
         #비서실-리마인드 에 [1시간 리마인드] (todo_ts:...) <내용> 을 보내 5분 감시가 완료할 때까지 매시간 리마인드를 걸게 함.
@@ -21,7 +25,7 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v21';
+var CACHE = 'linkers-office-v22';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
