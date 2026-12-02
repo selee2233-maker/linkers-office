@@ -1522,7 +1522,7 @@ var SPOTS = {
     chips:['🛰️ Slack 실시간'],
     today:[],
     next:[
-      { t:'회의실 탭에서 4개 채널 타임라인 보기',
+      { t:'경영지원 탭에서 4개 채널 타임라인 보기',
         l:[{x:'💬 LINKERS Slack 열기', h:SL.home}] }
     ]
   },
@@ -3310,7 +3310,7 @@ function renderMeetLive(){
   if(!box) return;
   box.innerHTML = '';
   var label = document.getElementById('meetLabel');
-  if(label) label.textContent = '💬 회의실 · ' + (LIVE.at ? liveWhen(new Date(LIVE.at).toISOString()) : '실시간');
+  if(label) label.textContent = '💬 경영지원 · ' + (LIVE.at ? liveWhen(new Date(LIVE.at).toISOString()) : '실시간');
   var tail = document.getElementById('meetTail');
   if(tail) tail.textContent = liveTailText();
 
@@ -3374,7 +3374,7 @@ function renderStatusLive(){
   var desc = document.getElementById('statusDesc');
   var tail = document.getElementById('statusTail');
   var label = document.getElementById('statusLabel');
-  if(label) label.textContent = '📊 비서현황 · ' + (LIVE.at ? liveWhen(new Date(LIVE.at).toISOString()) : '실시간');
+  if(label) label.textContent = '📊 직원들 · ' + (LIVE.at ? liveWhen(new Date(LIVE.at).toISOString()) : '실시간');
   if(!box) return;
   box.innerHTML = '';
 
