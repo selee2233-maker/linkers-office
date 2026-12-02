@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 4개 파트 진행 현황 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=34">
+<link rel="manifest" href="manifest.webmanifest?v=35">
 <meta name="theme-color" content="#0B0F19">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=34">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=34">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=34">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=35">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=35">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=35">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -284,18 +284,49 @@
   .memo-form button:active{transform:scale(.97);}
   .memo-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
   .memo-item{
-    display:flex;align-items:flex-start;gap:10px;
+    display:flex;flex-direction:column;align-items:stretch;gap:9px;
     background:rgba(255,255,255,.055);border:1px solid var(--line-soft);
     border-radius:16px;padding:12px 12px 12px 14px;
     box-shadow:var(--hairline);
   }
-  .memo-item .txt{flex:1;min-width:0;font-size:13px;color:var(--txt-2);line-height:1.58;letter-spacing:-0.2px;word-break:break-word;}
+  .memo-item .txt{min-width:0;font-size:13px;color:var(--txt-2);line-height:1.58;letter-spacing:-0.2px;word-break:break-word;white-space:pre-wrap;}
   .memo-item .when{display:block;margin-top:4px;font-size:10.5px;color:#7C8AA3;font-weight:700;}
-  .memo-item button{
-    flex:0 0 auto;border:none;background:transparent;color:#7C8AA3;font-size:16px;line-height:1;
-    cursor:pointer;padding:2px 4px;font-family:inherit;
+  /* v35: ✕ 하나뿐이던 자리에 '✏️ 수정'·'🗑 삭제' 라벨 버튼 — v34 회계업무와 같은 모양으로 행 아래 한 줄 */
+  .memo-btns{display:flex;justify-content:flex-end;gap:6px;}
+  .memo-btns button{
+    height:36px;min-width:72px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 12px;
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-0.3px;line-height:1;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:var(--txt-2);
+    transition:background .16s ease, border-color .16s ease, transform .12s ease;
   }
+  .memo-btns button .ico{font-size:14.5px;line-height:1;}
+  .memo-btns button:active{transform:scale(.96);}
+  .memo-btns button.edit{color:#E0E7FF;border-color:rgba(129,140,248,.50);background:rgba(99,102,241,.24);}
+  .memo-btns button.del{color:#FDA4AF;border-color:rgba(251,113,133,.30);background:rgba(251,113,133,.10);}
   .memo-empty{font-size:12.5px;color:#7C8AA3;text-align:center;padding:10px 0 2px;}
+
+  /* ---------- v35: 메모 수정 시트 (v34 회계업무 시트와 같은 모양) ---------- */
+  .memo-sheet-field{display:flex;flex-direction:column;gap:5px;margin:2px 0 0;}
+  .memo-sheet-field label{font-size:11px;font-weight:800;color:var(--txt-3);letter-spacing:.1px;padding-left:2px;}
+  #memoEditText{
+    width:100%;min-width:0;display:block;resize:none;overflow-y:auto;font-family:inherit;font-size:14px;font-weight:700;
+    color:var(--txt);line-height:1.6;letter-spacing:-0.2px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    border-radius:13px;padding:11px 12px;outline:none;min-height:104px;max-height:44vh;
+  }
+  #memoEditText::placeholder{color:#7C8AA3;font-weight:600;}
+  #memoEditText:focus{border-color:rgba(129,140,248,.55);background:rgba(255,255,255,.075);
+    box-shadow:0 0 0 3px rgba(99,102,241,.16);}
+  .memo-sheet-meta{margin:2px 0 0;font-size:10.5px;font-weight:700;color:#7C8AA3;letter-spacing:-0.2px;}
+  .memo-sheet-actions{display:flex;gap:8px;margin-top:14px;}
+  .memo-sheet-actions button{
+    font-family:inherit;font-size:13.5px;font-weight:900;letter-spacing:-0.3px;border-radius:14px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.18);padding:13px 16px;
+  }
+  .memo-sheet-actions button:active{transform:scale(.98);}
+  #memoEditSave{flex:1 1 auto;color:#fff;background:linear-gradient(150deg,#4F46E5,#6366F1 60%,#22D3EE 150%);
+    box-shadow:0 10px 22px rgba(79,70,229,.42), inset 0 1px 0 rgba(255,255,255,.24);}
+  #memoEditSave[disabled]{opacity:.45;box-shadow:none;}
+  #memoEditCancel{flex:0 0 auto;color:var(--txt-2);background:rgba(255,255,255,.07);border-color:var(--line);}
 
   /* ---------- 회계업무 (자금관리) ---------- */
   .fin-filters{display:flex;gap:6px;margin:0 0 14px;}
@@ -1168,7 +1199,7 @@
       <div class="map-cap">배지를 탭하면 Slack 실시간 현황 · 두 손가락으로 확대할 수 있어요</div>
     </div>
 
-    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v34</span></div>
+    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v35</span></div>
   </section>
 
   <!-- ================= 회계업무 ================= -->
@@ -1395,6 +1426,25 @@
 
     <ul class="memo-list" id="memoList"></ul>
     <div class="tail">메모는 이 브라우저(localStorage)에만 남아요</div>
+
+    <!-- v35: ✏️ 수정 — 기존 메모 내용이 채워진 수정 시트 (저장하면 같은 메모만 갱신, 취소하면 그대로) -->
+    <div class="fin-sheet-back" id="memoSheetBack" hidden></div>
+    <div class="fin-sheet" id="memoSheet" role="dialog" aria-modal="true" aria-labelledby="memoSheetTitle" hidden>
+      <div class="grip"></div>
+      <div class="fin-sheet-head">
+        <h3 id="memoSheetTitle">✏️ 메모 수정</h3>
+        <button type="button" class="x" id="memoSheetClose" aria-label="메모 수정 창 닫기">✕</button>
+      </div>
+      <div class="memo-sheet-field">
+        <label for="memoEditText">메모 내용</label>
+        <textarea id="memoEditText" rows="4" maxlength="200" placeholder="" aria-label="메모 내용"></textarea>
+        <p class="memo-sheet-meta" id="memoSheetMeta"></p>
+      </div>
+      <div class="memo-sheet-actions">
+        <button type="button" id="memoEditSave">저장</button>
+        <button type="button" id="memoEditCancel">취소</button>
+      </div>
+    </div>
   </section>
 
 </div>
@@ -1976,24 +2026,122 @@ function renderMemos(){
     txt.textContent = m.text;
     var when = document.createElement('span');
     when.className = 'when';
-    when.textContent = m.at || '';
+    when.textContent = m.updated
+      ? ((m.at ? m.at + ' · ' : '') + '✏️ ' + m.updated + ' 수정')
+      : (m.at || '');
     txt.appendChild(when);
+
+    /* v35: ✏️ 수정 · 🗑 삭제 — v34 회계업무와 같은 라벨 버튼 두 개 */
+    var btns = document.createElement('div');
+    btns.className = 'memo-btns';
+
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.className = 'edit';
+    edit.setAttribute('aria-label', '메모 수정');
+    edit.innerHTML = '<span class="ico">✏️</span>수정';
+    edit.addEventListener('click', function(){ openMemoEdit(m.id); });
 
     var del = document.createElement('button');
     del.type = 'button';
-    del.textContent = '✕';
+    del.className = 'del';
     del.setAttribute('aria-label', '메모 삭제');
+    del.innerHTML = '<span class="ico">🗑</span>삭제';
     del.addEventListener('click', function(){
       var next = loadMemos().filter(function(x){ return x.id !== m.id; });
       saveMemos(next);
       renderMemos();
     });
 
+    btns.appendChild(edit);
+    btns.appendChild(del);
     li.appendChild(txt);
-    li.appendChild(del);
+    li.appendChild(btns);
     ul.appendChild(li);
   });
 }
+
+/* ---------- v35: 메모 수정 시트 ---------- */
+var memoEditingId = null;
+function memoSheetEls(){
+  return {
+    sheet: document.getElementById('memoSheet'),
+    back:  document.getElementById('memoSheetBack'),
+    ta:    document.getElementById('memoEditText'),
+    meta:  document.getElementById('memoSheetMeta'),
+    save:  document.getElementById('memoEditSave')
+  };
+}
+function syncMemoSave(){
+  var els = memoSheetEls();
+  if(!els.save || !els.ta) return;
+  els.save.disabled = !els.ta.value.trim();
+}
+function openMemoEdit(id){
+  var m = loadMemos().filter(function(x){ return x.id === id; })[0];
+  var els = memoSheetEls();
+  if(!m || !els.sheet || !els.ta) return;
+  memoEditingId = id;
+  els.ta.value = m.text || '';
+  if(els.meta){
+    els.meta.textContent = m.at
+      ? ('처음 저장 ' + m.at + (m.updated ? ' · 최근 수정 ' + m.updated : ''))
+      : '';
+  }
+  syncMemoSave();
+  els.back.hidden = false;
+  els.sheet.hidden = false;
+  requestAnimationFrame(function(){
+    els.back.classList.add('show');
+    els.sheet.classList.add('show');
+    try{ els.ta.focus(); els.ta.setSelectionRange(els.ta.value.length, els.ta.value.length); }catch(e){}
+  });
+  document.documentElement.classList.add('fin-sheet-open');
+}
+function closeMemoEdit(){
+  var els = memoSheetEls();
+  if(!els.sheet) return;
+  els.sheet.classList.remove('show');
+  if(els.back) els.back.classList.remove('show');
+  els.sheet.hidden = true;
+  if(els.back) els.back.hidden = true;
+  memoEditingId = null;
+  document.documentElement.classList.remove('fin-sheet-open');
+}
+function saveMemoEdit(){
+  if(!memoEditingId) return;
+  var els = memoSheetEls();
+  var text = (els.ta.value || '').trim();
+  if(!text){ syncMemoSave(); return; }
+  var id = memoEditingId;
+  /* 같은 id 의 메모만 내용을 바꾸고 나머지 필드(와 기존 메모들)는 그대로 둔다 */
+  var list = loadMemos().map(function(x){
+    if(x.id !== id) return x;
+    var c = {};
+    for(var k in x){ if(Object.prototype.hasOwnProperty.call(x, k)) c[k] = x[k]; }
+    c.text = text;
+    c.updated = stamp();
+    return c;
+  });
+  saveMemos(list);
+  closeMemoEdit();
+  renderMemos();
+}
+(function bindMemoSheet(){
+  var els = memoSheetEls();
+  if(!els.sheet) return;
+  document.getElementById('memoSheetBack').addEventListener('click', closeMemoEdit);
+  document.getElementById('memoSheetClose').addEventListener('click', closeMemoEdit);
+  document.getElementById('memoEditCancel').addEventListener('click', closeMemoEdit);
+  document.getElementById('memoEditSave').addEventListener('click', saveMemoEdit);
+  els.ta.addEventListener('input', syncMemoSave);
+  els.ta.addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); saveMemoEdit(); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && memoEditingId) closeMemoEdit();
+  });
+})();
 document.getElementById('memoForm').addEventListener('submit', function(e){
   e.preventDefault();
   var input = document.getElementById('memoInput');
