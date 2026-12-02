@@ -81,15 +81,19 @@
    v15: 바닥 카페트만 다크 차콜/딥 웜 그레이 직조 카페트로 교체. 캐릭터 레이어에 👑 대표이사 추가.
    v14: 오피스를 전체적으로 밝게 재조명(크림/웜 베이지 카페트·화이트 오크 워크스테이션).
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
+   v34: 회계업무 수정(✏️) — 아이콘만 있던 30px 버튼을 라벨 붙은 34px 버튼(✓ 완료 / ✏️ 수정 / 🗑 삭제)으로 바꿔 행 아래 한 줄에 놓음.
+        완료 내역 행에도 ✏️ 수정 추가. ✏️ 를 누르면 화면 위 폼으로 스크롤하는 대신 수정 시트(바텀시트)가 바로 열려
+        기존 값(항목명·금액·유형·날짜/매월 며칠·우선순위·메모)이 채워지고, 저장하면 같은 id 로 갱신(중복 없음), 취소하면 그대로.
+        localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v33';
+var CACHE = 'linkers-office-v34';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=33', 'icon-512.png?v=33',
-  'icon-maskable-192.png?v=33', 'icon-maskable-512.png?v=33'];
+  'icon-192.png?v=34', 'icon-512.png?v=34',
+  'icon-maskable-192.png?v=34', 'icon-maskable-512.png?v=34'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

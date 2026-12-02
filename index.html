@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 4개 파트 진행 현황 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=33">
+<link rel="manifest" href="manifest.webmanifest?v=34">
 <meta name="theme-color" content="#0B0F19">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=33">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=33">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=33">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=34">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=34">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=34">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -468,7 +468,7 @@
   .fin-sub[hidden]{display:none;}
   .fin-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
   .fin-item{
-    display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;
+    display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;
     background:rgba(255,255,255,.05);border:1px solid var(--line-soft);box-shadow:var(--hairline);
   }
   .fin-item.income{border-color:rgba(52,211,153,.34);background:linear-gradient(150deg, rgba(52,211,153,.12), rgba(255,255,255,.03));}
@@ -493,14 +493,18 @@
   .fin-amount{font-size:14.5px;font-weight:900;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .fin-item.income .fin-amount{color:#34D399;}
   .fin-item.expense .fin-amount{color:#FB7185;}
-  .fin-btns{display:flex;gap:4px;}
+  /* v34: 아이콘만 있던 30px 버튼이 폰에서 안 보인다는 말에 — 라벨 붙은 34px 버튼을 행 아래 한 줄로 */
+  .fin-btns{flex:1 1 100%;display:flex;justify-content:flex-end;gap:6px;margin-top:2px;}
   .fin-btns button{
-    width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0;
-    font-family:inherit;font-size:13px;line-height:1;border-radius:9px;cursor:pointer;
+    height:34px;min-width:66px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 11px;
+    font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:-0.3px;line-height:1;border-radius:11px;cursor:pointer;
     border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:var(--txt-2);
+    transition:background .16s ease, border-color .16s ease, transform .12s ease;
   }
-  .fin-btns button:active{transform:scale(.94);}
+  .fin-btns button .ico{font-size:14.5px;line-height:1;}
+  .fin-btns button:active{transform:scale(.96);}
   .fin-btns button.ok{color:#6EE7B7;border-color:rgba(52,211,153,.36);background:rgba(52,211,153,.12);}
+  .fin-btns button.edit{color:#E0E7FF;border-color:rgba(129,140,248,.50);background:rgba(99,102,241,.24);}
   .fin-btns button.del{color:#FDA4AF;border-color:rgba(251,113,133,.30);background:rgba(251,113,133,.10);}
   .fin-empty{font-size:12.5px;color:#7C8AA3;text-align:center;padding:16px 8px;border:1px dashed rgba(255,255,255,.12);border-radius:14px;line-height:1.6;}
   .fin-empty[hidden]{display:none;}
@@ -516,6 +520,33 @@
   .fin-done .fin-list{padding:10px;}
   .fin-done .fin-item{opacity:.72;border-style:dashed;}
   .fin-done .fin-btns button.restore{color:#BFDBFE;border-color:rgba(129,140,248,.34);background:rgba(99,102,241,.14);}
+
+  /* ---------- v34: 회계업무 수정 바텀시트 ---------- */
+  .fin-sheet-back{
+    position:fixed;inset:0;z-index:80;background:rgba(3,7,18,.66);opacity:0;transition:opacity .2s ease;
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  }
+  .fin-sheet-back.show{opacity:1;}
+  .fin-sheet-back[hidden]{display:none;}
+  .fin-sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:520px;margin:0 auto;
+    max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg, rgba(19,26,43,.99) 0%, rgba(11,15,25,1) 100%);
+    border:1px solid var(--line);border-bottom:none;border-radius:26px 26px 0 0;
+    padding:8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    box-shadow:0 -18px 50px rgba(2,6,23,.72), inset 0 1px 0 rgba(255,255,255,.08);
+    transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.9,.3,1);
+  }
+  .fin-sheet.show{transform:translateY(0);}
+  .fin-sheet[hidden]{display:none;}
+  .fin-sheet .grip{margin:2px auto 10px;}
+  .fin-sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .fin-sheet-head h3{margin:0;font-size:16.5px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-0.4px;color:var(--txt);}
+  .fin-sheet-sub{margin:0 0 12px;font-size:11.5px;font-weight:800;color:var(--txt-3);letter-spacing:-0.2px;word-break:break-word;}
+  .fin-sheet-sub[hidden]{display:none;}
+  .fin-sheet .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;}
+  .fin-sheet .fin-msg{margin-top:10px;}
+  html.fin-sheet-open,body.fin-sheet-open{overflow:hidden;}
 
   /* ---------- sheet ---------- */
   .backdrop{
@@ -1233,6 +1264,18 @@
       <summary><span>✅ 완료 내역 <span id="finDoneCount">0</span></span><span class="arw">▼</span></summary>
       <ul class="fin-list" id="finDoneList"></ul>
     </details>
+
+    <!-- v34: ✏️ 수정 — 화면 위로 올라가던 폼 대신 바로 열리는 수정 시트 -->
+    <div class="fin-sheet-back" id="finSheetBack" hidden></div>
+    <div class="fin-sheet" id="finSheet" role="dialog" aria-modal="true" aria-labelledby="finSheetTitle" hidden>
+      <div class="grip"></div>
+      <div class="fin-sheet-head">
+        <h3 id="finSheetTitle">✏️ 항목 수정</h3>
+        <button type="button" class="x" id="finSheetClose" aria-label="수정 창 닫기">✕</button>
+      </div>
+      <p class="fin-sheet-sub" id="finSheetSub" hidden></p>
+      <div id="finSheetBody"></div>
+    </div>
   </section>
 
   <!-- ================= 경영지원 ================= -->
@@ -3824,40 +3867,45 @@ loadLive(true);
     side.appendChild(el('strong', 'fin-amount', (it.kind === 'income' ? '+' : '−') + won(it.amount)));
 
     var btns = el('div', 'fin-btns');
+    function gbtn(cls, ico, label, title){
+      var b = el('button', cls);
+      b.type = 'button';
+      b.appendChild(el('span', 'ico', ico));
+      b.appendChild(el('span', 'lb', label));
+      b.title = title || label;
+      b.setAttribute('aria-label', (title || label) + ' — ' + (it.title || ''));
+      return b;
+    }
     if(opts.done){
-      var rb = el('button', 'restore', '↩');
-      rb.type = 'button'; rb.title = '복원'; rb.setAttribute('aria-label', '복원');
+      var rb = gbtn('restore', '↩', '복원', '복원');
       rb.addEventListener('click', function(){ setDone(it.id, false); });
       btns.appendChild(rb);
+      var edDone = gbtn('edit', '✏️', '수정', '수정');
+      edDone.addEventListener('click', function(){ startEdit(it.id); });
+      btns.appendChild(edDone);
     } else if(processed){
-      var un = el('button', 'ok', '↩');
-      un.type = 'button'; un.title = '이번 달 처리 취소'; un.setAttribute('aria-label', '이번 달 처리 취소');
+      var un = gbtn('ok', '↩', '취소', '이번 달 처리 취소');
       un.addEventListener('click', function(){ undoRoutine(it.id); });
-      var ed0 = el('button', 'edit', '✏️');
-      ed0.type = 'button'; ed0.title = '수정'; ed0.setAttribute('aria-label', '수정');
+      var ed0 = gbtn('edit', '✏️', '수정', '수정');
       ed0.addEventListener('click', function(){ startEdit(it.id); });
       btns.appendChild(un);
       btns.appendChild(ed0);
     } else {
-      var ok = el('button', 'ok', '✓');
-      ok.type = 'button';
-      ok.title = it.type === 'routine' ? '이번 달 처리' : (it.kind === 'income' ? '입금 확인' : '출금 처리');
-      ok.setAttribute('aria-label', ok.title);
+      var ok = gbtn('ok', '✓', it.type === 'routine' ? '이번 달' : '완료',
+        it.type === 'routine' ? '이번 달 처리' : (it.kind === 'income' ? '입금 확인' : '출금 처리'));
       ok.addEventListener('click', function(){ setDone(it.id, true); });
-      var ed = el('button', 'edit', '✏️');
-      ed.type = 'button'; ed.title = '수정'; ed.setAttribute('aria-label', '수정');
+      var ed = gbtn('edit', '✏️', '수정', '수정');
       ed.addEventListener('click', function(){ startEdit(it.id); });
       btns.appendChild(ok);
       btns.appendChild(ed);
     }
-    var del = el('button', 'del', '🗑️');
-    del.type = 'button'; del.title = '삭제'; del.setAttribute('aria-label', '삭제');
+    var del = gbtn('del', '🗑', '삭제', '삭제');
     del.addEventListener('click', function(){ removeItem(it.id); });
     btns.appendChild(del);
 
-    side.appendChild(btns);
     li.appendChild(main);
     li.appendChild(side);
+    li.appendChild(btns);
     return li;
   }
 
@@ -4080,6 +4128,43 @@ loadLive(true);
     $('finAmount').value = '';
     $('finMemo').value = '';
     syncForm();
+    closeEditSheet();
+  }
+
+  /* ---------- v34: 수정 시트 (✏️ 를 누르면 바로 화면에 뜬다) ---------- */
+  var formCard = $('finForm') ? $('finForm').closest('.card') : null;
+  var formHome = null;
+  var sheetTimer = null;
+  function openEditSheet(){
+    var sheet = $('finSheet'), back = $('finSheetBack'), body = $('finSheetBody');
+    if(!formCard || !sheet || !body) return;
+    if(!formHome) formHome = { parent: formCard.parentNode, next: formCard.nextSibling };
+    if(formCard.parentNode !== body) body.appendChild(formCard);
+    formCard.classList.add('in-sheet');
+    if(sheetTimer){ clearTimeout(sheetTimer); sheetTimer = null; }
+    back.hidden = false; sheet.hidden = false;
+    if(back) back.classList.add('show');
+    requestAnimationFrame(function(){ sheet.classList.add('show'); });
+    document.documentElement.classList.add('fin-sheet-open');
+  }
+  function closeEditSheet(){
+    var sheet = $('finSheet'), back = $('finSheetBack');
+    if(!formCard || !formHome) return;
+    if(sheet){ sheet.classList.remove('show'); sheet.hidden = true; }
+    if(back){ back.classList.remove('show'); back.hidden = true; }
+    formCard.classList.remove('in-sheet');
+    if(formHome.parent) formHome.parent.insertBefore(formCard, formHome.next);
+    formHome = null;
+    document.documentElement.classList.remove('fin-sheet-open');
+  }
+  function sheetTitle(it){
+    var t = $('finSheetTitle'), sub = $('finSheetSub');
+    if(t) t.textContent = '✏️ 항목 수정';
+    if(sub){
+      if(it && it.title){ sub.hidden = false; sub.textContent = '"' + it.title + '" 수정 중 · 저장하면 원래 항목이 바뀝니다';
+        if(it.done) sub.textContent = '"' + it.title + '" · 완료 내역 항목 수정 중';
+      } else { sub.hidden = true; sub.textContent = ''; }
+    }
   }
   function startEdit(id){
     var it = loadFin().filter(function(x){ return x.id === id; })[0];
@@ -4095,10 +4180,20 @@ loadLive(true);
     if(it.date) $('finDate').value = it.date;
     renderTypes(); syncPrio(); syncForm();
     finMsg('', false);
-    var card = $('finForm').closest('.card');
-    if(card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    try{ $('finTitle').focus({ preventScroll: true }); }catch(e){}
+    sheetTitle(it);
+    openEditSheet();
   }
+  var sheetCloseBtn = $('finSheetClose');
+  if(sheetCloseBtn) sheetCloseBtn.addEventListener('click', function(){ resetForm(); finMsg('', false); });
+  var sheetBackEl = $('finSheetBack');
+  if(sheetBackEl) sheetBackEl.addEventListener('click', function(){ resetForm(); finMsg('', false); });
+  /* 다른 탭으로 옮겨가면 수정 시트를 닫고 폼을 제자리로 돌린다 */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
+    b.addEventListener('click', function(){ if(ui.editId){ resetForm(); finMsg('', false); } });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && ui.editId){ resetForm(); finMsg('', false); }
+  });
   /* 루틴은 '이번 달 처리' — 사라지지 않고 다음 달 같은 날로 넘어간다 */
   function markRoutine(id){
     var list = loadFin(), hit = null;
@@ -4226,10 +4321,12 @@ loadLive(true);
       });
     }
     saveFin(list);
+    var savedType = ui.type, savedDay = day;
     resetForm();
     render();
     finMsg(wasEdit ? '수정했어요.' : '등록했어요.', false);
-    if(ui.type === 'routine') toast('매월 ' + day + '일 반복으로 등록했어요 · 삭제 전까지 계속 떠요.');
+    if(wasEdit) toast('✏️ 수정했어요 · 목록에 바로 반영했어요.');
+    else if(savedType === 'routine') toast('매월 ' + savedDay + '일 반복으로 등록했어요 · 삭제 전까지 계속 떠요.');
   });
 
   /* 기본값 · 첫 렌더 */
