@@ -1,4 +1,7 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v31: 회계업무 수입 유형 버튼 순서 변경 — '예정 수입' | '루틴 수입' (왼쪽부터)로 바꾸고
+        기본 선택값도 '예정 수입'으로 맞춰 탭을 열자마자 '입금 예정일' 입력이 바로 보이게 함.
+        manifest·아이콘 요청 ?v=30 → ?v=31. 캐시 이름을 v31 로 올림.
    v30: 메뉴 개편 + 회계업무(자금관리) 탭 추가.
         탭 이름을 비서보고서 · 회계업무 · 경영지원 · 업무중 · 직원들 · 메모 6개로 바꾸고
         .tabs 를 6등분 그리드로 조정해 375px 폰 폭에서도 한 줄에 들어가게 함.
@@ -70,13 +73,13 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v30';
+var CACHE = 'linkers-office-v31';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=30', 'icon-512.png?v=30',
-  'icon-maskable-192.png?v=30', 'icon-maskable-512.png?v=30'];
+  'icon-192.png?v=31', 'icon-512.png?v=31',
+  'icon-maskable-192.png?v=31', 'icon-maskable-512.png?v=31'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
