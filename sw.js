@@ -1,4 +1,12 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v32: 회계업무 확대 — 수입·지출 총금액(요약 카드·목록 헤더)을 크게·굵게 키우고(요약 카드는 한 줄씩 넓게),
+        지출 유형에 '루틴 지출' 추가(날짜별 지출 | 루틴 지출 | 돈 생기면 바로).
+        루틴 수입·루틴 지출은 🗑️ 삭제 전까지 매월 같은 날 반복 — ✓ 를 누르면 사라지지 않고
+        lastPaidMonth 에 '이번 달 처리'만 기록한 뒤 다음 달 같은 날 D-day 로 넘어간다(↩ 로 취소).
+        요약 카드 아래 '📅 일자별 자금 흐름 (당장 필요한 돈)' — 당장·날짜순 타임라인에 수입(+)·지출(−)과
+        그 시점 누적 잔액을 표시하고, 마이너스 구간은 코랄 배경으로, 배너에는 '12/10까지 800,000원 부족'처럼
+        가장 모자란 시점을 계산해 보여줌. 기존 localStorage(linkers_finance_v1) 구조는 그대로 읽고,
+        v31 에서 done 처리된 루틴은 lastPaidMonth 로 옮겨 살림. manifest·아이콘 ?v=31 → ?v=32, 캐시 v32.
    v31: 회계업무 수입 유형 버튼 순서 변경 — '예정 수입' | '루틴 수입' (왼쪽부터)로 바꾸고
         기본 선택값도 '예정 수입'으로 맞춰 탭을 열자마자 '입금 예정일' 입력이 바로 보이게 함.
         manifest·아이콘 요청 ?v=30 → ?v=31. 캐시 이름을 v31 로 올림.
@@ -73,13 +81,13 @@
    v13: 오피스 맵 전면 인테리어 리모델링(웜 토프 카페트·곡선형 Y 워크스테이션·럭셔리 대표실).
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v31';
+var CACHE = 'linkers-office-v32';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=31', 'icon-512.png?v=31',
-  'icon-maskable-192.png?v=31', 'icon-maskable-512.png?v=31'];
+  'icon-192.png?v=32', 'icon-512.png?v=32',
+  'icon-maskable-192.png?v=32', 'icon-maskable-512.png?v=32'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
