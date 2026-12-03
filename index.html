@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 4개 파트 진행 현황 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=36">
+<link rel="manifest" href="manifest.webmanifest?v=37">
 <meta name="theme-color" content="#0B0F19">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=36">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=36">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=36">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=37">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=37">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=37">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -1199,7 +1199,7 @@
       <div class="map-cap">배지를 탭하면 Slack 실시간 현황 · 두 손가락으로 확대할 수 있어요</div>
     </div>
 
-    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v36</span></div>
+    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v37</span></div>
   </section>
 
   <!-- ================= 회계업무 ================= -->
@@ -2492,6 +2492,38 @@ function saveTodos(list){
   try{ localStorage.setItem(TODO_KEY, JSON.stringify(list)); }catch(e){}
 }
 
+/* v37: ✓ 를 누를 때 Slack 이 cant_delete_message(직접 올린 글이라 봇이 못 지움)로 거절해도
+   목록에서는 사라지게 — 지운 메시지의 ts 를 이 기기에 기억해 두고 목록에서 걸러 낸다.
+   Slack 쪽 글은 지울 수 없으니 그대로 남고, 비서실 목록에서만 숨긴다. */
+var HIDDEN_TS_KEY = 'linkers_hidden_todo_ts';
+function loadHiddenTs(){
+  try{
+    var raw = localStorage.getItem(HIDDEN_TS_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(function(x){ return typeof x === 'string' && x; }) : [];
+  }catch(e){ return []; }
+}
+function saveHiddenTs(arr){
+  try{ localStorage.setItem(HIDDEN_TS_KEY, JSON.stringify(arr)); }catch(e){}
+}
+function hideTodoTs(ts){
+  if(!ts) return;
+  var arr = loadHiddenTs();
+  if(arr.indexOf(ts) === -1){ arr.push(ts); saveHiddenTs(arr); }
+}
+/* Slack 목록에서 이 기기에서 숨긴 ts 를 뺀 것 — 화면 표시·개수 모두 이걸 쓴다 */
+function visibleRemoteTodos(){
+  var hidden = loadHiddenTs();
+  return (TODO_REMOTE || []).filter(function(t){ return hidden.indexOf(t.ts) === -1; });
+}
+/* 봇이 지울 수 없는 글(직접 올린 슬랙 글)인지 — 이때는 목록에서만 숨긴다 */
+function isUndeletableTodo(res){
+  var e = String((res && res.body && res.body.error) || '');
+  var m = String((res && res.body && res.body.message) || '');
+  return e === 'cant_delete_message' || e === 'message_not_found' || e === 'cant_delete'
+    || m.indexOf('cant_delete_message') !== -1;
+}
+
 /* Worker /todos 호출 공통 (GET / POST / DELETE) */
 function todoApi(cfg, path, method, body){
   var headers = { 'Content-Type':'application/json' };
@@ -2522,7 +2554,7 @@ function todoView(){
   var cfg = loadCfg();
   var list = [];
   if(cfg.url && TODO_REMOTE){
-    list = TODO_REMOTE.map(function(t){
+    list = visibleRemoteTodos().map(function(t){
       return { key:'r:' + t.ts, ts:t.ts, text:t.text, at:t.at, done:false, remote:true };
     });
     loadTodos().forEach(function(t){
@@ -2717,7 +2749,7 @@ function saveTodoText(t, text, done){
 function todoSyncText(){
   var cfg = loadCfg();
   if(!cfg.url) return '📴 이 기기에만 저장 · ⚙️ 연결하면 Slack #비서실-할일 과 동기화';
-  if(TODO_REMOTE) return '🔄 Slack #비서실-할일 · ' + TODO_REMOTE.length + '개';
+  if(TODO_REMOTE) return '🔄 Slack #비서실-할일 · ' + visibleRemoteTodos().length + '개';
   return '📴 이 기기 목록 표시 중 · 🔄 로 Slack 목록 다시 불러오기';
 }
 function updateTodoSyncLine(){
@@ -2799,6 +2831,11 @@ function completeTodo(t, btn){
         TODO_REMOTE = (TODO_REMOTE || []).filter(function(x){ return x.ts !== t.ts; });
         renderTodos();
         todoNoteBoth('ok', '✅ 완료 — Slack #비서실-할일 에서도 지웠어요.');
+      } else if(isUndeletableTodo(res)){
+        /* v37: 직접 올린 슬랙 글이라 봇이 지울 수 없음 — 이 기기의 숨김 목록에 ts 를 넣어 바로 감춘다 */
+        hideTodoTs(t.ts);
+        renderTodos();
+        todoNoteBoth('ok', '목록에서 숨겼어요 (직접 올리신 슬랙 글이라 슬랙에는 남아 있어요)');
       } else {
         if(btn) btn.disabled = false;
         var msg = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);

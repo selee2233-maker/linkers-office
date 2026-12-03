@@ -1,4 +1,9 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v37: #비서실-할일 ✓ 완료 시 Slack 이 cant_delete_message(직접 올린 글이라 봇이 지울 수 없음)로
+        거절해도 목록에서 사라지게 — 지운 메시지의 ts 를 이 기기 localStorage(linkers_hidden_todo_ts)에
+        기억해 두고 목록·개수에서 걸러 낸다(새로고침 후에도 유지). 안내는
+        '목록에서 숨겼어요 (직접 올리신 슬랙 글이라 슬랙에는 남아 있어요)'. 봇이 올린 글은 기존처럼 Slack 에서 삭제.
+        manifest·아이콘 요청 ?v=36 → ?v=37, 캐시 이름을 v37 으로 올림.
    v36: 앱 아이콘 교체 — 2D 네이비 스쿼클 타이포 로고(biseo-typo-2d-navy)를 풀블리드 정사각형으로 가공.
         흰 모서리를 배경 네이비(#06122D)로 채우고, '비서' 글자·주황 웨지를 아이콘 중앙 63% 안전 영역에
         여유 있게 축소·중앙 배치(192·512, maskable 동일) — 안드로이드 One UI 중앙 66% 크롭 대응.
@@ -95,13 +100,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v36';
+var CACHE = 'linkers-office-v37';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=36', 'icon-512.png?v=36',
-  'icon-maskable-192.png?v=36', 'icon-maskable-512.png?v=36'];
+  'icon-192.png?v=37', 'icon-512.png?v=37',
+  'icon-maskable-192.png?v=37', 'icon-maskable-512.png?v=37'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
