@@ -1,4 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v36: 앱 아이콘 교체 — 2D 네이비 스쿼클 타이포 로고(biseo-typo-2d-navy)를 풀블리드 정사각형으로 가공.
+        흰 모서리를 배경 네이비(#06122D)로 채우고, '비서' 글자·주황 웨지를 아이콘 중앙 63% 안전 영역에
+        여유 있게 축소·중앙 배치(192·512, maskable 동일) — 안드로이드 One UI 중앙 66% 크롭 대응.
+        manifest·아이콘 요청 ?v=35 → ?v=36, 캐시 이름을 v36 으로 올림.
    v35: 메모 탭 대표님 메모 목록에 ✏️ 수정 · 🗑 삭제 버튼(v34 회계업무와 같은 라벨 버튼) 추가.
         ✏️ 를 누르면 기존 메모 내용이 채워진 수정 시트(바텀시트)가 열리고, 저장하면 같은 메모의 내용만
         갱신(updatedAt 기록, 기존 localStorage linkers-office-memos-v1 구조 그대로), 취소하면 변경 없이 닫힘.
@@ -91,13 +95,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v35';
+var CACHE = 'linkers-office-v36';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
   'assets/crew/yt.png?v=17', 'assets/linkers-logo.webp?v=18',
-  'icon-192.png?v=35', 'icon-512.png?v=35',
-  'icon-maskable-192.png?v=35', 'icon-maskable-512.png?v=35'];
+  'icon-192.png?v=36', 'icon-512.png?v=36',
+  'icon-maskable-192.png?v=36', 'icon-maskable-512.png?v=36'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
