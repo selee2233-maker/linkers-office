@@ -1,4 +1,7 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v39: 헤더 로고의 외부 테두리·카드 박스 제거 — 투명 배경 메탈릭 'Linkers' 워드마크 글씨만
+        앱 배경 위에 바로 올림(배경·테두리·그림자·라운드·안쪽 여백 삭제). manifest·아이콘 요청
+        ?v=38 → ?v=39, 캐시 이름을 v39 로 올림.
    v38: 로고 교체 — 대표님이 보내 준 메탈릭 3D 'Linkers' 워드마크로 헤더 로고(assets/linkers-logo-v38.webp)와
         앱 아이콘(192·512, maskable 동일)을 바꿈. 안드로이드 One UI 중앙 크롭에서 양끝 L·s 가 잘리지 않도록
         아이콘 글자 폭을 캔버스의 62% 안전 영역에 맞추고 배경은 이미지 외곽색 계열(#040D15~#0F2638) 그라데이션.
@@ -104,13 +107,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v38';
+var CACHE = 'linkers-office-v39';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
-  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=38',
-  'icon-192.png?v=38', 'icon-512.png?v=38',
-  'icon-maskable-192.png?v=38', 'icon-maskable-512.png?v=38'];
+  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=39',
+  'icon-192.png?v=39', 'icon-512.png?v=39',
+  'icon-maskable-192.png?v=39', 'icon-maskable-512.png?v=39'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
