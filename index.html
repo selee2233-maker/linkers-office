@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=37">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=37">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=37">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=38">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=38">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=38">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -60,13 +60,14 @@
 
   /* ---------- header ---------- */
   .topbar{display:flex;align-items:center;gap:12px;padding:6px 2px 16px;}
-  /* v18: 앱 아이콘·헤더 로고를 'Linkers' 워드마크(다크 네이비)로 교체 */
+  /* v18: 앱 아이콘·헤더 로고를 'Linkers' 워드마크로 교체
+     v38: 메탈릭 3D 'Linkers' 워드마크(투명 배경)로 교체 — 라운드 모서리에 글자 끝이 잘리지 않도록 안쪽 여백 */
   .brand-logo{
-    flex:0 0 auto;height:54px;border-radius:15px;overflow:hidden;display:block;
-    background:#0B1222;
+    flex:0 0 auto;height:54px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+    padding:3px 4px;background:#0B1222;
     box-shadow:0 8px 20px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.10);
   }
-  .brand-logo img{display:block;height:54px;width:auto;max-width:158px;object-fit:contain;}
+  .brand-logo img{display:block;height:48px;width:auto;max-width:158px;object-fit:contain;}
   .brand-text{min-width:0;flex:1;}
   .brand-text h1{
     margin:0;font-size:23px;line-height:1.15;letter-spacing:-0.7px;font-weight:800;color:var(--txt);
@@ -1102,7 +1103,7 @@
 <div class="app">
 
   <header class="topbar">
-    <div class="brand-logo"><img src="assets/linkers-logo.webp?v=18" alt="LINKERS" width="125" height="54"></div>
+    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=38" alt="LINKERS" width="109" height="48"></div>
     <div class="brand-text">
       <h1>비서실</h1>
       <p><span class="dot"></span><span class="bt">대표님 전용 · 피클 본부</span></p>
@@ -1199,7 +1200,7 @@
       <div class="map-cap">배지를 탭하면 Slack 실시간 현황 · 두 손가락으로 확대할 수 있어요</div>
     </div>
 
-    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v37</span></div>
+    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v38</span></div>
   </section>
 
   <!-- ================= 회계업무 ================= -->
