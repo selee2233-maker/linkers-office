@@ -1,4 +1,8 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v40: 홈 화면 앱 아이콘 4종만 2D 네이비 '비서' 로고로 재제작(헤더 로고는 v39 그대로 유지).
+        대표님 폰 실측 렌더 배율 1.14배(런처 마스크 캔버스의 약 88%) 기준으로 maskable·any 모두
+        글자 폭 75%(캔버스 384px) — 실기기 마스크에서 잘림 0픽셀 검증. manifest 의 icons 배열은
+        maskable 을 any 보다 먼저 둔다. ?v=39 → ?v=40, 캐시 이름을 v40 으로 올림.
    v39: 헤더 로고의 외부 테두리·카드 박스 제거 — 투명 배경 메탈릭 'Linkers' 워드마크 글씨만
         앱 배경 위에 바로 올림(배경·테두리·그림자·라운드·안쪽 여백 삭제). manifest·아이콘 요청
         ?v=38 → ?v=39, 캐시 이름을 v39 로 올림.
@@ -107,13 +111,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v39';
+var CACHE = 'linkers-office-v40';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
-  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=39',
-  'icon-192.png?v=39', 'icon-512.png?v=39',
-  'icon-maskable-192.png?v=39', 'icon-maskable-512.png?v=39'];
+  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=40',
+  'icon-192.png?v=40', 'icon-512.png?v=40',
+  'icon-maskable-192.png?v=40', 'icon-maskable-512.png?v=40'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
