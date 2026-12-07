@@ -5514,10 +5514,10 @@ loadLive(true);
     setTimeout(function(){ try{ $('bdDetail').focus({ preventScroll:true }); }catch(e){} }, 60);
   }
   function detailLabel(kind){
-    if(kind === 'finance') return '회계업무 열기';
-    if(kind === 'todo') return '할 일 전체 보기';
-    if(kind === 'channels') return '경영지원 열기';
-    return '오피스 맵 열기';
+    if(kind === 'finance') return '상세 보기 · 회계업무';
+    if(kind === 'todo') return '상세 보기 · 할 일';
+    if(kind === 'channels') return '상세 보기 · 경영지원';
+    return '상세 보기 · 오피스 맵';
   }
   function closeBoard(){
     var back = $('bdBack'), modal = $('bdModal');
