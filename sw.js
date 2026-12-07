@@ -1,8 +1,15 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v41: 첫 화면을 다크 차콜·웜 골드 '보드판'(벤토 타일)으로 개편.
+        · 빠른 지시 · 오늘의 자금 흐름(3D 원형 게이지 + ± 막대 차트) · 진행 중인 할 일 · 프로젝트/채널 현황 · 2.5D 오피스 타일
+        · 타일을 누르면 화면 중앙 확대 팝업 + 골드 '상세 보기' 버튼 → 회계업무/경영지원/메모 탭, 2.5D 오피스 전체화면으로 이동
+        · 카드·버튼·칩·게이지·막대에 다층 그림자·상단 하이라이트 림·눌림(inset)을 넣은 입체(3D) 표현
+        · 기능·ID·localStorage 키(linkers_finance_v1, linkers-office-memos-v1, linkers_hidden_todo_ts 등)는 v40 그대로
+        · 헤더의 원래 'Linkers' 로고와 홈 화면 앱 아이콘(2D 네이비 '비서')은 그대로 유지
+        manifest·아이콘 요청 ?v=41 → ?v=41, 캐시 이름을 v41 로 올림.
    v40: 홈 화면 앱 아이콘 4종만 2D 네이비 '비서' 로고로 재제작(헤더 로고는 v39 그대로 유지).
         대표님 폰 실측 렌더 배율 1.14배(런처 마스크 캔버스의 약 88%) 기준으로 maskable·any 모두
         글자 폭 75%(캔버스 384px) — 실기기 마스크에서 잘림 0픽셀 검증. manifest 의 icons 배열은
-        maskable 을 any 보다 먼저 둔다. ?v=39 → ?v=40, 캐시 이름을 v40 으로 올림.
+        maskable 을 any 보다 먼저 둔다. ?v=39 → ?v=41, 캐시 이름을 v40 으로 올림.
    v39: 헤더 로고의 외부 테두리·카드 박스 제거 — 투명 배경 메탈릭 'Linkers' 워드마크 글씨만
         앱 배경 위에 바로 올림(배경·테두리·그림자·라운드·안쪽 여백 삭제). manifest·아이콘 요청
         ?v=38 → ?v=39, 캐시 이름을 v39 로 올림.
@@ -111,13 +118,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v40';
+var CACHE = 'linkers-office-v41';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
-  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=40',
-  'icon-192.png?v=40', 'icon-512.png?v=40',
-  'icon-maskable-192.png?v=40', 'icon-maskable-512.png?v=40'];
+  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=41',
+  'icon-192.png?v=41', 'icon-512.png?v=41',
+  'icon-maskable-192.png?v=41', 'icon-maskable-512.png?v=41'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
