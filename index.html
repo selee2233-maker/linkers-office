@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 다크 골드 보드판 · 4개 파트 진행 현황 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=41">
+<link rel="manifest" href="manifest.webmanifest?v=42">
 <meta name="theme-color" content="#0d0e11">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=41">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=41">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=41">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=42">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=42">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=42">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -1725,6 +1725,347 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 .bdm-office img{width:100%;height:auto;border-radius:16px;border:1px solid rgba(240,195,118,.20);
   box-shadow:0 14px 24px -14px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.10);}
 
+/* =====================================================================
+   v42 — J.A.R.V.I.S. 홀로그램 HUD AI 지휘 보드
+   - 2.5D 오피스 타일·오피스 맵 섹션을 대체한다.
+   - 다크 홀로그램 바탕(#050b14~#071324) + 사이버 그리드 + 스캔라인
+   - 시안 HUD(#00e5ff·#38bdf8) 바탕에 담당 AI 색: CLAUDE 앰버 / ChatGPT 에메랄드
+   ===================================================================== */
+.jarvis-board{
+  position:relative;isolation:isolate;overflow:hidden;
+  margin:0 0 2px;padding:14px 12px calc(16px + env(safe-area-inset-bottom,0px));
+  border-radius:20px;
+  background:
+    radial-gradient(120% 78% at 50% -12%, rgba(0,229,255,.15), transparent 58%),
+    radial-gradient(80% 55% at 104% 104%, rgba(56,189,248,.09), transparent 60%),
+    linear-gradient(178deg,#050b14 0%,#061022 46%,#071324 100%);
+  border:1px solid rgba(0,229,255,.30);
+  box-shadow:
+    0 26px 44px -24px rgba(0,0,0,.98),
+    0 0 0 1px rgba(0,229,255,.05),
+    inset 0 1px 0 rgba(150,244,255,.16),
+    inset 0 -2px 8px rgba(0,0,0,.7);
+}
+.jarvis-board::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background-image:
+    linear-gradient(rgba(0,229,255,.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.075) 1px, transparent 1px);
+  background-size:26px 26px, 26px 26px;
+  -webkit-mask-image:radial-gradient(120% 92% at 50% 0%, #000 26%, rgba(0,0,0,.35) 62%, transparent 84%);
+  mask-image:radial-gradient(120% 92% at 50% 0%, #000 26%, rgba(0,0,0,.35) 62%, transparent 84%);
+}
+.jarvis-board::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:34%;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,229,255,.13), rgba(0,229,255,.02) 70%, transparent);
+  animation:jvScan 7.5s linear infinite;
+}
+.jarvis-board > *{position:relative;z-index:1;}
+@keyframes jvScan{
+  0%{transform:translateY(-46%);opacity:0;}
+  10%{opacity:.95;}
+  80%{opacity:.5;}
+  100%{transform:translateY(320%);opacity:0;}
+}
+
+/* ---------- 아크 리액터 ---------- */
+.jv-core{
+  position:relative;flex:0 0 54px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 50%, rgba(0,229,255,.18), rgba(4,10,18,.95) 64%);
+  box-shadow:
+    0 0 18px rgba(0,229,255,.30),
+    inset 0 0 14px rgba(0,229,255,.22),
+    inset 0 0 0 1px rgba(120,240,255,.28);
+}
+.jv-core::before{
+  content:"";position:absolute;inset:-3px;border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(0,229,255,0) 0deg, rgba(0,229,255,.95) 34deg, rgba(0,229,255,0) 88deg,
+    rgba(0,229,255,0) 178deg, rgba(56,189,248,.9) 214deg, rgba(0,229,255,0) 268deg);
+  -webkit-mask:radial-gradient(circle, transparent 59%, #000 61%, #000 85%, transparent 87%);
+  mask:radial-gradient(circle, transparent 59%, #000 61%, #000 85%, transparent 87%);
+  animation:jvSpin 5.5s linear infinite;
+}
+.jv-core::after{
+  content:"";width:15px;height:15px;border-radius:50%;
+  background:radial-gradient(circle,#f2feff 0%,#8ef0ff 34%,#22d3ee 62%,#0a5d78 100%);
+  box-shadow:0 0 12px rgba(0,229,255,.95), 0 0 30px rgba(0,229,255,.5), inset 0 0 6px #fff;
+  animation:jvPulse 2.6s ease-in-out infinite;
+}
+.jv-core-mini{
+  flex:0 0 62px;width:62px;height:62px;border-radius:16px;
+  background:
+    linear-gradient(rgba(0,229,255,.07) 1px, transparent 1px) 0 0/12px 12px,
+    linear-gradient(90deg, rgba(0,229,255,.07) 1px, transparent 1px) 0 0/12px 12px,
+    radial-gradient(circle at 50% 50%, rgba(0,229,255,.20), rgba(4,10,18,.97) 66%);
+  box-shadow:0 0 0 1px rgba(0,229,255,.34), 0 0 16px rgba(0,229,255,.22), inset 0 0 14px rgba(0,0,0,.7);
+}
+.jv-core-sm{flex:0 0 32px;width:32px;height:32px;}
+.jv-core-sm::after{width:9px;height:9px;}
+@keyframes jvSpin{to{transform:rotate(360deg);}}
+@keyframes jvPulse{
+  0%,100%{transform:scale(.92);box-shadow:0 0 10px rgba(0,229,255,.85), 0 0 26px rgba(0,229,255,.42), inset 0 0 6px #fff;}
+  50%{transform:scale(1.08);box-shadow:0 0 16px rgba(0,229,255,1), 0 0 40px rgba(0,229,255,.65), inset 0 0 8px #fff;}
+}
+
+/* ---------- 보드 헤더 ---------- */
+.jv-head{display:flex;align-items:center;gap:10px;padding:1px 1px 0;}
+.jv-head-txt{min-width:0;flex:1 1 auto;}
+.jv-eyebrow{margin:0;font-size:8px;font-weight:900;letter-spacing:1.5px;color:#4f8fa3;text-transform:uppercase;}
+.jv-title{
+  margin:1px 0 0;font-size:16.5px;line-height:1.1;font-weight:900;letter-spacing:.4px;color:#d9fbff;
+  text-shadow:0 0 14px rgba(0,229,255,.55), 0 1px 0 rgba(0,0,0,.6);
+}
+.jv-sub{margin:3px 0 0;font-size:9px;font-weight:800;letter-spacing:-.1px;color:#7fa8bb;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jv-head-tools{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;}
+.jv-tool{
+  width:28px;height:26px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
+  font-size:12px;line-height:1;color:#9df3ff;
+  background:linear-gradient(180deg,rgba(10,32,48,.95),rgba(5,16,28,.95));
+  border:1px solid rgba(0,229,255,.32);border-radius:7px;
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.16), 0 4px 8px -6px #000;
+}
+.jv-tool:active{transform:translateY(1px);background:linear-gradient(180deg,rgba(0,229,255,.22),rgba(6,20,34,.95));}
+
+/* ---------- 통계 칩 ---------- */
+.jv-stats{display:flex;flex-wrap:wrap;gap:4px;margin:11px 0 0;}
+.jv-stat{
+  display:inline-flex;align-items:baseline;gap:4px;padding:4px 8px;border-radius:8px;
+  border:1px solid rgba(0,229,255,.22);background:rgba(0,229,255,.07);
+  font-size:8px;font-weight:900;letter-spacing:.5px;color:#8fdcea;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.10);
+}
+.jv-stat b{font-size:12px;letter-spacing:-.3px;color:#d9fbff;font-variant-numeric:tabular-nums;}
+.jv-stat.claude{border-color:rgba(245,158,11,.44);background:rgba(245,158,11,.11);color:#f0bf74;}
+.jv-stat.claude b{color:#fcd34d;}
+.jv-stat.gpt{border-color:rgba(16,185,129,.44);background:rgba(16,185,129,.11);color:#7fdcb6;}
+.jv-stat.gpt b{color:#6ee7b7;}
+
+/* ---------- 필터 바 ---------- */
+.jv-filters{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:11px 1px 3px;margin:0 -1px;scrollbar-width:none;}
+.jv-filters::-webkit-scrollbar{display:none;}
+.jv-chip{
+  flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  padding:6px 10px;border-radius:999px;cursor:pointer;color:#95a9b8;
+  background:linear-gradient(180deg,rgba(10,26,42,.92),rgba(6,16,28,.92));
+  border:1px solid rgba(0,229,255,.18);
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.07);
+  transition:color .16s ease, background .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.jv-chip:active{transform:translateY(1px);}
+.jv-chip.on{
+  color:#04121a;background:linear-gradient(180deg,#b8fbff,#38bdf8 58%,#0ea5c9);
+  border-color:rgba(200,250,255,.75);
+  box-shadow:0 0 14px rgba(0,229,255,.45), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.jv-chip.claude.on{
+  background:linear-gradient(180deg,#ffe3b0,#f59e0b 60%,#b8730a);color:#2a1600;
+  border-color:rgba(255,228,175,.72);
+  box-shadow:0 0 14px rgba(245,158,11,.45), inset 0 1px 0 rgba(255,255,255,.65);
+}
+.jv-chip.gpt.on{
+  background:linear-gradient(180deg,#bdf7dc,#10b981 60%,#067a55);color:#03231a;
+  border-color:rgba(185,250,225,.72);
+  box-shadow:0 0 14px rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.65);
+}
+.jv-add{
+  flex:0 0 auto;margin-left:auto;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  padding:6px 10px;border-radius:999px;cursor:pointer;color:#9df3ff;
+  background:linear-gradient(180deg,rgba(0,229,255,.16),rgba(0,229,255,.05));
+  border:1px dashed rgba(0,229,255,.55);
+  box-shadow:inset 0 1px 0 rgba(190,250,255,.18);
+}
+.jv-add:active{transform:translateY(1px);background:linear-gradient(180deg,rgba(0,229,255,.26),rgba(0,229,255,.10));}
+
+/* ---------- 2컬럼 ---------- */
+.jv-cols{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px;}
+@media (min-width:560px){ .jv-cols{grid-template-columns:1fr 1fr;align-items:start;} }
+.jv-col{
+  --acc:#00e5ff;--acc-soft:rgba(0,229,255,.12);--acc-line:rgba(0,229,255,.30);--acc-txt:#8fe9f7;
+  min-width:0;border-radius:14px;padding:9px;border:1px solid var(--acc-line);
+  background:linear-gradient(180deg,rgba(8,22,36,.88),rgba(5,13,24,.88));
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.07), 0 10px 18px -16px rgba(0,0,0,.95);
+}
+.jv-col.claude{--acc:#f59e0b;--acc-soft:rgba(245,158,11,.12);--acc-line:rgba(245,158,11,.36);--acc-txt:#f7c877;}
+.jv-col.gpt{--acc:#10b981;--acc-soft:rgba(16,185,129,.12);--acc-line:rgba(16,185,129,.36);--acc-txt:#7ee2ba;}
+.jv-col-head{display:flex;align-items:center;gap:6px;padding:1px 2px 8px;}
+.jv-col-head .jv-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 9px var(--acc);}
+.jv-col-head h3{margin:0;font-size:10.5px;font-weight:900;letter-spacing:.8px;color:var(--acc-txt);white-space:nowrap;}
+.jv-col-sub{min-width:0;font-size:8.5px;font-weight:800;color:#6f8798;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jv-col-n{margin-left:auto;flex:0 0 auto;font-size:9.5px;font-weight:900;color:var(--acc-txt);
+  background:var(--acc-soft);border:1px solid var(--acc-line);border-radius:999px;padding:1px 6px;}
+.jv-list{display:flex;flex-direction:column;gap:7px;}
+
+/* ---------- 업무 카드 ---------- */
+.jv-task{
+  position:relative;min-width:0;cursor:pointer;border-radius:11px;padding:9px 9px 8px;
+  background:linear-gradient(165deg,#0a1a2b 0%,#061020 62%,#050c18 100%);
+  border:1px solid rgba(0,229,255,.14);border-left:2px solid #f59e0b;
+  box-shadow:0 6px 12px -10px rgba(0,0,0,.95), inset 0 1px 0 rgba(160,245,255,.06);
+  transition:transform .14s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.jv-task.is-gpt{border-left-color:#10b981;}
+.jv-task:active{transform:scale(.988);border-color:rgba(0,229,255,.40);}
+.jv-task:focus-visible{outline:2px solid rgba(0,229,255,.7);outline-offset:2px;}
+.jv-task.is-done{opacity:.7;}
+.jv-task-top{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.jv-ai{font-size:8px;font-weight:900;letter-spacing:.45px;padding:2px 5px;border-radius:5px;border:1px solid;white-space:nowrap;}
+.jv-ai.claude{color:#fcd34d;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.48);}
+.jv-ai.gpt{color:#6ee7b7;background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.48);}
+.jv-when{font-size:8.5px;font-weight:800;color:#7d93a3;letter-spacing:-.1px;font-variant-numeric:tabular-nums;}
+.jv-st{margin-left:auto;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:999px;white-space:nowrap;border:1px solid;}
+.jv-st.active{color:#9df3ff;background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.40);box-shadow:0 0 10px rgba(0,229,255,.18);}
+.jv-st.waiting{color:#ffd79a;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.38);}
+.jv-st.hold{color:#b9c5cf;background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.36);}
+.jv-st.done{color:#8fe0b0;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.36);}
+.jv-name{margin:6px 0 0;font-size:12px;font-weight:900;letter-spacing:-.35px;color:#e8fbff;line-height:1.32;word-break:break-word;}
+.jv-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;}
+.jv-ch{font-size:8.5px;font-weight:800;color:#8fd0e4;background:rgba(0,229,255,.08);
+  border:1px solid rgba(0,229,255,.22);border-radius:5px;padding:1px 5px;letter-spacing:-.1px;white-space:nowrap;}
+.jv-brief{
+  margin:5px 0 0;font-size:10.5px;font-weight:700;color:#a9c3d1;line-height:1.45;letter-spacing:-.15px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
+}
+.jv-prog{margin:5px 0 0;font-size:9.5px;font-weight:700;color:#7fa8bb;line-height:1.4;letter-spacing:-.1px;display:flex;gap:3px;}
+.jv-prog i{font-style:normal;flex:0 0 auto;color:#f59e0b;}
+.jv-task.is-gpt .jv-prog i{color:#10b981;}
+.jv-prog span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}
+.jv-empty{
+  margin:2px 0;padding:14px 10px;border-radius:10px;text-align:center;
+  border:1px dashed rgba(0,229,255,.22);background:rgba(0,229,255,.04);
+  font-size:10px;font-weight:800;color:#6f9aac;line-height:1.5;
+}
+.jv-foot{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:8.5px;font-weight:800;letter-spacing:-.1px;color:#5b7d8e;}
+.jv-foot span{min-width:0;}
+.jv-reset{margin-left:auto;flex:0 0 auto;font-family:inherit;font-size:8.5px;font-weight:900;cursor:pointer;
+  color:#8fb6c8;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.20);border-radius:999px;padding:3px 8px;}
+.jv-reset:active{transform:translateY(1px);}
+html.jv-lock,body.jv-lock{overflow:hidden;}
+
+/* ---------- 전체화면 ---------- */
+.jarvis-board.is-full{
+  position:fixed;inset:0;z-index:84;margin:0;border-radius:0;border:0;
+  padding:calc(14px + env(safe-area-inset-top,0px)) max(12px,calc((100vw - 940px) / 2)) calc(22px + env(safe-area-inset-bottom,0px));
+  overflow-y:auto;overscroll-behavior:contain;
+  background:
+    radial-gradient(120% 70% at 50% -14%, rgba(0,229,255,.16), transparent 58%),
+    radial-gradient(80% 60% at 104% 104%, rgba(56,189,248,.10), transparent 60%),
+    linear-gradient(178deg,#040a12 0%,#05101f 52%,#061324 100%);
+  box-shadow:none;
+}
+.jarvis-board.is-full .jv-title{font-size:19px;}
+.jarvis-board.is-full .jv-head{margin-top:2px;}
+.jv-full-exit{
+  position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:86;
+  font-family:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:#04121a;
+  background:linear-gradient(165deg,#b8fbff,#38bdf8 60%,#0ea5c9);border:1px solid rgba(200,250,255,.72);
+  border-radius:999px;padding:7px 13px;cursor:pointer;
+  box-shadow:0 10px 20px -10px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.jv-full-exit[hidden]{display:none;}
+html.jv-full,body.jv-full{overflow:hidden;}
+
+/* ---------- 상세/편집 모달 ---------- */
+.jv-back{
+  position:fixed;inset:0;z-index:90;background:rgba(2,6,10,.78);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  opacity:0;transition:opacity .2s ease;
+}
+.jv-back.show{opacity:1;}
+.jv-back[hidden]{display:none;}
+.jv-modal{
+  position:fixed;left:50%;top:50%;z-index:91;width:min(93vw,440px);max-height:min(86vh,720px);
+  display:flex;flex-direction:column;border-radius:20px;overflow:hidden;
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(0,229,255,.13), transparent 55%),
+    linear-gradient(178deg,#050c17 0%,#071325 70%,#050d1a 100%);
+  border:1px solid rgba(0,229,255,.34);
+  box-shadow:0 40px 90px -20px rgba(0,0,0,.96), inset 0 1px 0 rgba(150,244,255,.16);
+  opacity:0;transform:translate(-50%,-46%) scale(.95);
+  transition:opacity .2s ease, transform .24s cubic-bezier(.22,.9,.3,1);
+}
+.jv-modal.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+.jv-modal[hidden]{display:none;}
+.jv-modal-head{display:flex;align-items:center;gap:9px;padding:14px 14px 10px;flex:0 0 auto;}
+.jv-modal-head h3{
+  margin:0;flex:1 1 auto;min-width:0;font-size:15px;font-weight:900;letter-spacing:-.4px;color:#e6fbff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 12px rgba(0,229,255,.4);
+}
+.jv-x{
+  flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
+  font-size:13px;color:#9df3ff;border-radius:9px;
+  background:linear-gradient(180deg,rgba(12,34,52,.95),rgba(5,16,28,.95));
+  border:1px solid rgba(0,229,255,.30);
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.16);
+}
+.jv-x:active{transform:translateY(1px);}
+.jv-form{padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.jv-lab{display:block;margin:9px 0 4px;font-size:8.5px;font-weight:900;letter-spacing:.7px;color:#7fa8bb;text-transform:uppercase;}
+.jv-form input,.jv-form textarea{
+  width:100%;font-family:inherit;font-size:12.5px;font-weight:700;color:#e6fbff;
+  background:linear-gradient(180deg,#040a13,#071120);
+  border:1px solid rgba(0,229,255,.20);border-radius:9px;padding:8px 9px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.62);
+}
+.jv-form input::placeholder,.jv-form textarea::placeholder{color:#4d6a7a;}
+.jv-form input:focus,.jv-form textarea:focus{
+  outline:none;border-color:rgba(0,229,255,.62);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.62), 0 0 0 3px rgba(0,229,255,.13);
+}
+.jv-form textarea{resize:vertical;line-height:1.5;min-height:50px;}
+.jv-form input[type=date]{color-scheme:dark;}
+.jv-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.jv-row > div{min-width:0;}
+.jv-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.jv-seg-4{grid-template-columns:1fr 1fr;}
+.jv-seg button{
+  font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
+  padding:8px 6px;border-radius:8px;color:#8ba7b8;
+  background:linear-gradient(180deg,rgba(10,26,42,.9),rgba(6,16,28,.9));
+  border:1px solid rgba(0,229,255,.18);box-shadow:inset 0 1px 0 rgba(160,245,255,.06);
+}
+.jv-seg button:active{transform:translateY(1px);}
+.jv-seg button[data-ai=claude].on{
+  color:#2a1600;background:linear-gradient(180deg,#ffe3b0,#f59e0b 62%,#b8730a);border-color:rgba(255,228,175,.72);
+  box-shadow:0 0 12px rgba(245,158,11,.40), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.jv-seg button[data-ai=gpt].on{
+  color:#03231a;background:linear-gradient(180deg,#bdf7dc,#10b981 62%,#067a55);border-color:rgba(185,250,225,.72);
+  box-shadow:0 0 12px rgba(16,185,129,.40), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.jv-seg button[data-st].on{color:#04121a;background:linear-gradient(180deg,#b8fbff,#38bdf8 60%,#0ea5c9);
+  border-color:rgba(200,250,255,.72);box-shadow:0 0 12px rgba(0,229,255,.40), inset 0 1px 0 rgba(255,255,255,.65);}
+.jv-seg button[data-st=waiting].on{background:linear-gradient(180deg,#ffe3b0,#f59e0b 62%,#b8730a);color:#2a1600;border-color:rgba(255,228,175,.72);box-shadow:0 0 12px rgba(245,158,11,.36), inset 0 1px 0 rgba(255,255,255,.6);}
+.jv-seg button[data-st=hold].on{background:linear-gradient(180deg,#dbe4ec,#94a3b8 60%,#64748b);color:#0d1620;border-color:rgba(226,232,240,.7);box-shadow:0 0 12px rgba(148,163,184,.30), inset 0 1px 0 rgba(255,255,255,.6);}
+.jv-seg button[data-st=done].on{background:linear-gradient(180deg,#bdf7dc,#10b981 62%,#067a55);color:#03231a;border-color:rgba(185,250,225,.72);box-shadow:0 0 12px rgba(16,185,129,.36), inset 0 1px 0 rgba(255,255,255,.6);}
+.jv-modal-actions{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:15px;}
+.jv-save{
+  font-family:inherit;font-size:13px;font-weight:900;letter-spacing:-.2px;cursor:pointer;padding:11px 8px;border-radius:11px;
+  color:#04121a;background:linear-gradient(165deg,#c9fdff 0%,#38bdf8 58%,#0ea5c9 100%);
+  border:1px solid rgba(200,250,255,.75);
+  box-shadow:0 12px 22px -12px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.8);
+}
+.jv-save:active{transform:translateY(1px);}
+.jv-del{
+  font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;padding:11px 12px;border-radius:11px;
+  color:#ffb3a0;background:linear-gradient(165deg,rgba(240,162,142,.18),rgba(240,162,142,.06));
+  border:1px solid rgba(240,162,142,.42);box-shadow:inset 0 1px 0 rgba(255,200,190,.16);
+}
+.jv-del:active{transform:translateY(1px);}
+.jv-hint{margin:9px 0 0;font-size:8.5px;font-weight:700;color:#5f7686;letter-spacing:-.1px;}
+
+/* ---------- 토스트 ---------- */
+.jv-toast{
+  position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:95;
+  transform:translate(-50%,10px);padding:9px 15px;border-radius:999px;
+  font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:#04161c;white-space:nowrap;max-width:92vw;
+  background:linear-gradient(165deg,#c9fdff,#38bdf8 65%,#0ea5c9);border:1px solid rgba(200,250,255,.7);
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.9);
+  opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;
+}
+.jv-toast.show{opacity:1;transform:translate(-50%,0);}
+
 /* v41: 팝업·전체화면 열림 동안 뒤 화면 스크롤 잠금 */
 html.bd-open,body.bd-open{overflow:hidden;}
 html.map-full-open,body.map-full-open{overflow:hidden;}
@@ -1735,7 +2076,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 <div class="app">
 
   <header class="topbar">
-    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=41" alt="LINKERS" width="105" height="42"></div>
+    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=42" alt="LINKERS" width="105" height="42"></div>
     <div class="brand-text">
       <h1>비서실</h1>
       <p><span class="dot"></span><span class="bt">대표님 전용 비서실</span></p>
@@ -1830,13 +2171,13 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
         <p class="bd-sub" id="bdChanSub">Slack 실시간 현황</p>
       </div>
 
-      <!-- ⑤ 2.5D 오피스 -->
-      <div class="bd-card bd-span2 bd-tap" id="bdOfficeCard" role="button" tabindex="0" aria-label="2.5D 오피스를 크게 봅니다">
+      <!-- ⑤ J.A.R.V.I.S. AI 지휘 보드 (v42) -->
+      <div class="bd-card bd-span2 bd-tap" id="bdOfficeCard" role="button" tabindex="0" aria-label="J.A.R.V.I.S. AI 지휘 보드를 엽니다">
         <div class="bd-office">
-          <div class="bd-thumb"><img src="assets/office-v17.webp?v=17" alt="LINKERS 비서실 오피스"></div>
+          <div class="jv-core jv-core-mini" aria-hidden="true"></div>
           <div class="bd-off-body">
-            <h4>2.5D 오피스</h4>
-            <p id="bdOfficeSub">4개 파트가 움직이는 비서실 본부</p>
+            <h4>🤖 J.A.R.V.I.S. AI 지휘 보드</h4>
+            <p id="bdJarvisSub">클로드 8건 · 지피티 3건</p>
             <div class="bd-off-act">
               <button type="button" id="bdOfficeOpen">⤢ 전체화면</button>
             </div>
@@ -1846,46 +2187,102 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 
     </div>
 
-    <div class="bd-section">2.5D 오피스 맵</div>
+    <div class="bd-section" id="jarvisSectionLabel">🤖 J.A.R.V.I.S. · AI COMMAND BOARD</div>
 
-    <div class="card map-head-card">
-      <div class="map-head-top">
-        <span class="label">👑 LINKERS 비서실 본부</span>
-        <button type="button" class="map-full-btn" id="mapFullBtn">⤢ 크게 보기</button>
-      </div>
-      <h2 id="mapHead">실시간 동기화<br>대기 중이에요</h2>
-      <p class="desc" id="mapDesc">방이나 배지를 눌러 보세요. 파트별 Slack 최신 보고를 바로 볼 수 있어요.</p>
-    </div>
-
-    <div class="pills">
-      <button class="pill on" id="motionBtn">✨ 움직임 ON</button>
-      <button class="pill" id="crewBtn" type="button">🤖 캐릭터 ON</button>
-      <button class="pill" id="zoomBtn" type="button">🔍 확대 1×</button>
-      <button class="pill static" id="livePill" type="button"><span class="gdot"></span>실시간 동기화 대기 중</button>
-      <button class="pill static">👥 피클 외 4파트</button>
-    </div>
-
-    <div class="map-card" id="mapCard">
-      <div class="map-stage" id="mapStage">
-        <div class="map-inner" id="mapInner">
-        <img id="mapImg" src="assets/office-v17.webp?v=17" alt="LINKERS 비서실 오피스" width="2048" height="2048">
-        <div class="crew" id="crew"></div>
-        <button class="fb" data-key="hq" style="left:68%;top:27%;animation-delay:0s">👑 대표실</button>
-        <button class="fb" data-key="meet" style="left:25%;top:41%;animation-delay:.5s">🏛️ 대회의실</button>
-        <button class="fb" data-key="sports" style="left:25%;top:67%;animation-delay:1s">🏀 스포츠분석앱</button>
-        <button class="fb" data-key="coffee" style="left:50%;top:67%;animation-delay:1.5s">☕ 중고딩-커피챗</button>
-        <button class="fb hot" data-key="viral" style="left:25%;top:88%;animation-delay:.8s">📣 바이럴마케팅</button>
-        <button class="fb" data-key="yt" style="left:50%;top:88%;animation-delay:1.8s">🎬 유튜브제작</button>
-        <button class="fb" data-key="lounge" style="left:77%;top:60%;animation-delay:2.2s">☕ 라운지</button>
+    <section class="jarvis-board" id="jarvisBoard" aria-label="J.A.R.V.I.S. AI 지휘 보드">
+      <header class="jv-head">
+        <div class="jv-core" aria-hidden="true"></div>
+        <div class="jv-head-txt">
+          <p class="jv-eyebrow">J.A.R.V.I.S. · LINKERS</p>
+          <h2 class="jv-title">AI TASK MATRIX</h2>
+          <p class="jv-sub" id="jvSub">처음 시킨 곳부터 한눈에 — 클로드 8건 · 지피티 3건</p>
         </div>
-        <div class="zoom-badge" id="zoomBadge" hidden>2×</div>
+        <div class="jv-head-tools">
+          <button type="button" class="jv-tool" id="jvSyncBtn" title="기본 업무 동기화 (빠진 업무만 채움)" aria-label="기본 업무 동기화">⟳</button>
+          <button type="button" class="jv-tool" id="jvFullBtn" title="전체화면 지휘실" aria-label="전체화면 지휘실 열기">⤢</button>
+        </div>
+      </header>
+
+      <div class="jv-stats" id="jvStats"></div>
+
+      <div class="jv-filters" id="jvFilters" role="group" aria-label="업무 필터">
+        <button type="button" class="jv-chip on" data-f="all">전체</button>
+        <button type="button" class="jv-chip claude" data-f="claude">🟠 클로드</button>
+        <button type="button" class="jv-chip gpt" data-f="gpt">🟢 지피티</button>
+        <button type="button" class="jv-chip" data-f="active">⚡ 가동중</button>
+        <button type="button" class="jv-chip" data-f="waiting">⏳ 대기</button>
+        <button type="button" class="jv-chip" data-f="done">✅ 완료</button>
+        <button type="button" class="jv-add" id="jvAddBtn">＋ 새 업무 배정</button>
       </div>
-      <div class="map-live" id="mapLive" hidden></div>
-      <div class="map-cap">배지를 탭하면 Slack 실시간 현황 · 두 손가락으로 확대할 수 있어요</div>
-      <button type="button" class="map-exit" id="mapExit" hidden>✕ 닫기</button>
+
+      <div class="jv-cols">
+        <div class="jv-col claude" data-ai="claude">
+          <div class="jv-col-head">
+            <span class="jv-dot" aria-hidden="true"></span>
+            <h3>CLAUDE CORE</h3>
+            <span class="jv-col-sub">맥 클로드 · 듀엣</span>
+            <span class="jv-col-n" id="jvNClaude">0</span>
+          </div>
+          <div class="jv-list" id="jvListClaude"></div>
+        </div>
+        <div class="jv-col gpt" data-ai="gpt">
+          <div class="jv-col-head">
+            <span class="jv-dot" aria-hidden="true"></span>
+            <h3>CHATGPT CORE</h3>
+            <span class="jv-col-sub">지피티 · 로이</span>
+            <span class="jv-col-n" id="jvNGpt">0</span>
+          </div>
+          <div class="jv-list" id="jvListGpt"></div>
+        </div>
+      </div>
+
+      <p class="jv-foot"><span id="jvFoot">🛰️ 이 기기에 저장 · 카드를 누르면 상태·담당 AI를 바꿀 수 있어요</span><button type="button" class="jv-reset" id="jvResetBtn" aria-label="기본 업무로 초기화">↺ 초기화</button></p>
+      <button type="button" class="jv-full-exit" id="jvFullExit" hidden>✕ 닫기</button>
+    </section>
+
+    <div class="tail">J.A.R.V.I.S. AI COMMAND BOARD · <span style="opacity:.7">v42</span></div>
+
+    <!-- v42: 예전 2.5D 오피스 맵은 화면에서 내리고 DOM만 남긴다.
+         (캐릭터·배지·Slack 실시간 스크립트가 이 ID들을 그대로 쓰기 때문에 지우지 않는다) -->
+    <div id="legacyOffice" hidden style="display:none" aria-hidden="true">
+      <div class="card map-head-card">
+        <div class="map-head-top">
+          <span class="label">👑 LINKERS 비서실 본부</span>
+          <button type="button" class="map-full-btn" id="mapFullBtn">⤢ 크게 보기</button>
+        </div>
+        <h2 id="mapHead">실시간 동기화<br>대기 중이에요</h2>
+        <p class="desc" id="mapDesc">방이나 배지를 눌러 보세요. 파트별 Slack 최신 보고를 바로 볼 수 있어요.</p>
+      </div>
+
+      <div class="pills">
+        <button class="pill on" id="motionBtn">✨ 움직임 ON</button>
+        <button class="pill" id="crewBtn" type="button">🤖 캐릭터 ON</button>
+        <button class="pill" id="zoomBtn" type="button">🔍 확대 1×</button>
+        <button class="pill static" id="livePill" type="button"><span class="gdot"></span>실시간 동기화 대기 중</button>
+        <button class="pill static">👥 피클 외 4파트</button>
+      </div>
+
+      <div class="map-card" id="mapCard">
+        <div class="map-stage" id="mapStage">
+          <div class="map-inner" id="mapInner">
+          <img id="mapImg" src="assets/office-v17.webp?v=17" alt="LINKERS 비서실 오피스" width="2048" height="2048">
+          <div class="crew" id="crew"></div>
+          <button class="fb" data-key="hq" style="left:68%;top:27%;animation-delay:0s">👑 대표실</button>
+          <button class="fb" data-key="meet" style="left:25%;top:41%;animation-delay:.5s">🏛️ 대회의실</button>
+          <button class="fb" data-key="sports" style="left:25%;top:67%;animation-delay:1s">🏀 스포츠분석앱</button>
+          <button class="fb" data-key="coffee" style="left:50%;top:67%;animation-delay:1.5s">☕ 중고딩-커피챗</button>
+          <button class="fb hot" data-key="viral" style="left:25%;top:88%;animation-delay:.8s">📣 바이럴마케팅</button>
+          <button class="fb" data-key="yt" style="left:50%;top:88%;animation-delay:1.8s">🎬 유튜브제작</button>
+          <button class="fb" data-key="lounge" style="left:77%;top:60%;animation-delay:2.2s">☕ 라운지</button>
+          </div>
+          <div class="zoom-badge" id="zoomBadge" hidden>2×</div>
+        </div>
+        <div class="map-live" id="mapLive" hidden></div>
+        <div class="map-cap">배지를 탭하면 Slack 실시간 현황 · 두 손가락으로 확대할 수 있어요</div>
+        <button type="button" class="map-exit" id="mapExit" hidden>✕ 닫기</button>
+      </div>
     </div>
 
-    <div class="tail">AI로 생성한 일러스트 · HTML/CSS 배지 오버레이 · <span style="opacity:.7">v41</span></div>
   </section>
 
   <!-- ================= 회계업무 ================= -->
@@ -2148,6 +2545,58 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
   <div class="bd-modal-body" id="bdModalBody"></div>
   <button type="button" class="bd-detail" id="bdDetail">상세 보기 <span class="go">→</span></button>
 </div>
+
+<!-- ================= v42: J.A.R.V.I.S. 업무 상세 · 편집 ================= -->
+<div class="jv-back" id="jvBack" hidden></div>
+<div class="jv-modal" id="jvModal" role="dialog" aria-modal="true" aria-labelledby="jvModalTitle" hidden>
+  <div class="jv-modal-head">
+    <div class="jv-core jv-core-sm" aria-hidden="true"></div>
+    <h3 id="jvModalTitle">업무 상세</h3>
+    <button type="button" class="jv-x" id="jvClose" aria-label="닫기">✕</button>
+  </div>
+  <form class="jv-form" id="jvForm" autocomplete="off">
+    <label class="jv-lab" for="jvTitle">업무 · 프로젝트명</label>
+    <input id="jvTitle" type="text" maxlength="80" required placeholder="예: 한눈네비 자율 운영 &amp; 구글 SEO">
+
+    <span class="jv-lab">처음 지시한 AI</span>
+    <div class="jv-seg" id="jvAiSeg" role="group" aria-label="담당 AI">
+      <button type="button" data-ai="claude">🟠 클로드 CLAUDE</button>
+      <button type="button" data-ai="gpt">🟢 지피티 ChatGPT</button>
+    </div>
+
+    <div class="jv-row">
+      <div>
+        <label class="jv-lab" for="jvChannel">채널 태그</label>
+        <input id="jvChannel" type="text" maxlength="30" placeholder="#한눈네비">
+      </div>
+      <div>
+        <label class="jv-lab" for="jvDate">최초 지시일</label>
+        <input id="jvDate" type="date">
+      </div>
+    </div>
+
+    <label class="jv-lab" for="jvBrief">처음 시킨 내용</label>
+    <textarea id="jvBrief" rows="3" maxlength="400" placeholder="처음에 어떤 일을 맡겼는지 한두 줄로"></textarea>
+
+    <span class="jv-lab">현재 상태</span>
+    <div class="jv-seg jv-seg-4" id="jvStatusSeg" role="group" aria-label="현재 상태">
+      <button type="button" data-st="active">⚡ 가동중</button>
+      <button type="button" data-st="waiting">⏳ 대기</button>
+      <button type="button" data-st="hold">⏸️ 보류</button>
+      <button type="button" data-st="done">✅ 완료</button>
+    </div>
+
+    <label class="jv-lab" for="jvProgress">최근 진행 상황</label>
+    <textarea id="jvProgress" rows="2" maxlength="300" placeholder="예: 12/11 1·2·3번 제작 완료"></textarea>
+
+    <div class="jv-modal-actions">
+      <button type="submit" class="jv-save" id="jvSave">저장</button>
+      <button type="button" class="jv-del" id="jvDelete">삭제</button>
+    </div>
+    <p class="jv-hint" id="jvHint">이 기기에 저장돼요 · 폰을 바꾸면 사라져요</p>
+  </form>
+</div>
+<div class="jv-toast" id="jvToast" role="status" aria-live="polite"></div>
 
 <div class="cfg-mask" id="cfgMask">
   <div class="cfg" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
@@ -5457,17 +5906,8 @@ loadLive(true);
 
   /* ---------- 오피스 타일 ---------- */
   function boardOffice(){
-    var sub = $('bdOfficeSub');
-    if(!sub) return;
+    /* v42: ⑤ 타일은 J.A.R.V.I.S. 지휘 보드 — 부제는 자비스 스크립트가 채우므로 여기서는 상단 상태만 갱신 */
     var cfg = (typeof loadCfg === 'function') ? loadCfg() : { url:'' };
-    if(cfg.url && typeof LIVE !== 'undefined' && LIVE.at){
-      var n = (typeof liveActiveCount === 'function') ? liveActiveCount() : 0;
-      sub.textContent = n + '개 파트 가동 중 · ' + (typeof liveWhen === 'function' ? liveWhen(new Date(LIVE.at).toISOString()) : '') + ' 동기화';
-    } else if(cfg.url && LIVE && LIVE.error){
-      sub.textContent = '⚠️ Slack 연결 실패 — ⚙️에서 Worker 설정을 확인하세요';
-    } else {
-      sub.textContent = '4개 파트가 움직이는 비서실 본부';
-    }
     var hero = $('bdHeroStatus');
     if(hero){
       var active = (cfg.url && typeof LIVE !== 'undefined' && LIVE.at && typeof liveActiveCount === 'function') ? liveActiveCount() : 0;
@@ -5484,7 +5924,7 @@ loadLive(true);
     finance:  { ico:'💰', title:'오늘의 자금 흐름' },
     todo:     { ico:'📋', title:'진행 중인 할 일 · 리마인드' },
     channels: { ico:'🛰️', title:'프로젝트 · 채널 현황' },
-    office:   { ico:'🗺️', title:'2.5D 오피스' }
+    office:   { ico:'🤖', title:'J.A.R.V.I.S. AI 지휘 보드' }
   };
 
   function openBoard(kind){
@@ -5517,7 +5957,7 @@ loadLive(true);
     if(kind === 'finance') return '상세 보기 · 회계업무';
     if(kind === 'todo') return '상세 보기 · 할 일';
     if(kind === 'channels') return '상세 보기 · 경영지원';
-    return '상세 보기 · 오피스 맵';
+    return '⤢ 전체화면 지휘실 열기';
   }
   function closeBoard(){
     var back = $('bdBack'), modal = $('bdModal');
@@ -5670,23 +6110,47 @@ loadLive(true);
   }
 
   function buildOfficeModal(body){
-    var box = document.createElement('div');
-    box.className = 'bdm-office';
-    var img = document.createElement('img');
-    img.src = 'assets/office-v17.webp?v=17';
-    img.alt = 'LINKERS 비서실 2.5D 오피스';
-    var txt = document.createElement('p');
-    txt.className = 'bdm-cal';
-    var cfg = (typeof loadCfg === 'function') ? loadCfg() : { url:'' };
-    if(cfg.url && typeof LIVE !== 'undefined' && LIVE.at){
-      txt.textContent = '🛰️ ' + liveWhen(new Date(LIVE.at).toISOString()) + ' 동기화 · '
-        + (typeof liveActiveCount === 'function' ? liveActiveCount() : 0) + '개 파트가 최근 움직였어요. 아래 버튼을 누르면 오피스 맵을 전체화면으로 열어 배지·캐릭터를 바로 볼 수 있어요.';
-    } else {
-      txt.textContent = '대표실·대회의실·4개 파트·라운지로 이뤄진 2.5D 오피스예요. 아래 버튼을 누르면 전체화면으로 열려 배지와 캐릭터를 크게 볼 수 있어요.';
+    /* v42: 2.5D 오피스 자리에 J.A.R.V.I.S. 요약을 보여 준다 */
+    var s = (typeof window.jarvisSummary === 'function') ? window.jarvisSummary() : null;
+    if(!s){
+      body.innerHTML = '<p class="bd-empty">J.A.R.V.I.S. 지휘 보드를 불러오지 못했어요.</p>';
+      return;
     }
-    box.appendChild(img);
-    box.appendChild(txt);
-    body.appendChild(box);
+    var hero = document.createElement('div');
+    hero.className = 'bdm-hero';
+    hero.innerHTML = '<span class="bdm-lab">J.A.R.V.I.S. · AI 업무 배정 현황</span>'
+      + '<p class="bdm-big" style="color:#9df3ff;text-shadow:0 0 18px rgba(0,229,255,.45)">' + s.total + '<span class="bdm-unit">건</span></p>'
+      + '<div class="bdm-split"><span style="color:#fcd34d">🟠 클로드 <b>' + s.claude + '건</b></span>'
+      + '<span style="color:#6ee7b7">🟢 지피티 <b>' + s.gpt + '건</b></span>'
+      + '<span>⚡ 가동중 <b>' + s.active + '</b></span>'
+      + '<span>⏳ 대기 <b>' + s.waiting + '</b></span>'
+      + '<span>✅ 완료 <b>' + s.done + '</b></span></div>';
+    body.appendChild(hero);
+
+    var note = document.createElement('p');
+    note.className = 'bdm-cal';
+    note.textContent = '지금 가동 중인 업무는 아래와 같아요. 아래 버튼을 누르면 전체화면 지휘실에서 카드를 눌러 상태·담당 AI를 바로 바꿀 수 있어요.';
+    body.appendChild(note);
+
+    var ul = document.createElement('ul');
+    ul.className = 'bdm-list';
+    s.top.forEach(function(t){
+      var li = document.createElement('li');
+      li.className = 'bdm-li';
+      li.style.borderLeft = '2px solid ' + (t.ai === 'claude' ? '#f59e0b' : '#10b981');
+      var top = document.createElement('div');
+      top.className = 'top';
+      top.innerHTML = '<span style="color:' + (t.ai === 'claude' ? '#fcd34d' : '#6ee7b7') + '">'
+        + (t.ai === 'claude' ? '🟠 CLAUDE' : '🟢 GPT') + '</span>'
+        + '<span style="margin-left:auto">' + t.channel + '</span>';
+      var tx = document.createElement('p');
+      tx.className = 'tx';
+      tx.textContent = t.title;
+      li.appendChild(top);
+      li.appendChild(tx);
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
   }
 
   /* ---------- 상세 보기 이동 ---------- */
@@ -5699,7 +6163,7 @@ loadLive(true);
     closeBoard();
     if(kind === 'finance'){ clickTab('finance'); return; }
     if(kind === 'channels'){ clickTab('meet'); return; }
-    if(kind === 'office'){ setTimeout(openMapFull, 180); return; }
+    if(kind === 'office'){ setTimeout(function(){ if(typeof window.openJarvisFull === 'function') window.openJarvisFull(); else openMapFull(); }, 180); return; }
     if(kind === 'todo'){
       clickTab('memo');
       setTimeout(function(){
@@ -5777,7 +6241,9 @@ loadLive(true);
   });
 
   var officeOpen = $('bdOfficeOpen');
-  if(officeOpen) officeOpen.addEventListener('click', function(){ openMapFull(); });
+  if(officeOpen) officeOpen.addEventListener('click', function(){
+    if(typeof window.openJarvisFull === 'function') window.openJarvisFull(); else openMapFull();
+  });
   var mapFullBtn = $('mapFullBtn');
   if(mapFullBtn) mapFullBtn.addEventListener('click', openMapFull);
   var mapExit = $('mapExit');
@@ -5817,6 +6283,521 @@ loadLive(true);
   boardOffice();
 })();
 
+</script>
+<script>
+/* =====================================================================
+   v42 — J.A.R.V.I.S. AI 지휘 보드
+   "내가 이 일을 처음에 누구에게 시켰는지"를 한 화면에서 보는 보드.
+   · 데이터: 이 기기 localStorage(linkers_jarvis_tasks_v1)
+   · 카드를 누르면 상세/편집 모달에서 상태·담당 AI·메모를 바꾼다
+   ===================================================================== */
+(function(){
+  'use strict';
+  var KEY = 'linkers_jarvis_tasks_v1';
+
+  var DEFAULT_JARVIS_TASKS = [
+    /* ---------- Claude ---------- */
+    { id:'c1', ai:'claude', title:'한눈네비 자율 운영 & 구글 SEO', channel:'#한눈네비', date:'2026-12-06',
+      brief:'구글 SEO 자동 업로드(수·토) 및 Duet 주간 KPI·일일 자율 운영', status:'active',
+      progress:'DAY 1 자동 집계 배포 완료, 로이 검토 #6 반영' },
+    { id:'c2', ai:'claude', title:'두두제나두 3채널 숏폼 제작·업로드', channel:'#바이럴마케팅', date:'2026-12-08',
+      brief:'A그룹 매일 30초 쇼츠·릴스 편집 및 YouTube·IG·FB 자동 업로드', status:'active',
+      progress:'12/12~14 평소 1편 휴식, 폰 촬영 영상 위주 체크' },
+    { id:'c3', ai:'claude', title:'두두제나두 대시보드 Code.gs 수정', channel:'#프로젝트-검토실', date:'2026-12-11',
+      brief:'Apps Script 신규 업로드 영상 자동 반영 및 Meta API 오류 복구', status:'waiting',
+      progress:'[업무지시] 접수 대기 중' },
+    { id:'c4', ai:'claude', title:'중고딩-커피챗 카드뉴스 & 릴스', channel:'#중고딩-커피챗', date:'2026-11-30',
+      brief:'매일 뉴스 후보 5개 추출 후 선택 3개 카드뉴스·40초 릴스 제작 및 게시', status:'active',
+      progress:'12/11 1·2·3번 제작 완료' },
+    { id:'c5', ai:'claude', title:'AI SPORTS 경기 분석·검증 웹앱', channel:'#스포츠분석앱', date:'2026-12-03',
+      brief:'NBA·KBL·WKBL·프로배구 AI 승부 예측 및 경기 후 적중 검증 웹앱', status:'active',
+      progress:'ai-sports.selee2233.workers.dev 운영 중' },
+    { id:'c6', ai:'claude', title:'SNS 바이럴 자동화 파이프라인', channel:'#프로젝트-검토실', date:'2026-12-09',
+      brief:'슬랙 원본 → 30초 영상 자동 제작·멀티업로드·B/C/D그룹 확장 설계', status:'waiting',
+      progress:'[기획안] 회신 대기 중' },
+    { id:'c7', ai:'claude', title:'AS 상품화 / 개인 홈페이지', channel:'#프로젝트-검토실', date:'2026-12-03',
+      brief:'AS 상품화 상세페이지 5차 제작 및 개인 홈페이지 시안 2 구현', status:'waiting',
+      progress:'대표님 최종 확인 대기 (AS 백오피스는 보류)' },
+    { id:'c8', ai:'claude', title:'전세임대 매물 위치 지도 시각화', channel:'#집이사', date:'2026-12-10',
+      brief:'다방·직방·네이버 매물 통합 지도 및 초·중학교 핀 표시', status:'active',
+      progress:'통합 위치 지도 및 길동·하남 지도 게시 완료' },
+
+    /* ---------- ChatGPT ---------- */
+    { id:'g1', ai:'gpt', title:'한눈네비 독립 검증 (로이)', channel:'#한눈네비', date:'2026-12-10',
+      brief:'클로드(Duet) 주간 KPI·일일 결과·설계안에 대한 반대편 독립 검증', status:'active',
+      progress:'[로이 검토 #6] 자정 확정치·유입별 분모 표기 피드백 완료' },
+    { id:'g2', ai:'gpt', title:'서울예고 통학표 & 매물 초기자금 검증', channel:'#집이사', date:'2026-12-11',
+      brief:'다방·직방 134건+71건 서울예고 08시 도착 통학시간 표 & 초기자금 검증', status:'active',
+      progress:'길동·하남·송파 매물 초기자금 및 통학표 정리 완료' },
+    { id:'g3', ai:'gpt', title:'국내외 앱 홍보처 27곳 & Dreamboat 자료', channel:'#바이럴마케팅', date:'2026-12-04',
+      brief:'국내외 앱 홍보처 27곳 목록 및 Dreamboat 활용 자료 조사', status:'done',
+      progress:'자료 공유 완료, 12/12~14 휴식 공지 전달' }
+  ];
+
+  var ST = {
+    active:  { label:'⚡ 가동중', cls:'active',  rank:0 },
+    waiting: { label:'⏳ 대기',   cls:'waiting', rank:1 },
+    hold:    { label:'⏸️ 보류',   cls:'hold',    rank:2 },
+    done:    { label:'✅ 완료',   cls:'done',    rank:3 }
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function todayYmd(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function fmtDate(v){
+    if(!v) return '지시일 미입력';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if(!m) return v;
+    return m[1] + '.' + m[2] + '.' + m[3];
+  }
+  function norm(t){
+    return {
+      id: String(t.id || ('jv' + Date.now() + Math.floor(Math.random() * 999))),
+      ai: (t.ai === 'gpt') ? 'gpt' : 'claude',
+      title: String(t.title || '').trim() || '(제목 없음)',
+      channel: String(t.channel || '').trim(),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? t.date : todayYmd(),
+      brief: String(t.brief || '').trim(),
+      status: ST[t.status] ? t.status : 'waiting',
+      progress: String(t.progress || '').trim()
+    };
+  }
+
+  /* ---------- 저장 · 불러오기 ---------- */
+  function load(){
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch(e){}
+    if(!raw){
+      var seed = clone(DEFAULT_JARVIS_TASKS).map(norm);
+      save(seed);
+      return seed;
+    }
+    try {
+      var parsed = JSON.parse(raw);
+      if(Array.isArray(parsed)) return parsed.map(norm);
+    } catch(e){}
+    var seed2 = clone(DEFAULT_JARVIS_TASKS).map(norm);
+    save(seed2);
+    return seed2;
+  }
+  function save(list){
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function findBy(id){
+    var list = load();
+    for(var i = 0; i < list.length; i++){ if(list[i].id === id) return list[i]; }
+    return null;
+  }
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('jvToast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 렌더 ---------- */
+  var filter = 'all';
+
+  function counts(list){
+    var c = { claude:0, gpt:0, active:0, waiting:0, hold:0, done:0 };
+    list.forEach(function(t){
+      if(t.ai === 'gpt') c.gpt++; else c.claude++;
+      if(c[t.status] != null) c[t.status]++;
+    });
+    return c;
+  }
+  function matches(t){
+    if(filter === 'all') return true;
+    if(filter === 'claude' || filter === 'gpt') return t.ai === filter;
+    return t.status === filter;
+  }
+  function sortTasks(a, b){
+    var ra = (ST[a.status] || ST.waiting).rank, rb = (ST[b.status] || ST.waiting).rank;
+    if(ra !== rb) return ra - rb;
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return 0;
+  }
+
+  function cardEl(t){
+    var el = document.createElement('article');
+    el.className = 'jv-task' + (t.ai === 'gpt' ? ' is-gpt' : ' is-claude')
+      + (t.status === 'done' ? ' is-done' : '');
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.dataset.id = t.id;
+
+    var top = document.createElement('div');
+    top.className = 'jv-task-top';
+
+    var ai = document.createElement('span');
+    ai.className = 'jv-ai ' + (t.ai === 'gpt' ? 'gpt' : 'claude');
+    ai.textContent = t.ai === 'gpt' ? '🟢 GPT' : '🟠 CLAUDE';
+
+    var when = document.createElement('span');
+    when.className = 'jv-when';
+    when.textContent = fmtDate(t.date) + ' 지시';
+
+    var st = document.createElement('span');
+    var meta = ST[t.status] || ST.waiting;
+    st.className = 'jv-st ' + meta.cls;
+    st.textContent = meta.label;
+
+    top.appendChild(ai);
+    top.appendChild(when);
+    top.appendChild(st);
+
+    var name = document.createElement('h4');
+    name.className = 'jv-name';
+    name.textContent = t.title;
+
+    el.appendChild(top);
+    el.appendChild(name);
+
+    if(t.channel){
+      var tags = document.createElement('div');
+      tags.className = 'jv-tags';
+      var ch = document.createElement('span');
+      ch.className = 'jv-ch';
+      ch.textContent = t.channel.charAt(0) === '#' ? t.channel : ('#' + t.channel);
+      tags.appendChild(ch);
+      el.appendChild(tags);
+    }
+
+    if(t.brief){
+      var br = document.createElement('p');
+      br.className = 'jv-brief';
+      br.textContent = t.brief;
+      el.appendChild(br);
+    }
+
+    if(t.progress){
+      var pg = document.createElement('p');
+      pg.className = 'jv-prog';
+      var ic = document.createElement('i');
+      ic.textContent = '▸';
+      var tx = document.createElement('span');
+      tx.textContent = t.progress;
+      pg.appendChild(ic);
+      pg.appendChild(tx);
+      el.appendChild(pg);
+    }
+    return el;
+  }
+
+  function fillColumn(host, list, ai, emptyMsg){
+    host.innerHTML = '';
+    var rows = list.filter(function(t){ return t.ai === ai && matches(t); }).sort(sortTasks);
+    if(!rows.length){
+      var p = document.createElement('p');
+      p.className = 'jv-empty';
+      p.textContent = emptyMsg;
+      host.appendChild(p);
+      return;
+    }
+    rows.forEach(function(t){ host.appendChild(cardEl(t)); });
+  }
+
+  function render(){
+    var list = load();
+    var c = counts(list);
+
+    var tileSub = $('bdJarvisSub');
+    if(tileSub) tileSub.textContent = '🟠 클로드 ' + c.claude + '건 · 🟢 지피티 ' + c.gpt + '건';
+
+    var sub = $('jvSub');
+    if(sub) sub.textContent = '처음 시킨 곳부터 한눈에 — 클로드 ' + c.claude + ' · 지피티 ' + c.gpt + ' · 가동중 ' + c.active;
+
+    var stats = $('jvStats');
+    if(stats){
+      stats.innerHTML =
+        '<span class="jv-stat">전체 <b>' + list.length + '</b></span>' +
+        '<span class="jv-stat claude">Claude <b>' + c.claude + '</b></span>' +
+        '<span class="jv-stat gpt">ChatGPT <b>' + c.gpt + '</b></span>' +
+        '<span class="jv-stat">가동중 <b>' + c.active + '</b></span>' +
+        '<span class="jv-stat">대기 <b>' + c.waiting + '</b></span>' +
+        '<span class="jv-stat">완료 <b>' + c.done + '</b></span>';
+    }
+
+    var nC = $('jvNClaude');
+    var nG = $('jvNGpt');
+    if(nC) nC.textContent = String(list.filter(function(t){ return t.ai === 'claude' && matches(t); }).length);
+    if(nG) nG.textContent = String(list.filter(function(t){ return t.ai === 'gpt' && matches(t); }).length);
+
+    fillColumn($('jvListClaude'), list, 'claude', '이 조건에 맞는 클로드 업무가 없어요');
+    fillColumn($('jvListGpt'), list, 'gpt', '이 조건에 맞는 지피티 업무가 없어요');
+  }
+  window.jarvisRender = render;
+
+  window.jarvisSummary = function(){
+    var list = load();
+    var c = counts(list);
+    return {
+      total: list.length,
+      claude: c.claude,
+      gpt: c.gpt,
+      active: c.active,
+      waiting: c.waiting,
+      hold: c.hold,
+      done: c.done,
+      top: list.filter(function(t){ return t.status === 'active'; }).sort(sortTasks).slice(0, 6)
+        .map(function(t){ return { title: t.title, ai: t.ai, channel: t.channel || '—' }; })
+    };
+  };
+
+  /* ---------- 상세 · 편집 모달 ---------- */
+  var editingId = null;
+  var formAi = 'claude';
+  var formStatus = 'waiting';
+  var lastFocus = null;
+
+  function paintSegs(){
+    var aiBtns = $('jvAiSeg') ? $('jvAiSeg').querySelectorAll('button') : [];
+    Array.prototype.forEach.call(aiBtns, function(b){
+      b.classList.toggle('on', b.dataset.ai === formAi);
+    });
+    var stBtns = $('jvStatusSeg') ? $('jvStatusSeg').querySelectorAll('button') : [];
+    Array.prototype.forEach.call(stBtns, function(b){
+      b.classList.toggle('on', b.dataset.st === formStatus);
+    });
+  }
+
+  function openEdit(id){
+    editingId = id || null;
+    var t = id ? findBy(id) : null;
+    if(id && !t) return;
+    formAi = t ? t.ai : 'claude';
+    formStatus = t ? t.status : 'waiting';
+
+    $('jvModalTitle').textContent = t ? 'J.A.R.V.I.S. · 업무 상세' : 'J.A.R.V.I.S. · 새 업무 배정';
+    $('jvTitle').value = t ? t.title : '';
+    $('jvChannel').value = t ? t.channel : '';
+    $('jvDate').value = t ? t.date : todayYmd();
+    $('jvBrief').value = t ? t.brief : '';
+    $('jvProgress').value = t ? t.progress : '';
+    $('jvDelete').hidden = !t;
+    $('jvHint').textContent = t
+      ? '이 기기에 저장돼요 · 상태를 바꾸면 보드에 바로 반영돼요'
+      : '새 업무는 이 기기에 저장돼요 · 폰을 바꾸면 사라져요';
+    paintSegs();
+
+    lastFocus = document.activeElement;
+    var back = $('jvBack'), modal = $('jvModal');
+    back.hidden = false;
+    modal.hidden = false;
+    requestAnimationFrame(function(){
+      back.classList.add('show');
+      modal.classList.add('show');
+    });
+    document.documentElement.classList.add('jv-lock');
+    document.body.classList.add('jv-lock');
+    if(!t) setTimeout(function(){ try{ $('jvTitle').focus({ preventScroll:true }); }catch(e){} }, 220);
+  }
+
+  function closeEdit(){
+    var back = $('jvBack'), modal = $('jvModal');
+    if(!back || !modal || modal.hidden) return;
+    back.classList.remove('show');
+    modal.classList.remove('show');
+    document.documentElement.classList.remove('jv-lock');
+    document.body.classList.remove('jv-lock');
+    var done = function(){
+      if(!modal.classList.contains('show')){ back.hidden = true; modal.hidden = true; }
+    };
+    setTimeout(done, 220);
+    if(lastFocus && lastFocus.focus){ try{ lastFocus.focus({ preventScroll:true }); }catch(e){} }
+  }
+
+  function saveForm(e){
+    if(e) e.preventDefault();
+    var title = $('jvTitle').value.trim();
+    if(!title){
+      toast('업무명을 먼저 적어 주세요');
+      try { $('jvTitle').focus(); } catch(err){}
+      return;
+    }
+    var next = norm({
+      id: editingId || undefined,
+      ai: formAi,
+      title: title,
+      channel: $('jvChannel').value,
+      date: $('jvDate').value,
+      brief: $('jvBrief').value,
+      status: formStatus,
+      progress: $('jvProgress').value
+    });
+    var list = load();
+    var idx = -1;
+    if(editingId){
+      for(var i = 0; i < list.length; i++){ if(list[i].id === editingId){ idx = i; break; } }
+    }
+    if(idx >= 0) list[idx] = next; else list.push(next);
+    save(list);
+    render();
+    closeEdit();
+    toast(editingId ? '업무를 수정했어요' : '새 업무를 배정했어요');
+  }
+
+  function deleteTask(){
+    if(!editingId) return;
+    var t = findBy(editingId);
+    if(!t) return;
+    if(!window.confirm('"' + t.title + '" 업무를 보드에서 지울까요?')) return;
+    var list = load().filter(function(x){ return x.id !== editingId; });
+    save(list);
+    render();
+    closeEdit();
+    toast('업무를 지웠어요');
+  }
+
+  /* ---------- 동기화 · 초기화 ---------- */
+  function syncDefaults(){
+    var list = load();
+    var have = {};
+    list.forEach(function(t){ have[t.id] = true; });
+    var added = 0;
+    DEFAULT_JARVIS_TASKS.map(norm).forEach(function(d){
+      if(!have[d.id]){ list.push(d); added++; }
+    });
+    save(list);
+    render();
+    toast(added ? '기본 업무 ' + added + '건을 채웠어요' : '이미 기본 업무가 모두 들어 있어요');
+  }
+  function resetAll(){
+    if(!window.confirm('J.A.R.V.I.S. 보드를 처음 상태로 되돌릴까요? 직접 추가·수정한 업무는 사라져요.')) return;
+    save(clone(DEFAULT_JARVIS_TASKS).map(norm));
+    render();
+    toast('기본 업무로 되돌렸어요');
+  }
+
+  /* ---------- 전체화면 지휘실 ---------- */
+  function openFull(){
+    var b = $('jarvisBoard');
+    if(!b) return;
+    b.classList.add('is-full');
+    document.documentElement.classList.add('jv-full');
+    document.body.classList.add('jv-full');
+    var x = $('jvFullExit');
+    if(x) x.hidden = false;
+    b.scrollTop = 0;
+    try { b.scrollIntoView({ block:'start' }); } catch(e){}
+  }
+  function closeFull(){
+    var b = $('jarvisBoard');
+    if(!b || !b.classList.contains('is-full')) return;
+    b.classList.remove('is-full');
+    document.documentElement.classList.remove('jv-full');
+    document.body.classList.remove('jv-full');
+    var x = $('jvFullExit');
+    if(x) x.hidden = true;
+    try { b.scrollIntoView({ behavior:'smooth', block:'start' }); } catch(e){}
+  }
+  window.openJarvisFull = openFull;
+  window.closeJarvisFull = closeFull;
+
+  /* ---------- 이벤트 ---------- */
+  function bind(){
+    var filters = $('jvFilters');
+    if(filters){
+      filters.addEventListener('click', function(e){
+        var btn = e.target.closest('.jv-chip');
+        if(!btn) return;
+        filter = btn.dataset.f || 'all';
+        Array.prototype.forEach.call(filters.querySelectorAll('.jv-chip'), function(b){
+          b.classList.toggle('on', b === btn);
+        });
+        render();
+      });
+    }
+
+    ['jvListClaude', 'jvListGpt'].forEach(function(id){
+      var host = $(id);
+      if(!host) return;
+      host.addEventListener('click', function(e){
+        var card = e.target.closest('.jv-task');
+        if(card && card.dataset.id) openEdit(card.dataset.id);
+      });
+      host.addEventListener('keydown', function(e){
+        if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var card = e.target.closest('.jv-task');
+        if(!card || e.target !== card) return;
+        e.preventDefault();
+        openEdit(card.dataset.id);
+      });
+    });
+
+    var add = $('jvAddBtn');
+    if(add) add.addEventListener('click', function(){ openEdit(null); });
+
+    var sync = $('jvSyncBtn');
+    if(sync) sync.addEventListener('click', syncDefaults);
+    var reset = $('jvResetBtn');
+    if(reset) reset.addEventListener('click', resetAll);
+
+    var fullBtn = $('jvFullBtn');
+    if(fullBtn) fullBtn.addEventListener('click', openFull);
+    var fullExit = $('jvFullExit');
+    if(fullExit) fullExit.addEventListener('click', closeFull);
+
+    var aiSeg = $('jvAiSeg');
+    if(aiSeg){
+      aiSeg.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-ai]');
+        if(!b) return;
+        formAi = b.dataset.ai;
+        paintSegs();
+      });
+    }
+    var stSeg = $('jvStatusSeg');
+    if(stSeg){
+      stSeg.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-st]');
+        if(!b) return;
+        formStatus = b.dataset.st;
+        paintSegs();
+      });
+    }
+
+    var form = $('jvForm');
+    if(form) form.addEventListener('submit', saveForm);
+    var close = $('jvClose');
+    if(close) close.addEventListener('click', closeEdit);
+    var back = $('jvBack');
+    if(back) back.addEventListener('click', closeEdit);
+    var del = $('jvDelete');
+    if(del) del.addEventListener('click', deleteTask);
+
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Escape') return;
+      var modal = $('jvModal');
+      if(modal && !modal.hidden){ closeEdit(); return; }
+      if($('jarvisBoard') && $('jarvisBoard').classList.contains('is-full')) closeFull();
+    });
+
+    /* 다른 탭으로 넘어가면 전체화면을 접는다 */
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
+      t.addEventListener('click', closeFull);
+    });
+  }
+
+  function boot(){
+    render();
+    bind();
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
