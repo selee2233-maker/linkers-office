@@ -1843,8 +1843,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 .jv-stat.gpt b{color:#6ee7b7;}
 
 /* ---------- 필터 바 ---------- */
-.jv-filters{display:flex;align-items:center;gap:5px;overflow-x:auto;padding:11px 1px 3px;margin:0 -1px;scrollbar-width:none;}
-.jv-filters::-webkit-scrollbar{display:none;}
+.jv-filters{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:11px 1px 3px;margin:0 -1px;}
 .jv-chip{
   flex:0 0 auto;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
   padding:6px 10px;border-radius:999px;cursor:pointer;color:#95a9b8;
@@ -1870,8 +1869,8 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
   box-shadow:0 0 14px rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.65);
 }
 .jv-add{
-  flex:0 0 auto;margin-left:auto;font-family:inherit;font-size:10px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
-  padding:6px 10px;border-radius:999px;cursor:pointer;color:#9df3ff;
+  width:100%;margin:5px 0 0;font-family:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;
+  padding:8px 10px;border-radius:10px;cursor:pointer;text-align:center;color:#9df3ff;
   background:linear-gradient(180deg,rgba(0,229,255,.16),rgba(0,229,255,.05));
   border:1px dashed rgba(0,229,255,.55);
   box-shadow:inset 0 1px 0 rgba(190,250,255,.18);
@@ -1955,7 +1954,8 @@ html.jv-lock,body.jv-lock{overflow:hidden;}
   box-shadow:none;
 }
 .jarvis-board.is-full .jv-title{font-size:19px;}
-.jarvis-board.is-full .jv-head{margin-top:2px;}
+.jarvis-board.is-full .jv-head{margin-top:2px;padding-right:84px;}
+.jarvis-board.is-full #jvFullBtn{display:none;}
 .jv-full-exit{
   position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:86;
   font-family:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:#04121a;
