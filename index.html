@@ -2090,6 +2090,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
     <button class="tab" data-tab="meet"><span>💬</span>경영지원</button>
     <button class="tab" data-tab="work"><span>📋</span>업무중</button>
     <button class="tab" data-tab="status"><span>📊</span>직원들</button>
+    <button class="tab" data-tab="ai"><span>🤖</span>AI채팅</button>
     <button class="tab" data-tab="memo"><span>📝</span>메모</button>
   </nav>
 
@@ -2474,6 +2475,64 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 
     <div id="statusLive" class="live-list"></div>
     <div class="tail" id="statusTail">Slack 실시간 · 불러오는 중</div>
+  </section>
+
+  <!-- ================= AI채팅 (v43) ================= -->
+  <section class="panel" id="panel-ai">
+    <style>
+      #panel-ai .ai-models{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+      #panel-ai .ai-chip{border:1px solid rgba(240,195,118,.35);background:rgba(255,255,255,.04);color:inherit;border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;opacity:.45}
+      #panel-ai .ai-chip.on{opacity:1;background:rgba(240,195,118,.16)}
+      #panel-ai textarea{width:100%;box-sizing:border-box;border-radius:12px;padding:12px;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.14)}
+      #panel-ai .ai-send{margin-top:8px;width:100%;padding:13px;border:0;border-radius:12px;font-weight:900;cursor:pointer;background:#eab35c;color:#241a08}
+      #panel-ai .ai-ans{margin-top:12px;padding:14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+      #panel-ai .ai-ans h4{margin:0 0 6px}
+      #panel-ai .ai-ans p{margin:0;white-space:pre-wrap;line-height:1.55}
+      #panel-ai input[type=password]{width:100%;box-sizing:border-box;border-radius:10px;padding:10px;margin:4px 0 10px;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.14)}
+      #panel-ai .ai-agent{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+      #panel-ai .ai-agent a{color:#f0c376;font-weight:800;text-decoration:none}
+    </style>
+    <div class="card">
+      <span class="label">🤖 AI 모아 채팅 · v43 시안</span>
+      <h2>질문 하나로 여러 AI에게</h2>
+      <p class="desc">GPT · Claude · Gemini에게 동시에 묻고 답변을 나란히 비교해요. 지금은 시안이라 예시 답변이 나오고, 아래 API 키를 연결하면 실제 답변이 와요.</p>
+      <div class="ai-models" id="aiModels">
+        <button type="button" class="ai-chip on" data-ai="GPT">GPT</button>
+        <button type="button" class="ai-chip on" data-ai="Claude">Claude</button>
+        <button type="button" class="ai-chip on" data-ai="Gemini">Gemini</button>
+      </div>
+      <textarea id="aiQuestion" rows="3" placeholder="질문을 입력하세요"></textarea>
+      <button type="button" class="ai-send" id="aiSend">동시에 질문하기</button>
+      <div id="aiAnswers"></div>
+    </div>
+    <div class="card">
+      <span class="label">🎬 힉스필드 영상 생성</span>
+      <h2>영상 프롬프트</h2>
+      <p class="desc">힉스필드 API 연결 후 생성할 수 있어요. 구독 크레딧과 별개로 선불 잔액에서 초당 과금돼요.</p>
+      <textarea id="aiVideoPrompt" rows="3" placeholder="만들고 싶은 영상을 설명하세요"></textarea>
+      <button type="button" class="ai-send" id="aiVideoBtn">영상 생성 요청</button>
+      <div id="aiVideoResult"></div>
+    </div>
+    <div class="card">
+      <span class="label">📋 에이전트 작업 지시</span>
+      <h2>피클 · 클로드 듀엣 · 든든이</h2>
+      <p class="desc">공개 API가 없는 에이전트는 앱을 열어 직접 지시해요. 업무 현황은 비서보고서의 J.A.R.V.I.S. 보드에서 봐요.</p>
+      <div class="ai-agent"><span>피클</span><span>앱에서 지시</span></div>
+      <div class="ai-agent"><span>클로드 듀엣</span><span>앱에서 지시</span></div>
+      <div class="ai-agent"><span>든든이 (Muse)</span><span>앱에서 지시</span></div>
+    </div>
+    <div class="card">
+      <span class="label">🔑 API 키 연결</span>
+      <h2>키 입력</h2>
+      <p class="desc">키는 이 기기 브라우저에만 저장돼요. 다른 사람과 공유되는 기기에서는 입력하지 마세요.</p>
+      <label>OpenAI (GPT)<input type="password" id="keyOpenai" autocomplete="off"></label>
+      <label>Anthropic (Claude)<input type="password" id="keyAnthropic" autocomplete="off"></label>
+      <label>Google (Gemini)<input type="password" id="keyGemini" autocomplete="off"></label>
+      <label>Higgsfield<input type="password" id="keyHiggsfield" autocomplete="off"></label>
+      <button type="button" class="ai-send" id="aiKeySave">이 기기에 저장</button>
+      <p class="desc" id="aiKeyNote"></p>
+    </div>
+    <div class="tail">AI채팅 · v43 시안</div>
   </section>
 
   <!-- ================= 메모 ================= -->
@@ -6797,6 +6856,39 @@ loadLive(true);
   } else {
     boot();
   }
+})();
+</script>
+<script>
+/* v43 AI채팅 시안 */
+(function(){
+  var chips=document.querySelectorAll('#aiModels .ai-chip');
+  Array.prototype.forEach.call(chips,function(c){c.addEventListener('click',function(){c.classList.toggle('on');});});
+  var send=document.getElementById('aiSend');
+  if(send)send.addEventListener('click',function(){
+    var q=(document.getElementById('aiQuestion').value||'').trim();
+    var box=document.getElementById('aiAnswers');box.innerHTML='';
+    if(!q){box.innerHTML='<div class="ai-ans"><p>질문을 먼저 입력해 주세요.</p></div>';return;}
+    Array.prototype.forEach.call(chips,function(c){
+      if(!c.classList.contains('on'))return;
+      var d=document.createElement('div');d.className='ai-ans';
+      var h=document.createElement('h4');h.textContent=c.dataset.ai;
+      var p=document.createElement('p');p.textContent='(예시 답변) API 키를 연결하면 "'+q+'"에 대한 실제 답변이 여기에 와요.';
+      d.appendChild(h);d.appendChild(p);box.appendChild(d);
+    });
+    if(!box.children.length)box.innerHTML='<div class="ai-ans"><p>답변받을 AI를 하나 이상 켜 주세요.</p></div>';
+  });
+  var vb=document.getElementById('aiVideoBtn');
+  if(vb)vb.addEventListener('click',function(){
+    var v=(document.getElementById('aiVideoPrompt').value||'').trim();
+    document.getElementById('aiVideoResult').innerHTML='<div class="ai-ans"><p>'+(v?'힉스필드 API 키 연결 후 생성돼요: '+v.replace(/</g,'&lt;'):'프롬프트를 먼저 입력해 주세요.')+'</p></div>';
+  });
+  var fields={keyOpenai:'ai_key_openai',keyAnthropic:'ai_key_anthropic',keyGemini:'ai_key_gemini',keyHiggsfield:'ai_key_higgsfield'};
+  Object.keys(fields).forEach(function(id){var el=document.getElementById(id);if(el)el.value=localStorage.getItem(fields[id])||'';});
+  var ks=document.getElementById('aiKeySave');
+  if(ks)ks.addEventListener('click',function(){
+    Object.keys(fields).forEach(function(id){var el=document.getElementById(id);if(el)localStorage.setItem(fields[id],el.value.trim());});
+    document.getElementById('aiKeyNote').textContent='저장했어요. 실제 API 연결은 다음 단계에서 붙여요.';
+  });
 })();
 </script>
 <script>
