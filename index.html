@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 다크 골드 보드판 · 4개 파트 진행 현황 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=42">
+<link rel="manifest" href="manifest.webmanifest?v=43">
 <meta name="theme-color" content="#0d0e11">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=42">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=42">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=42">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=43">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=43">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=43">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -1940,6 +1940,30 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 .jv-reset{margin-left:auto;flex:0 0 auto;font-family:inherit;font-size:8.5px;font-weight:900;cursor:pointer;
   color:#8fb6c8;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.20);border-radius:999px;padding:3px 8px;}
 .jv-reset:active{transform:translateY(1px);}
+
+/* ---------- v43: 🛰️ Slack 실시간 동기화 줄 · LIVE 카드 · 미분류 칩 ---------- */
+.jv-live{display:flex;align-items:center;gap:6px;margin:9px 1px 0;padding:6px 8px;border-radius:9px;
+  border:1px solid rgba(0,229,255,.22);background:rgba(0,229,255,.06);
+  font-size:8.5px;font-weight:800;letter-spacing:-.1px;color:#8fdcea;line-height:1.35;}
+.jv-live > span{min-width:0;}
+.jv-live.busy{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.10);color:#a9e8ff;}
+.jv-live.warn{border-color:rgba(245,158,11,.42);background:rgba(245,158,11,.10);color:#f6c97f;}
+.jv-live-btn{margin-left:auto;flex:0 0 auto;width:22px;height:20px;display:grid;place-items:center;cursor:pointer;
+  font-family:inherit;font-size:11px;line-height:1;color:#9df3ff;background:rgba(0,229,255,.10);
+  border:1px solid rgba(0,229,255,.30);border-radius:6px;}
+.jv-live-btn:active{transform:translateY(1px);}
+.jv-live-tag{font-size:7.5px;font-weight:900;letter-spacing:.4px;padding:1px 5px;border-radius:5px;
+  color:#a9f4ff;background:rgba(0,229,255,.13);border:1px solid rgba(0,229,255,.38);white-space:nowrap;}
+.jv-task.is-live{border-left-style:dashed;}
+.jv-unc{margin:9px 1px 0;padding:8px 9px;border-radius:11px;border:1px dashed rgba(0,229,255,.24);background:rgba(0,229,255,.04);}
+.jv-unc-h{margin:0 0 6px;font-size:8px;font-weight:900;letter-spacing:.5px;color:#6f9aac;text-transform:uppercase;}
+.jv-unc-list{display:flex;flex-wrap:wrap;gap:4px;}
+.jv-unc-chip{max-width:100%;font-family:inherit;font-size:8.5px;font-weight:800;letter-spacing:-.1px;cursor:pointer;
+  color:#8fd0e4;background:rgba(10,26,42,.9);border:1px solid rgba(0,229,255,.20);border-radius:999px;padding:3px 8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.jv-unc-chip:active{transform:translateY(1px);}
+.jv-linkrow{margin:8px 0 0;font-size:9px;font-weight:800;}
+.jv-linkrow a{color:#9df3ff;text-decoration:none;border-bottom:1px dotted rgba(157,243,255,.5);}
 html.jv-lock,body.jv-lock{overflow:hidden;}
 
 /* ---------- 전체화면 ---------- */
@@ -2076,7 +2100,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 <div class="app">
 
   <header class="topbar">
-    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=42" alt="LINKERS" width="105" height="42"></div>
+    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=43" alt="LINKERS" width="105" height="42"></div>
     <div class="brand-text">
       <h1>비서실</h1>
       <p><span class="dot"></span><span class="bt">대표님 전용 비서실</span></p>
@@ -2172,7 +2196,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
         <p class="bd-sub" id="bdChanSub">Slack 실시간 현황</p>
       </div>
 
-      <!-- ⑤ J.A.R.V.I.S. AI 지휘 보드 (v42) -->
+      <!-- ⑤ J.A.R.V.I.S. AI 지휘 보드 (v42 · v43 실시간 연동) -->
       <div class="bd-card bd-span2 bd-tap" id="bdOfficeCard" role="button" tabindex="0" aria-label="J.A.R.V.I.S. AI 지휘 보드를 엽니다">
         <div class="bd-office">
           <div class="jv-core jv-core-mini" aria-hidden="true"></div>
@@ -2206,6 +2230,11 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 
       <div class="jv-stats" id="jvStats"></div>
 
+      <div class="jv-live" id="jvLive" hidden>
+        <span id="jvLiveTxt">🔄 Slack 작업 불러오는 중…</span>
+        <button type="button" class="jv-live-btn" id="jvLiveBtn" title="Slack 실시간 새로고침" aria-label="Slack 실시간 새로고침">⟳</button>
+      </div>
+
       <div class="jv-filters" id="jvFilters" role="group" aria-label="업무 필터">
         <button type="button" class="jv-chip on" data-f="all">전체</button>
         <button type="button" class="jv-chip claude" data-f="claude">🟠 클로드</button>
@@ -2237,11 +2266,13 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
         </div>
       </div>
 
-      <p class="jv-foot"><span id="jvFoot">🛰️ 이 기기에 저장 · 카드를 누르면 상태·담당 AI를 바꿀 수 있어요</span><button type="button" class="jv-reset" id="jvResetBtn" aria-label="기본 업무로 초기화">↺ 초기화</button></p>
+      <div class="jv-unc" id="jvUnc" hidden></div>
+
+      <p class="jv-foot"><span id="jvFoot">🛰️ Slack에서 자동 반영 · 카드를 누르면 상태·담당 AI를 바꿀 수 있어요</span><button type="button" class="jv-reset" id="jvResetBtn" aria-label="기본 업무로 초기화">↺ 초기화</button></p>
       <button type="button" class="jv-full-exit" id="jvFullExit" hidden>✕ 닫기</button>
     </section>
 
-    <div class="tail">J.A.R.V.I.S. AI COMMAND BOARD · <span style="opacity:.7">v42</span></div>
+    <div class="tail">J.A.R.V.I.S. AI COMMAND BOARD · <span style="opacity:.7">v43</span></div>
 
     <!-- v42: 예전 2.5D 오피스 맵은 화면에서 내리고 DOM만 남긴다.
          (캐릭터·배지·Slack 실시간 스크립트가 이 ID들을 그대로 쓰기 때문에 지우지 않는다) -->
@@ -2647,6 +2678,8 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 
     <label class="jv-lab" for="jvProgress">최근 진행 상황</label>
     <textarea id="jvProgress" rows="2" maxlength="300" placeholder="예: 12/11 1·2·3번 제작 완료"></textarea>
+
+    <p class="jv-linkrow" id="jvLinkRow" hidden><a id="jvChannelLink" href="#" target="_blank" rel="noopener noreferrer">↗ Slack 채널 열기</a></p>
 
     <div class="jv-modal-actions">
       <button type="submit" class="jv-save" id="jvSave">저장</button>
@@ -6347,12 +6380,18 @@ loadLive(true);
 /* =====================================================================
    v42 — J.A.R.V.I.S. AI 지휘 보드
    "내가 이 일을 처음에 누구에게 시켰는지"를 한 화면에서 보는 보드.
-   · 데이터: 이 기기 localStorage(linkers_jarvis_tasks_v1)
-   · 카드를 누르면 상세/편집 모달에서 상태·담당 AI·메모를 바꾼다
+   · 내 카드: 이 기기 localStorage(linkers_jarvis_tasks_v1)
+   · v43 Slack 카드: Worker GET /jarvis — 7개 프로젝트 채널의 최근 작업을
+     클로드 / 지피티로 나눠 자동으로 채운다(앱 로드·포그라운드 복귀·탭 전환·새로고침).
+     내가 고친 항목은 linkers_jarvis_live_edits_v1 에 남겨 자동 반영 위에 덮어쓴다.
    ===================================================================== */
 (function(){
   'use strict';
   var KEY = 'linkers_jarvis_tasks_v1';
+  var LIVE_KEY = 'linkers_jarvis_live_v1';         /* 마지막으로 받은 Slack 카드(오프라인·재실행 표시용) */
+  var EDIT_KEY = 'linkers_jarvis_live_edits_v1';   /* Slack 카드에 남긴 내 수정 */
+  var LIVE_GAP = 60000;                            /* 자동 호출은 60초에 한 번까지 */
+  var JV = { tasks: [], at: 0, error: '', loading: false, invites: [], loaded: false };
 
   var DEFAULT_JARVIS_TASKS = [
     /* ---------- Claude ---------- */
@@ -6449,7 +6488,115 @@ loadLive(true);
   function findBy(id){
     var list = load();
     for(var i = 0; i < list.length; i++){ if(list[i].id === id) return list[i]; }
+    var lv = liveCards();
+    for(var j = 0; j < lv.length; j++){ if(lv[j].id === id) return lv[j]; }
     return null;
+  }
+
+  /* ---------- 🛰️ Slack 실시간 카드 ---------- */
+  function jvEdits(){
+    try{
+      var o = JSON.parse(localStorage.getItem(EDIT_KEY) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    }catch(e){ return {}; }
+  }
+  function jvSaveEdits(o){
+    try{ localStorage.setItem(EDIT_KEY, JSON.stringify(o || {})); }catch(e){}
+  }
+  function jvCacheLoad(){
+    try{
+      var o = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null');
+      if(o && Array.isArray(o.tasks)){
+        JV.tasks = o.tasks; JV.at = o.at || 0; JV.invites = o.invites || []; JV.loaded = true;
+      }
+    }catch(e){}
+  }
+  function jvCacheSave(){
+    try{ localStorage.setItem(LIVE_KEY, JSON.stringify({ at: JV.at, tasks: JV.tasks, invites: JV.invites })); }catch(e){}
+  }
+  function liveCards(){
+    var edits = jvEdits();
+    var out = [];
+    (JV.tasks || []).forEach(function(t){
+      if(!t || !t.id) return;
+      var e = edits[t.id];
+      if(e && e.hidden) return;
+      var card = {
+        id: t.id, live: true, ai: t.ai, title: t.title, channel: t.channel, date: t.date,
+        brief: t.brief, status: t.status, progress: t.progress,
+        latest_at: t.latest_at, channel_url: t.channel_url, messages: t.messages || []
+      };
+      if(e){
+        ['ai','title','channel','date','brief','status','progress'].forEach(function(k){
+          if(e[k] !== undefined && e[k] !== null && e[k] !== '') card[k] = e[k];
+        });
+      }
+      out.push(card);
+    });
+    return out;
+  }
+
+  function loadJarvis(force){
+    if(typeof loadCfg !== 'function' || typeof workerFetch !== 'function') return;
+    var cfg = loadCfg();
+    if(!cfg.url){
+      JV.tasks = []; JV.loaded = false; JV.error = '';
+      render();
+      return;
+    }
+    if(JV.loading) return;
+    if(!force && JV.at && (Date.now() - JV.at) < LIVE_GAP) return;
+    JV.loading = true;
+    paintLive();
+    workerFetch(cfg, '/jarvis', { method:'GET' }).then(function(r){
+      return r.text().then(function(t){
+        var j = null;
+        try{ j = JSON.parse(t); }catch(e){}
+        return { ok:r.ok, status:r.status, body:j };
+      });
+    }).then(function(res){
+      JV.loading = false;
+      if(res.ok && res.body && res.body.ok && Array.isArray(res.body.tasks)){
+        JV.tasks = res.body.tasks;
+        JV.invites = res.body.invites_needed || [];
+        JV.at = Date.now();
+        JV.error = '';
+        JV.loaded = true;
+        jvCacheSave();
+      } else {
+        JV.error = (res.body && (res.body.error || res.body.message)) || ('HTTP ' + res.status);
+      }
+      render();
+    }).catch(function(err){
+      JV.loading = false;
+      JV.error = (err && err.message) || '네트워크';
+      render();
+    });
+  }
+  window.jarvisLoadLive = loadJarvis;
+
+  function paintLive(){
+    var box = $('jvLive');
+    if(!box) return;
+    var txt = $('jvLiveTxt');
+    var cfg = (typeof loadCfg === 'function') ? loadCfg() : { url:'' };
+    var msg = '', cls = '';
+    if(!cfg.url){
+      msg = '⚙️ Worker를 연결하면 Slack 작업이 자동으로 채워져요'; cls = 'warn';
+    } else if(JV.loading && !JV.at){
+      msg = '🔄 Slack 작업 불러오는 중…'; cls = 'busy';
+    } else if(JV.error && !JV.at){
+      msg = '⚠️ Slack 연결 실패 — ' + JV.error; cls = 'warn';
+    } else if(JV.at){
+      msg = '🛰️ Slack 실시간 · ' + liveWhen(new Date(JV.at).toISOString()) + ' 자동 반영';
+    } else {
+      msg = '🔄 Slack 작업 불러오는 중…'; cls = 'busy';
+    }
+    if(JV.invites && JV.invites.length) msg += ' · ⚠️ ' + JV.invites.join('·') + ' 봇 초대 필요';
+    if(txt) txt.textContent = msg;
+    box.hidden = false;
+    box.classList.toggle('warn', cls === 'warn');
+    box.classList.toggle('busy', cls === 'busy');
   }
 
   /* ---------- 토스트 ---------- */
@@ -6503,7 +6650,9 @@ loadLive(true);
 
     var when = document.createElement('span');
     when.className = 'jv-when';
-    when.textContent = fmtDate(t.date) + ' 지시';
+    when.textContent = t.live
+      ? ('최근 ' + ((typeof liveWhen === 'function') ? liveWhen(t.latest_at) : fmtDate(t.date)))
+      : fmtDate(t.date) + ' 지시';
 
     var st = document.createElement('span');
     var meta = ST[t.status] || ST.waiting;
@@ -6511,6 +6660,13 @@ loadLive(true);
     st.textContent = meta.label;
 
     top.appendChild(ai);
+    if(t.live){
+      el.classList.add('is-live');
+      var lv = document.createElement('span');
+      lv.className = 'jv-live-tag';
+      lv.textContent = '🛰️ LIVE';
+      top.appendChild(lv);
+    }
     top.appendChild(when);
     top.appendChild(st);
 
@@ -6565,8 +6721,34 @@ loadLive(true);
     rows.forEach(function(t){ host.appendChild(cardEl(t)); });
   }
 
+  function renderUnc(unc){
+    var box = $('jvUnc');
+    if(!box) return;
+    if(!unc.length){ box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = '';
+    var h = document.createElement('p');
+    h.className = 'jv-unc-h';
+    h.textContent = '🛰️ 미분류 · 채널 최근 활동 ' + unc.length;
+    box.appendChild(h);
+    var wrap = document.createElement('div');
+    wrap.className = 'jv-unc-list';
+    unc.forEach(function(t){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'jv-unc-chip';
+      b.textContent = (t.channel || '채널') + ' · ' + ((typeof liveShort === 'function') ? liveShort(t.progress || t.title, 26) : (t.progress || t.title || ''));
+      b.title = (t.progress || t.title || '');
+      b.addEventListener('click', function(){ openEdit(t.id); });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+    box.hidden = false;
+  }
+
   function render(){
-    var list = load();
+    var live = liveCards();
+    var unc = live.filter(function(t){ return t.ai === 'unclassified'; });
+    var list = live.filter(function(t){ return t.ai !== 'unclassified'; }).concat(load());
     var c = counts(list);
 
     var tileSub = $('bdJarvisSub');
@@ -6593,11 +6775,13 @@ loadLive(true);
 
     fillColumn($('jvListClaude'), list, 'claude', '이 조건에 맞는 클로드 업무가 없어요');
     fillColumn($('jvListGpt'), list, 'gpt', '이 조건에 맞는 지피티 업무가 없어요');
+    renderUnc(unc);
+    paintLive();
   }
   window.jarvisRender = render;
 
   window.jarvisSummary = function(){
-    var list = load();
+    var list = liveCards().filter(function(t){ return t.ai !== 'unclassified'; }).concat(load());
     var c = counts(list);
     return {
       total: list.length,
@@ -6643,9 +6827,22 @@ loadLive(true);
     $('jvBrief').value = t ? t.brief : '';
     $('jvProgress').value = t ? t.progress : '';
     $('jvDelete').hidden = !t;
-    $('jvHint').textContent = t
-      ? '이 기기에 저장돼요 · 상태를 바꾸면 보드에 바로 반영돼요'
-      : '새 업무는 이 기기에 저장돼요 · 폰을 바꾸면 사라져요';
+    var linkRow = $('jvLinkRow'), link = $('jvChannelLink');
+    if(linkRow && link){
+      if(t && t.live && t.channel_url){
+        link.href = t.channel_url;
+        link.textContent = '↗ ' + (t.channel || 'Slack') + ' 채널 열기';
+        linkRow.hidden = false;
+      } else {
+        linkRow.hidden = true;
+        link.removeAttribute('href');
+      }
+    }
+    $('jvHint').textContent = !t
+      ? '새 업무는 이 기기에 저장돼요 · 폰을 바꾸면 사라져요'
+      : (t.live
+        ? '🛰️ Slack에서 자동으로 채우는 카드예요 · 고친 항목만 이 기기에 남고, 나머지는 새 소식으로 계속 갱신돼요'
+        : '이 기기에 저장돼요 · 상태를 바꾸면 보드에 바로 반영돼요');
     paintSegs();
 
     lastFocus = document.activeElement;
@@ -6683,6 +6880,37 @@ loadLive(true);
       try { $('jvTitle').focus(); } catch(err){}
       return;
     }
+    var isLive = !!(editingId && String(editingId).indexOf('sl-') === 0);
+    var fields = {
+      ai: formAi,
+      title: title,
+      channel: $('jvChannel').value,
+      date: $('jvDate').value,
+      brief: $('jvBrief').value,
+      status: formStatus,
+      progress: $('jvProgress').value
+    };
+
+    /* Slack 카드: Slack이 준 값과 다른 항목만 '내 수정'으로 저장한다 — 나머지는 자동 반영 유지 */
+    if(isLive){
+      var cur = null, lv = liveCards();
+      for(var k = 0; k < lv.length; k++){ if(lv[k].id === editingId){ cur = lv[k]; break; } }
+      var base = cur || {};
+      var ov = {};
+      Object.keys(fields).forEach(function(key){
+        if(String(fields[key] || '').trim() !== String(base[key] || '').trim()) ov[key] = fields[key];
+      });
+      var edits = jvEdits();
+      var merged = Object.assign({}, edits[editingId] || {}, ov);
+      if(Object.keys(merged).length) edits[editingId] = merged;
+      else delete edits[editingId];
+      jvSaveEdits(edits);
+      render();
+      closeEdit();
+      toast(Object.keys(merged).length ? '내 수정을 저장했어요 · 새 소식은 계속 자동 반영' : '바뀐 항목이 없어요');
+      return;
+    }
+
     var next = norm({
       id: editingId || undefined,
       ai: formAi,
@@ -6707,6 +6935,18 @@ loadLive(true);
 
   function deleteTask(){
     if(!editingId) return;
+    if(String(editingId).indexOf('sl-') === 0){
+      var lv = liveCards(), name = '이 Slack 카드';
+      for(var k = 0; k < lv.length; k++){ if(lv[k].id === editingId){ name = lv[k].title; break; } }
+      if(!window.confirm('"' + name + '" 카드를 보드에서 숨길까요? (Slack 채널 기록은 그대로예요)')) return;
+      var edits = jvEdits();
+      edits[editingId] = Object.assign({}, edits[editingId] || {}, { hidden:true });
+      jvSaveEdits(edits);
+      render();
+      closeEdit();
+      toast('이 기기 보드에서 숨겼어요');
+      return;
+    }
     var t = findBy(editingId);
     if(!t) return;
     if(!window.confirm('"' + t.title + '" 업무를 보드에서 지울까요?')) return;
@@ -6731,10 +6971,11 @@ loadLive(true);
     toast(added ? '기본 업무 ' + added + '건을 채웠어요' : '이미 기본 업무가 모두 들어 있어요');
   }
   function resetAll(){
-    if(!window.confirm('J.A.R.V.I.S. 보드를 처음 상태로 되돌릴까요? 직접 추가·수정한 업무는 사라져요.')) return;
+    if(!window.confirm('J.A.R.V.I.S. 보드를 처음 상태로 되돌릴까요? 직접 추가·수정한 업무와 Slack 카드에 남긴 내 수정이 사라져요.')) return;
     save(clone(DEFAULT_JARVIS_TASKS).map(norm));
+    jvSaveEdits({});
     render();
-    toast('기본 업무로 되돌렸어요');
+    toast('기본 업무로 되돌렸어요 · Slack 카드는 그대로 자동 반영돼요');
   }
 
   /* ---------- 전체화면 지휘실 ---------- */
@@ -6798,6 +7039,8 @@ loadLive(true);
 
     var sync = $('jvSyncBtn');
     if(sync) sync.addEventListener('click', syncDefaults);
+    var liveBtn = $('jvLiveBtn');
+    if(liveBtn) liveBtn.addEventListener('click', function(){ loadJarvis(true); });
     var reset = $('jvResetBtn');
     if(reset) reset.addEventListener('click', resetAll);
 
@@ -6841,15 +7084,51 @@ loadLive(true);
       if($('jarvisBoard') && $('jarvisBoard').classList.contains('is-full')) closeFull();
     });
 
-    /* 다른 탭으로 넘어가면 전체화면을 접는다 */
+    /* 다른 탭으로 넘어가면 전체화면을 접고, Slack 작업도 한 번 새로 확인한다 */
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
-      t.addEventListener('click', closeFull);
+      t.addEventListener('click', function(){
+        closeFull();
+        loadJarvis(false);
+      });
     });
+
+    /* 앱으로 돌아오면 Slack 실시간 카드 자동 갱신 */
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible') loadJarvis(false);
+    });
+    window.addEventListener('focus', function(){ loadJarvis(false); });
+    window.addEventListener('online', function(){ loadJarvis(true); });
   }
 
+  /* 홈 화면 바로가기(?view=jarvis · #jarvis)로 열면 자비스 전체화면 지휘실만 바로 띄운다 */
+  function wantsJarvisView(){
+    try{
+      var q = String(location.search || '');
+      var h = String(location.hash || '');
+      return /(?:^|[?&])view=jarvis(?:&|$)/i.test(q) || /^#jarvis$/i.test(h) || /^#jarvis[&/]/i.test(h);
+    }catch(e){ return false; }
+  }
+  window.jarvisWantsDeepLink = wantsJarvisView;
+
   function boot(){
+    jvCacheLoad();
     render();
     bind();
+    loadJarvis(false);
+    setTimeout(function(){ loadJarvis(false); }, 1200);
+
+    if(wantsJarvisView()){
+      var openDeep = function(){
+        try{ openFull(); }catch(e){}
+        var b = $('jarvisBoard');
+        if(b) b.scrollTop = 0;
+      };
+      setTimeout(openDeep, 60);
+      setTimeout(function(){
+        var b = $('jarvisBoard');
+        if(b && !b.classList.contains('is-full')) openDeep();
+      }, 600);
+    }
   }
   if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', boot);

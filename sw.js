@@ -1,4 +1,12 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v43: J.A.R.V.I.S. 보드 실시간 자동 업데이트 — 앱을 열 때·포그라운드 복귀·탭 전환·새로고침 때
+        Worker GET /jarvis 로 클로드·지피티가 일하는 7개 프로젝트 채널(#프로젝트-검토실 · #한눈네비 ·
+        #집이사2 · #바이럴마케팅 · #중고딩-커피챗 · #스포츠분석앱 · #구글seo)의 최근 작업을 불러와
+        보드 카드(🛰️ LIVE)로 채운다. 내가 직접 추가·수정한 카드(linkers_jarvis_tasks_v1)와 합치고,
+        Slack 카드에 고친 항목만 linkers_jarvis_live_edits_v1 에 남겨 자동 반영 위에 덮어쓴다.
+        보드 상단에 '🛰️ Slack 실시간 · HH:MM 자동 반영' 줄 + ⟳ 새로고침, 봇이 없는 채널은
+        '⚠️ #채널 봇 초대 필요'를 조용히 안내, 담당 AI를 가릴 수 없는 채널은 '🛰️ 미분류' 칩으로 모은다.
+        manifest·아이콘 요청 ?v=42 → ?v=43, 캐시 이름을 v43 으로 올림.
    v42: 첫 화면 ⑤ 2.5D 오피스 타일과 그 아래 2.5D 오피스 맵 섹션을
         'J.A.R.V.I.S. AI 지휘 보드'(아이언맨 홀로그램 HUD)로 교체.
         · 다크 홀로그램 바탕(#050b14~#071324) + 사이버 그리드 + 스캔라인 + 회전 아크 리액터
@@ -133,13 +141,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v42';
+var CACHE = 'linkers-office-v43';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
-  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=42',
-  'icon-192.png?v=42', 'icon-512.png?v=42',
-  'icon-maskable-192.png?v=42', 'icon-maskable-512.png?v=42'];
+  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=43',
+  'icon-192.png?v=43', 'icon-512.png?v=43',
+  'icon-maskable-192.png?v=43', 'icon-maskable-512.png?v=43'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
