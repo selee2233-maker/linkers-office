@@ -1,4 +1,15 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v45: 3탭(오늘 · 자비스 · 자금) 매트 딥 슬레이트 미니멀 배포.
+        · 상단 7탭·오피스 맵·경영지원·직원들·AI채팅 화면을 내리고 오늘/자비스/자금 3탭으로 정리.
+        · 오늘: 빠른 입력(오늘·내일·모레 / 시간칩 / G 갤럭시·N 네이버 5폴더·N 할일·🔔 1시간) →
+          Slack #비서실-할일(POST /todos) 또는 #비서실-리마인드(POST /command),
+          할 일 실시간 조회·✓완료·✏️수정·🗑숨김(linkers_hidden_todo_ts), 접이식 메모.
+        · 자비스: Worker GET /jarvis 자동 동기화 + 이 기기 업무 + 상세/편집 시트, ?view=jarvis 전체화면.
+        · 자금: linkers_finance_v1 구조·계산(예정·루틴 수입 / 날짜별·루틴 지출 / 바로 / 완료 / 일자별 흐름 90일) 유지.
+        · 뒤로가기 가드(pushState·popstate) 유지 — 시트 닫기 → 오늘 탭 복귀 → 두 번 눌러 종료.
+        · 폰트(Pretendard 4종)와 워드마크(assets/linkers-wordmark.png)를 미리 받아 둔다.
+        manifest·아이콘 요청 ?v=45, 캐시 이름을 v45 로 올림.
+/* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
    v44: 안드로이드 뒤로가기(Back 버튼·제스처)로 앱이 바로 종료되던 문제 수정.
         history.pushState/popstate 기반 가드 엔트리 1개를 항상 유지하고, 뒤로가기가 오면
         화면 상태를 보고 처리한 뒤 다시 얹는다.
@@ -150,13 +161,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v44';
-var PRECACHE = ['assets/office-v17.webp?v=17',
-  'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
-  'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
-  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=44',
-  'icon-192.png?v=44', 'icon-512.png?v=44',
-  'icon-maskable-192.png?v=44', 'icon-maskable-512.png?v=44'];
+var CACHE = 'linkers-office-v45';
+var PRECACHE = ['assets/linkers-wordmark.png?v=45',
+  'assets/fonts/Pretendard-Regular.woff2?v=45', 'assets/fonts/Pretendard-Medium.woff2?v=45',
+  'assets/fonts/Pretendard-SemiBold.woff2?v=45', 'assets/fonts/Pretendard-Bold.woff2?v=45',
+  'icon-192.png?v=45', 'icon-512.png?v=45',
+  'icon-maskable-192.png?v=45', 'icon-maskable-512.png?v=45',
+  './'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
