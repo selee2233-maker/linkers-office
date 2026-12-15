@@ -2384,7 +2384,7 @@ function layerOpen(sheetSel){
     ch.textContent = t.channel ? (t.channel.charAt(0) === '#' ? t.channel : '#' + t.channel) : '채널 미지정';
     var st = document.createElement('span');
     var meta = ST[t.status] || ST.waiting;
-    st.className = 'st ' + meta.cls;
+    st.className = 'st ' + (ST[t.status] ? t.status : 'waiting');
     st.textContent = meta.label;
     top.appendChild(ch);
     top.appendChild(st);
