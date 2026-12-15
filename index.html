@@ -28,6 +28,8 @@
   · 자금: 세그먼트 예정 수입 · 루틴 수입 · 날짜별 지출 · 즉시 지출 · 루틴 지출 (지출은 날짜별 → 즉시 → 루틴),
           상단 요약(들어올 돈·나갈 돈·순차액)은 이번 달 1일~말일 기준(이번 주 필터만 오늘부터 7일),
           순차액 = 들어올 돈 - 나갈 돈
+  · v46.4: 오늘 탭 `할 일` 목록도 리마인드·메모처럼 첫 줄 말줄임(.clamp1)으로 두고,
+          글줄을 누르면 펼침/접힘(✓·✏️·🗑 버튼은 그대로 동작, 펼친 상태는 다시 그려져도 유지)
   · 저장 키: linkers-office-worker-v1 · linkers-office-todos-v1 · linkers_hidden_todo_ts · linkers-office-memos-v1
     linkers-office-cal-v1 · linkers-office-cal-folder-v1 · linkers-office-qmode-v1 · linkers_office_reminders_v1
     linkers_hidden_reminder_ts · linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1
@@ -1251,6 +1253,10 @@ function layerOpen(sheetSel){
     if(el && !el.classList.contains('err')){ el.hidden = false; el.className = 'syncline'; el.textContent = msg; }
   }
 
+  /* v46.4 — 할 일도 리마인드·메모처럼 한 줄(말줄임)로 두고, 글줄을 누르면 펼침/접힘.
+     펼친 상태는 다시 그려져도 유지한다(이 기기 메모리, 저장 안 함). */
+  var OPEN_TODO = {};
+
   function renderTodos(){
     var ul = $('#todoList');
     var list = todoView();
@@ -1279,6 +1285,12 @@ function layerOpen(sheetSel){
       body.className = 'body';
 
       var p = document.createElement('p');
+      p.className = 'clamp1';
+      p.setAttribute('role', 'button');
+      p.setAttribute('tabindex', '0');
+      p.setAttribute('aria-expanded', OPEN_TODO[t.key] ? 'true' : 'false');
+      p.title = '누르면 전체 내용이 펼쳐져요';
+      if(OPEN_TODO[t.key]) p.classList.add('open');
       var hp = hourlySplit(t.text);
       if(hp.hourly){
         var hb = document.createElement('span');
@@ -1288,6 +1300,17 @@ function layerOpen(sheetSel){
         p.appendChild(hb);
       }
       p.appendChild(document.createTextNode(hp.body));
+      (function(box){
+        function flip(){
+          var open = box.classList.toggle('open');
+          box.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if(open) OPEN_TODO[t.key] = true; else delete OPEN_TODO[t.key];
+        }
+        box.addEventListener('click', flip);
+        box.addEventListener('keydown', function(e){
+          if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); }
+        });
+      })(p);
 
       var tags = document.createElement('div');
       tags.className = 'tags';
