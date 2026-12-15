@@ -1,4 +1,17 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v46: 오늘·자비스·자금 3탭 개편.
+        · 오늘: 입력 카드의 시간 칩(09·12·14·18·20)을 없애고, 입력 위에 ⏰ 리마인드 / 📝 할 일 선택을 둔다.
+          고른 쪽으로 전송 — 리마인드는 POST /command(part pickle, [G]·[N: 폴더]·[N-할일]),
+          할 일은 POST /todos(🔔 1시간이면 [1시간 리마인드] + 리마인드 감시용 (todo_ts:)).
+          목록은 리마인드(위) → 할 일(아래) 순서. 리마인드는 Worker GET /status 의 #비서실-리마인드
+          최근 글을 기기 캐시(linkers_office_reminders_v1)에 모아 보여 주고, 리마인드·메모는 한 줄 말줄임
+          (누르면 펼침/접힘). 입력 종류는 linkers-office-qmode-v1 에 기억.
+        · 자비스: 오늘·자금은 슬레이트 그대로 두고 자비스 탭만 아이언맨 HUD 톤(시안·골드 글로우·아크 리액터·
+          스캔라인·테크 그리드). 헤더에 🔄 업데이트 버튼, 앱 로드·탭 전환·visibilitychange·focus·pageshow 마다
+          GET /jarvis 즉시 재조회. 피클이 실제 돌리는 자동화 15건을 보드에 시드(linkers_jarvis_seed_done_v1).
+        · 자금: 세그먼트를 예정 수입 · 루틴 수입 · 날짜별 지출 · 즉시 지출 · 루틴 지출 순으로,
+          일자별 흐름도 같은 날 지출을 날짜별 → 즉시 → 루틴 순으로 보여 준다.
+        manifest·아이콘 요청 ?v=46, 캐시 이름을 v46 으로 올림.
    v45: 3탭(오늘 · 자비스 · 자금) 매트 딥 슬레이트 미니멀 배포.
         · 상단 7탭·오피스 맵·경영지원·직원들·AI채팅 화면을 내리고 오늘/자비스/자금 3탭으로 정리.
         · 오늘: 빠른 입력(오늘·내일·모레 / 시간칩 / G 갤럭시·N 네이버 5폴더·N 할일·🔔 1시간) →
@@ -8,7 +21,7 @@
         · 자금: linkers_finance_v1 구조·계산(예정·루틴 수입 / 날짜별·루틴 지출 / 바로 / 완료 / 일자별 흐름 90일) 유지.
         · 뒤로가기 가드(pushState·popstate) 유지 — 시트 닫기 → 오늘 탭 복귀 → 두 번 눌러 종료.
         · 폰트(Pretendard 4종)와 워드마크(assets/linkers-wordmark.png)를 미리 받아 둔다.
-        manifest·아이콘 요청 ?v=45, 캐시 이름을 v45 로 올림.
+        manifest·아이콘 요청 ?v=46, 캐시 이름을 v45 로 올림.
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
    v44: 안드로이드 뒤로가기(Back 버튼·제스처)로 앱이 바로 종료되던 문제 수정.
         history.pushState/popstate 기반 가드 엔트리 1개를 항상 유지하고, 뒤로가기가 오면
@@ -161,12 +174,12 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v45';
-var PRECACHE = ['assets/linkers-wordmark.png?v=45',
-  'assets/fonts/Pretendard-Regular.woff2?v=45', 'assets/fonts/Pretendard-Medium.woff2?v=45',
-  'assets/fonts/Pretendard-SemiBold.woff2?v=45', 'assets/fonts/Pretendard-Bold.woff2?v=45',
-  'icon-192.png?v=45', 'icon-512.png?v=45',
-  'icon-maskable-192.png?v=45', 'icon-maskable-512.png?v=45',
+var CACHE = 'linkers-office-v46';
+var PRECACHE = ['assets/linkers-wordmark.png?v=46',
+  'assets/fonts/Pretendard-Regular.woff2?v=46', 'assets/fonts/Pretendard-Medium.woff2?v=46',
+  'assets/fonts/Pretendard-SemiBold.woff2?v=46', 'assets/fonts/Pretendard-Bold.woff2?v=46',
+  'icon-192.png?v=46', 'icon-512.png?v=46',
+  'icon-maskable-192.png?v=46', 'icon-maskable-512.png?v=46',
   './'];
 
 self.addEventListener('install', function (event) {

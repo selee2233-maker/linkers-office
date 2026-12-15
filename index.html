@@ -4,25 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 오늘 · 자비스 · 자금 3탭 미니멀 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=45">
+<link rel="manifest" href="manifest.webmanifest?v=46">
 <meta name="theme-color" content="#14161A">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=45">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=45">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=45">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=46">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=46">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=46">
 <title>LINKERS 비서실</title>
 <!--
-  LINKERS 비서실 v45 — 3탭(오늘 · 자비스 · 자금) 매트 딥 슬레이트 미니멀.
-  · 배경 #14161A · 카드 #1D2026 · 입력·칩 #262A32 · 보더 rgba(255,255,255,.08) · 포인트 #3B82F6
-  · v44의 저장 키와 계산 로직 그대로:
-    linkers-office-worker-v1(Worker URL·API Secret) · linkers-office-todos-v1 · linkers_hidden_todo_ts
-    linkers-office-memos-v1 · linkers-office-cal-v1 · linkers-office-cal-folder-v1
-    linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1 · linkers_finance_v1
-  · Cloudflare Worker(GET /todos · POST·PATCH·DELETE /todos · POST /command · GET /jarvis)로 Slack과 연결.
+  LINKERS 비서실 v46 — 3탭(오늘 · 자비스 · 자금).
+  · 오늘: 시간 칩 제거, 입력 위에 ⏰ 리마인드 / 📝 할 일 선택(linkers-office-qmode-v1)
+          — 리마인드는 POST /command(part pickle, [G]·[N: 폴더]·[N-할일]), 할 일은 POST /todos(🔔 1시간은 [1시간 리마인드])
+          — 목록은 리마인드 우선(상단) → 할 일(아래), 리마인드·메모는 한 줄 말줄임(누르면 펼침)
+          — 리마인드는 Worker GET /status 의 #비서실-리마인드 최근 글 + 기기 캐시(linkers_office_reminders_v1)
+  · 자비스: 아이언맨 HUD 톤(시안·골드 글로우·아크 리액터·스캔라인·테크 그리드), 🔄 업데이트 버튼,
+          앱 로드·탭 전환·visibilitychange·focus·pageshow 마다 GET /jarvis 즉시 재조회, 피클 자동화 15건 시드
+  · 자금: 세그먼트 예정 수입 · 루틴 수입 · 날짜별 지출 · 즉시 지출 · 루틴 지출 (지출은 날짜별 → 즉시 → 루틴)
+  · 저장 키: linkers-office-worker-v1 · linkers-office-todos-v1 · linkers_hidden_todo_ts · linkers-office-memos-v1
+    linkers-office-cal-v1 · linkers-office-cal-folder-v1 · linkers-office-qmode-v1 · linkers_office_reminders_v1
+    linkers_hidden_reminder_ts · linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1
+    linkers_jarvis_seed_done_v1 · linkers_finance_v1
+  · Cloudflare Worker(GET /todos · POST·PATCH·DELETE /todos · GET /status · POST /command · GET /jarvis)로 Slack과 연결.
 -->
 <style>
 
@@ -424,6 +430,194 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
 .jv h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .jv .prog{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
+/* ================= v46 · ⏰ 리마인드 / 📝 할 일 입력 선택 ================= */
+.moderow{display:flex;gap:5px;margin:0 0 9px}
+.mode{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:#9CA3AF;
+  font-size:12px;font-weight:600;letter-spacing:-.2px;transition:background .16s,color .16s,border-color .16s}
+.mode svg{width:14px;height:14px;opacity:.85}
+.mode.on{background:var(--blue-50);border-color:var(--blue-line);color:#BFDBFE}
+.mode.on svg{opacity:1}
+.mode:active{transform:scale(.985)}
+.hourly{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;height:30px;padding:0 9px;border-radius:9px;
+  border:1px solid rgba(251,191,36,.34);background:rgba(251,191,36,.10);color:#FBBF24;font-size:11.5px;font-weight:600;letter-spacing:-.2px}
+.hourly svg{width:13px;height:13px}
+.hourly.on{background:rgba(251,191,36,.24);border-color:rgba(251,191,36,.62);color:#FDE68A}
+.hourly[hidden]{display:none}
+#qTarget[hidden]{display:none}
+
+/* 목록 한 줄 요약 → 누르면 펼치기 */
+.clamp1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-user-select:none;user-select:none}
+.task p.clamp1.open{white-space:pre-wrap;overflow:visible;word-break:break-word;cursor:pointer}
+.acc-body .memo-txt.clamp1.open{white-space:pre-wrap;overflow:visible;word-break:break-word}
+.acc-body .memo-txt.clamp1 .when{display:none}
+.acc-body .memo-txt.clamp1.open .when{display:block}
+.task.rem .body p{margin:0}
+
+/* ================= v46 · 자비스 HUD (아이언맨 톤) =================
+   오늘·자금 탭은 v45 슬레이트 그대로. 자비스 탭(및 ?view=jarvis 전체화면)만
+   홀로그램 바탕 + 사이버 그리드 + 스캔라인 + 아크 리액터 + 시안/골드 글로우. */
+.panel[data-panel="jarvis"]{
+  --hud:#00E5FF; --hud2:#38BDF8; --gold:#FBBF24;
+  position:relative;isolation:isolate;overflow:hidden;min-height:100%;
+  padding:4px 14px 26px;
+  background:
+    radial-gradient(120% 62% at 50% -10%, rgba(0,229,255,.16), transparent 58%),
+    radial-gradient(85% 50% at 104% 108%, rgba(56,189,248,.10), transparent 62%),
+    linear-gradient(178deg,#050B14 0%,#061022 48%,#071324 100%);
+}
+.panel[data-panel="jarvis"]::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(0,229,255,.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.075) 1px, transparent 1px);
+  background-size:26px 26px, 26px 26px;
+  -webkit-mask-image:radial-gradient(120% 88% at 50% 0%, #000 30%, rgba(0,0,0,.3) 66%, transparent 86%);
+  mask-image:radial-gradient(120% 88% at 50% 0%, #000 30%, rgba(0,0,0,.3) 66%, transparent 86%);
+}
+.panel[data-panel="jarvis"]::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:28%;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,229,255,.15), rgba(0,229,255,.02) 70%, transparent);
+  animation:jvScan 7.5s linear infinite;
+}
+.panel[data-panel="jarvis"] > *{position:relative;z-index:1}
+@keyframes jvScan{
+  0%{transform:translateY(-46%);opacity:0}
+  10%{opacity:.9}
+  80%{opacity:.45}
+  100%{transform:translateY(430%);opacity:0}
+}
+
+/* 아크 리액터 */
+.panel[data-panel="jarvis"] .headrow{align-items:center;gap:6px}
+.panel[data-panel="jarvis"] .jv-headtxt{min-width:0;flex:1 1 auto}
+.panel[data-panel="jarvis"] .jv-core{
+  position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 50%, rgba(0,229,255,.18), rgba(4,10,18,.95) 64%);
+  box-shadow:0 0 18px rgba(0,229,255,.30), inset 0 0 14px rgba(0,229,255,.22), inset 0 0 0 1px rgba(120,240,255,.28);
+}
+.panel[data-panel="jarvis"] .jv-core::before{
+  content:"";position:absolute;inset:-3px;border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(0,229,255,0) 0deg, rgba(0,229,255,.95) 34deg, rgba(0,229,255,0) 88deg,
+    rgba(0,229,255,0) 178deg, rgba(56,189,248,.9) 214deg, rgba(0,229,255,0) 268deg);
+  -webkit-mask:radial-gradient(circle, transparent 59%, #000 61%, #000 85%, transparent 87%);
+  mask:radial-gradient(circle, transparent 59%, #000 61%, #000 85%, transparent 87%);
+  animation:jvSpin 5.5s linear infinite;
+}
+.panel[data-panel="jarvis"] .jv-core::after{
+  content:"";width:13px;height:13px;border-radius:50%;
+  background:radial-gradient(circle,#F2FEFF 0%,#8EF0FF 34%,#22D3EE 62%,#0A5D78 100%);
+  box-shadow:0 0 12px rgba(0,229,255,.95), 0 0 30px rgba(0,229,255,.5), inset 0 0 6px #fff;
+  animation:jvPulse 2.6s ease-in-out infinite;
+}
+@keyframes jvSpin{to{transform:rotate(360deg)}}
+@keyframes jvPulse{
+  0%,100%{transform:scale(.92);box-shadow:0 0 10px rgba(0,229,255,.85), 0 0 26px rgba(0,229,255,.42), inset 0 0 6px #fff}
+  50%{transform:scale(1.08);box-shadow:0 0 16px rgba(0,229,255,1), 0 0 40px rgba(0,229,255,.65), inset 0 0 8px #fff}
+}
+
+/* 헤더 글씨·버튼 */
+.panel[data-panel="jarvis"] .eyebrow{font-size:8px;font-weight:900;letter-spacing:1.5px;color:#4F8FA3;text-transform:uppercase}
+.panel[data-panel="jarvis"] .ptitle{font-size:20px;font-weight:900;letter-spacing:.3px;color:#D9FBFF;
+  text-shadow:0 0 14px rgba(0,229,255,.55), 0 1px 0 rgba(0,0,0,.6)}
+.panel[data-panel="jarvis"] .psub{font-size:9px;font-weight:800;letter-spacing:-.1px;color:#7FA8BB;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel[data-panel="jarvis"] .hudbtn{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;height:29px;padding:0 9px;
+  border-radius:8px;font-size:10px;font-weight:900;letter-spacing:-.2px;color:#9DF3FF;
+  background:linear-gradient(180deg,rgba(10,32,48,.95),rgba(5,16,28,.95));
+  border:1px solid rgba(0,229,255,.34);
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.16), 0 4px 8px -6px #000}
+.panel[data-panel="jarvis"] .hudbtn svg{width:12px;height:12px}
+.panel[data-panel="jarvis"] .hudbtn:active{transform:translateY(1px);background:linear-gradient(180deg,rgba(0,229,255,.24),rgba(6,20,34,.95))}
+.panel[data-panel="jarvis"] .ghost{flex:0 0 auto;height:29px;padding:0 9px;font-size:10px;font-weight:900;letter-spacing:-.2px;
+  color:#9DF3FF;border:1px solid rgba(0,229,255,.34);border-radius:8px;
+  background:linear-gradient(180deg,rgba(10,32,48,.95),rgba(5,16,28,.95));
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.16), 0 4px 8px -6px #000}
+.panel[data-panel="jarvis"] .ghost svg{width:12px;height:12px}
+
+/* 통계 칩 */
+.panel[data-panel="jarvis"] .stats{gap:5px;margin:11px 0 12px}
+.panel[data-panel="jarvis"] .stat{padding:8px 9px 7px;border-radius:11px;
+  background:linear-gradient(180deg,rgba(8,22,36,.90),rgba(5,13,24,.92));
+  border:1px solid rgba(0,229,255,.22);
+  box-shadow:inset 0 1px 0 rgba(160,245,255,.08), 0 10px 18px -18px #000}
+.panel[data-panel="jarvis"] .stat .lab{font-size:8px;font-weight:900;letter-spacing:.5px;color:#8FDCEA;text-transform:uppercase}
+.panel[data-panel="jarvis"] .stat b{font-size:19px;font-weight:900;letter-spacing:-.5px;color:#D9FBFF;
+  text-shadow:0 0 12px rgba(0,229,255,.45)}
+.panel[data-panel="jarvis"] .stat .u{font-size:10px;color:#6F9AAC}
+
+/* 담당 AI 필터 */
+.panel[data-panel="jarvis"] .filters{margin:0 -14px;padding:2px 14px 6px}
+.panel[data-panel="jarvis"] .fchip{height:29px;padding:0 11px;border-radius:999px;font-size:10.5px;font-weight:900;
+  letter-spacing:-.2px;color:#95A9B8;background:linear-gradient(180deg,rgba(10,26,42,.92),rgba(6,16,28,.92));
+  border:1px solid rgba(0,229,255,.18);box-shadow:inset 0 1px 0 rgba(160,245,255,.07)}
+.panel[data-panel="jarvis"] .fchip.on{color:#04121A;background:linear-gradient(180deg,#B8FBFF,#38BDF8 58%,#0EA5C9);
+  border-color:rgba(200,250,255,.75);box-shadow:0 0 14px rgba(0,229,255,.45), inset 0 1px 0 rgba(255,255,255,.75)}
+.panel[data-panel="jarvis"] .fchip[data-f="claude"].on{background:linear-gradient(180deg,#FFE3B0,#F59E0B 60%,#B8730A);
+  color:#2A1600;border-color:rgba(255,228,175,.72);box-shadow:0 0 14px rgba(245,158,11,.45), inset 0 1px 0 rgba(255,255,255,.65)}
+.panel[data-panel="jarvis"] .fchip[data-f="gpt"].on{background:linear-gradient(180deg,#BDF7DC,#10B981 60%,#067A55);
+  color:#03231A;border-color:rgba(185,250,225,.72);box-shadow:0 0 14px rgba(16,185,129,.45), inset 0 1px 0 rgba(255,255,255,.65)}
+.panel[data-panel="jarvis"] .fchip[data-f="pickle"].on{background:linear-gradient(180deg,#BEDBFF,#3B82F6 58%,#1D4ED8);
+  color:#04101F;border-color:rgba(191,219,254,.75);box-shadow:0 0 14px rgba(59,130,246,.45), inset 0 1px 0 rgba(255,255,255,.65)}
+.panel[data-panel="jarvis"] .fchip.add{margin-left:auto;color:#9DF3FF;border:1px dashed rgba(0,229,255,.55);
+  background:linear-gradient(180deg,rgba(0,229,255,.16),rgba(0,229,255,.05));box-shadow:inset 0 1px 0 rgba(190,250,255,.18)}
+
+/* 그룹 헤더 */
+.panel[data-panel="jarvis"] .grp{margin:14px 2px 6px;font-size:9px;font-weight:900;letter-spacing:1.1px;
+  color:#8FDCEA;text-transform:uppercase}
+.panel[data-panel="jarvis"] .grp .dot{width:7px;height:7px;box-shadow:0 0 9px currentColor}
+.panel[data-panel="jarvis"] .grp .n{color:#9DF3FF;background:rgba(0,229,255,.14);border:1px solid rgba(0,229,255,.34);
+  border-radius:999px;padding:0 6px;font-size:9px;font-weight:900;letter-spacing:0}
+
+/* 업무 카드 */
+.panel[data-panel="jarvis"] .jv{
+  --acc:#60A5FA; --acc-soft:rgba(96,165,250,.12); --acc-line:rgba(96,165,250,.36);
+  position:relative;isolation:isolate;padding:8px 11px 9px;border-radius:12px;margin-bottom:7px;
+  background:linear-gradient(165deg,#0A1A2B 0%,#061020 62%,#050C18 100%);
+  border:1px solid rgba(0,229,255,.14);border-left:2px solid var(--acc);
+  box-shadow:0 6px 12px -10px rgba(0,0,0,.95), inset 0 1px 0 rgba(160,245,255,.06);
+  transition:transform .14s ease, border-color .16s ease, box-shadow .16s ease}
+.panel[data-panel="jarvis"] .jv::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:12px;pointer-events:none;
+  background:linear-gradient(120deg, rgba(0,229,255,.07), transparent 46%)}
+.panel[data-panel="jarvis"] .jv[data-ai="claude"]{--acc:#F59E0B;--acc-soft:rgba(245,158,11,.14);--acc-line:rgba(245,158,11,.44)}
+.panel[data-panel="jarvis"] .jv[data-ai="gpt"]{--acc:#10B981;--acc-soft:rgba(16,185,129,.14);--acc-line:rgba(16,185,129,.44)}
+.panel[data-panel="jarvis"] .jv[data-ai="pickle"]{--acc:#38BDF8;--acc-soft:rgba(56,189,248,.14);--acc-line:rgba(56,189,248,.46)}
+.panel[data-panel="jarvis"] .jv:active{transform:scale(.99);border-color:rgba(0,229,255,.40)}
+.panel[data-panel="jarvis"] .jv:focus-visible{outline:2px solid rgba(0,229,255,.7);outline-offset:2px}
+.panel[data-panel="jarvis"] .jv-top{font-size:8.5px;font-weight:900;letter-spacing:.2px;color:#7FA8BB}
+.panel[data-panel="jarvis"] .jv-top .ch{max-width:60%;padding:1px 5px;border-radius:5px;color:#8FD0E4;
+  background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.22)}
+.panel[data-panel="jarvis"] .jv-top .st{border-radius:999px;border:1px solid transparent;font-size:8px;font-weight:900;letter-spacing:.2px}
+.panel[data-panel="jarvis"] .st.active{color:#9DF3FF;background:rgba(0,229,255,.12);border-color:rgba(0,229,255,.42);box-shadow:0 0 10px rgba(0,229,255,.22)}
+.panel[data-panel="jarvis"] .st.waiting{color:#FFD79A;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.40)}
+.panel[data-panel="jarvis"] .st.hold{color:#B9C5CF;background:rgba(148,163,184,.12);border-color:rgba(148,163,184,.36)}
+.panel[data-panel="jarvis"] .st.done{color:#8FE0B0;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.36)}
+.panel[data-panel="jarvis"] .jv h4{margin:5px 0 0;font-size:12.5px;font-weight:900;letter-spacing:-.35px;line-height:1.32;color:#E8FBFF}
+.panel[data-panel="jarvis"] .jv .prog{margin-top:4px;font-size:9.5px;font-weight:700;line-height:1.4;color:#9EC6D6}
+.panel[data-panel="jarvis"] .jv .meta{margin-top:5px;font-size:8.5px;font-weight:800;letter-spacing:-.1px;color:#6F8798}
+.panel[data-panel="jarvis"] .jv .meta .where{color:var(--acc)}
+.panel[data-panel="jarvis"] .jv .meta .dot{box-shadow:0 0 8px currentColor}
+.panel[data-panel="jarvis"] .empty{border:1px dashed rgba(0,229,255,.22);background:rgba(0,229,255,.04);
+  color:#6F9AAC;border-radius:10px;text-align:center;font-size:10.5px;font-weight:800;line-height:1.5}
+.panel[data-panel="jarvis"] .syncline{font-size:9px;font-weight:800;color:#5B7D8E;letter-spacing:0}
+.panel[data-panel="jarvis"] .syncline.err{color:#FFB3A0}
+
+/* 전체화면 (?view=jarvis) */
+body.jv-full .scroll{background:#040A12}
+body.jv-full .panel[data-panel="jarvis"]{
+  padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(22px + env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(120% 58% at 50% -12%, rgba(0,229,255,.17), transparent 58%),
+    radial-gradient(85% 55% at 104% 106%, rgba(56,189,248,.10), transparent 60%),
+    linear-gradient(178deg,#040A12 0%,#05101F 52%,#061324 100%);
+}
+body.jv-full .panel[data-panel="jarvis"] .ptitle{font-size:22px}
+body.jv-full #jvFullExit{height:29px;padding:0 9px;font-size:10px;font-weight:900;color:#04121A;
+  background:linear-gradient(165deg,#B8FBFF,#38BDF8 60%,#0EA5C9);border:1px solid rgba(200,250,255,.72);
+  box-shadow:0 10px 20px -10px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.7)}
+body.jv-full #jvFullExit svg{width:12px;height:12px}
+
 </style>
 </head>
 <body>
@@ -452,19 +646,21 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
       </div>
 
       <form class="card quick" id="quickForm" autocomplete="off">
-        <textarea id="qText" rows="1" maxlength="1000" placeholder="할 일·일정을 한 줄로" aria-label="할 일·리마인드 입력"></textarea>
+        <div class="moderow" id="qMode" role="group" aria-label="입력 종류">
+          <button class="mode on" type="button" data-mode="remind" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+            리마인드
+          </button>
+          <button class="mode" type="button" data-mode="todo" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="m3 6 1.4 1.4L7 4.8"/><path d="m3 12 1.4 1.4L7 10.8"/><path d="m3 18 1.4 1.4L7 16.8"/></svg>
+            할 일
+          </button>
+        </div>
+        <textarea id="qText" rows="1" maxlength="1000" placeholder="한 줄로 적어 주세요" aria-label="리마인드·할 일 입력"></textarea>
         <div class="chiprow" id="qDate" role="group" aria-label="날짜">
           <button class="chip" type="button" data-date="오늘">오늘</button>
           <button class="chip" type="button" data-date="내일">내일</button>
           <button class="chip" type="button" data-date="모레">모레</button>
-        </div>
-        <div class="chiprow" id="qTime" role="group" aria-label="시간">
-          <span class="chips-label">시간</span>
-          <button class="chip sm" type="button" data-time="9시">09</button>
-          <button class="chip sm" type="button" data-time="12시">12</button>
-          <button class="chip sm" type="button" data-time="14시">14</button>
-          <button class="chip sm" type="button" data-time="18시">18</button>
-          <button class="chip sm" type="button" data-time="20시">20시</button>
         </div>
         <hr class="qsep">
         <div class="qfoot">
@@ -472,8 +668,11 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
             <button class="tgt on" type="button" data-target="G">G 갤럭시</button>
             <button class="tgt" type="button" data-target="N">N 네이버</button>
             <button class="tgt" type="button" data-target="NT">N 할일</button>
-            <button class="tgt" type="button" data-target="H">🔔 1시간</button>
           </div>
+          <button class="hourly" type="button" id="qHourly" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+            1시간
+          </button>
           <button class="send" type="submit" id="qSend" aria-label="전송">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>
@@ -485,8 +684,8 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
       </form>
 
       <div class="sec">
-        <h3>할 일 · 리마인드</h3>
-        <span class="count" id="todoCount">0</span>
+        <h3>리마인드</h3>
+        <span class="count" id="remCount">0</span>
         <div class="right">
           <button class="iconbtn" type="button" id="todoRefresh" aria-label="새로고침">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -494,6 +693,13 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
             </svg>
           </button>
         </div>
+      </div>
+      <ul class="list" id="remList"></ul>
+      <p class="syncline" id="remSync"></p>
+
+      <div class="sec">
+        <h3>할 일</h3>
+        <span class="count" id="todoCount">0</span>
       </div>
       <ul class="list" id="todoList"></ul>
       <p class="syncline" id="todoSync"></p>
@@ -520,12 +726,14 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
     <section class="panel" data-panel="jarvis" aria-label="자비스">
       <div class="pagehead">
         <div class="headrow">
-          <div>
+          <div class="jv-core" aria-hidden="true"></div>
+          <div class="jv-headtxt">
             <p class="eyebrow">J.A.R.V.I.S. · AI 지휘 보드</p>
             <h2 class="ptitle">자비스</h2>
           </div>
-          <button class="iconbtn" type="button" id="jvRefresh" aria-label="Slack에서 새로고침" style="margin-right:-4px">
+          <button class="hudbtn" type="button" id="jvUpdate" aria-label="Slack에서 지금 업데이트">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            업데이트
           </button>
           <button class="ghost" type="button" id="jvFullBtn" aria-label="전체화면으로 열기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -582,8 +790,8 @@ table.flow td.empty-cell{white-space:normal;text-align:left;padding:14px;color:#
           <button class="on" type="button" data-view="planned">예정 수입</button>
           <button type="button" data-view="routine-in">루틴 수입</button>
           <button type="button" data-view="dated">날짜별 지출</button>
+          <button type="button" data-view="asap">즉시 지출</button>
           <button type="button" data-view="routine-out">루틴 지출</button>
-          <button type="button" data-view="asap">바로</button>
         </div>
       </div>
 
@@ -935,9 +1143,9 @@ function layerOpen(sheetSel){
     });
     $$('.panel').forEach(function(p){ p.classList.toggle('on', p.dataset.panel === name); });
     if(!silent) $('#scroll').scrollTop = 0;
-    if(name === 'jarvis'){ renderJarvis(); if(window.jarvisLoadLive) window.jarvisLoadLive(false); }
+    if(name === 'jarvis'){ renderJarvis(); if(window.jarvisLoadLive) window.jarvisLoadLive(true); }
     if(name === 'finance'){ renderFinance(); }
-    if(name === 'today'){ renderTodos(); if(!TODO_REMOTE && connected()) loadRemoteTodos(); }
+    if(name === 'today'){ renderReminders(); renderTodos(); if(!REM_REMOTE && connected()) loadRemoteReminders(); if(!TODO_REMOTE && connected()) loadRemoteTodos(); }
   }
   $$('.tab').forEach(function(b){ b.addEventListener('click', function(){ setTab(b.dataset.tab); }); });
 
@@ -949,8 +1157,7 @@ function layerOpen(sheetSel){
   })();
 
   /* ================= 할 일 · 리마인드 ================= */
-  var TODO_KEY = 'linkers-office-todos-v1';
-  var HIDDEN_TS_KEY = 'linkers_hidden_todo_ts';
+  var TODO_KEY = 'linkers-office-todos-v1';  var HIDDEN_TS_KEY = 'linkers_hidden_todo_ts';
   var HOURLY_TAG = '[1시간 리마인드] ';
   var TODO_REMOTE = null;
   var TODO_LOADING = false;
@@ -1263,6 +1470,195 @@ function layerOpen(sheetSel){
     });
   }
 
+  /* ================= 리마인드 (#비서실-리마인드) ================= */
+  var REM_CACHE_KEY = 'linkers_office_reminders_v1';
+  var REM_HIDDEN_KEY = 'linkers_hidden_reminder_ts';
+  var REM_PREFIX_RE = /^\s*(?::pushpin:|📌)?\s*\[비서실\s*리마인드\]\s*/;
+  var REM_EMOJI = { pushpin:'📌', bell:'🔔', alarm_clock:'⏰', memo:'📝', calendar:'📅', white_check_mark:'✅', warning:'⚠️' };
+  var REM_REMOTE = null;
+  var REM_LOADING = false;
+  var REM_AT = 0;
+  var REM_NOTE_TIMER = null;
+
+  function loadRemCache(){ return lsArr(REM_CACHE_KEY); }
+  function saveRemCache(l){ lsSet(REM_CACHE_KEY, l); }
+  function loadRemHidden(){ return lsArr(REM_HIDDEN_KEY).filter(function(x){ return typeof x === 'string' && x; }); }
+  function saveRemHidden(a){ lsSet(REM_HIDDEN_KEY, a); }
+  function remClean(text){
+    var t = String(text || '').replace(REM_PREFIX_RE, '');
+    t = t.replace(/:([a-z0-9_+-]+):/g, function(m, code){ return REM_EMOJI[code] || m; });
+    return t.replace(/\s+/g, ' ').trim();
+  }
+  /* 🔔 1시간 리마인드가 건 알람용 글은 할 일 목록에 이미 있으므로 리마인드 목록에서 뺀다 */
+  function remIsAlarm(text){ return String(text || '').indexOf('(todo_ts:') !== -1; }
+  function remAll(){
+    var map = {};
+    loadRemCache().forEach(function(x){ if(x && x.ts) map[x.ts] = x; });
+    (REM_REMOTE || []).forEach(function(x){ if(x && x.ts) map[x.ts] = x; });
+    return Object.keys(map).map(function(k){ return map[k]; })
+      .filter(function(x){ return !remIsAlarm(x.text); })
+      .sort(function(a, b){ return parseFloat(b.ts) - parseFloat(a.ts); });
+  }
+  function mergeRemCache(list){
+    var map = {};
+    loadRemCache().forEach(function(x){ if(x && x.ts) map[x.ts] = x; });
+    (list || []).forEach(function(x){ if(x && x.ts) map[x.ts] = x; });
+    saveRemCache(Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(a, b){ return parseFloat(b.ts) - parseFloat(a.ts); })
+      .slice(0, 60));
+  }
+  function remWhen(at){
+    if(!at) return '';
+    var d = new Date(at);
+    if(isNaN(d.getTime())) return String(at);
+    return (d.getMonth()+1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function remSyncLine(){
+    var el = $('#remSync');
+    if(!el) return;
+    var msg;
+    if(!connected()) msg = '📴 이 기기에 모은 리마인드 · ⚙️ 연결하면 Slack #비서실-리마인드 와 맞춰져요';
+    else if(REM_LOADING) msg = '🔄 Slack #비서실-리마인드 불러오는 중…';
+    else if(REM_REMOTE) msg = '🔄 Slack #비서실-리마인드 · 최근 ' + REM_REMOTE.filter(function(x){ return !remIsAlarm(x.text); }).length + '건';
+    else msg = '📴 이 기기에 모은 기록 표시 중 · 🔄 로 다시 불러오기';
+    el.hidden = false;
+    el.className = 'syncline';
+    el.textContent = msg;
+  }
+  function remNote(kind, msg){
+    var el = $('#remSync');
+    if(!el) return;
+    clearTimeout(REM_NOTE_TIMER);
+    el.hidden = false;
+    el.className = 'syncline' + (kind === 'err' ? ' err' : '');
+    el.textContent = msg;
+    REM_NOTE_TIMER = setTimeout(function(){ remSyncLine(); }, kind === 'err' ? 12000 : 5000);
+  }
+
+  function renderReminders(){
+    var ul = $('#remList');
+    if(!ul) return;
+    var hidden = loadRemHidden();
+    var list = remAll().filter(function(x){ return hidden.indexOf(x.ts) === -1; }).slice(0, 40);
+    ul.innerHTML = '';
+    var cnt = $('#remCount');
+    if(cnt) cnt.textContent = list.length;
+
+    if(!list.length){
+      var li0 = document.createElement('li');
+      var p0 = document.createElement('p');
+      p0.className = 'empty';
+      p0.textContent = connected()
+        ? '아직 리마인드가 없어요. 위에서 리마인드를 고르고 한 줄 적으면 Slack #비서실-리마인드 에 올라가요.'
+        : '리마인드는 ⚙️ Worker를 연결하면 Slack #비서실-리마인드 에서 그대로 보여요.';
+      li0.appendChild(p0);
+      ul.appendChild(li0);
+      remSyncLine();
+      return;
+    }
+
+    list.forEach(function(r){
+      var li = document.createElement('li');
+      li.className = 'task rem';
+      li.dataset.ts = r.ts;
+      var body = document.createElement('div');
+      body.className = 'body';
+
+      var p = document.createElement('p');
+      p.className = 'clamp1';
+      p.setAttribute('role', 'button');
+      p.setAttribute('tabindex', '0');
+      p.setAttribute('aria-expanded', 'false');
+      p.title = '누르면 전체 내용이 펼쳐져요';
+      p.textContent = r.text || '(내용 없음)';
+      function flip(){
+        var open = p.classList.toggle('open');
+        p.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      p.addEventListener('click', flip);
+      p.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); }
+      });
+
+      var tags = document.createElement('div');
+      tags.className = 'tags';
+      if(r.at){
+        var tg = document.createElement('span');
+        tg.className = 'tag blue';
+        tg.textContent = remWhen(r.at);
+        tags.appendChild(tg);
+      }
+      var src = document.createElement('span');
+      src.className = 'tag';
+      src.textContent = 'Slack 리마인드';
+      tags.appendChild(src);
+
+      body.appendChild(p);
+      body.appendChild(tags);
+
+      var acts = document.createElement('div');
+      acts.className = 'acts';
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.setAttribute('aria-label', '이 기기 목록에서 지우기');
+      del.innerHTML = icon('trash');
+      del.addEventListener('click', function(){
+        if(!window.confirm('이 기기 목록에서만 지울까요?\nSlack #비서실-리마인드 의 글은 그대로 남아요.')) return;
+        var a = loadRemHidden();
+        if(a.indexOf(r.ts) === -1){ a.push(r.ts); saveRemHidden(a); }
+        REM_REMOTE = (REM_REMOTE || []).filter(function(x){ return x.ts !== r.ts; });
+        renderReminders();
+        toast('이 기기 목록에서 지웠어요');
+      });
+      acts.appendChild(del);
+
+      li.appendChild(body);
+      li.appendChild(acts);
+      ul.appendChild(li);
+    });
+    remSyncLine();
+  }
+
+  function loadRemoteReminders(){
+    var cfg = loadCfg();
+    if(!cfg.url){ REM_REMOTE = null; renderReminders(); return; }
+    if(REM_LOADING) return;
+    REM_LOADING = true;
+    $('#todoRefresh').disabled = true;
+    remSyncLine();
+    apiJson(cfg, '/status', 'GET').then(function(res){
+      REM_LOADING = false;
+      REM_AT = Date.now();
+      $('#todoRefresh').disabled = false;
+      if(res.ok && res.body && res.body.ok && Array.isArray(res.body.channels)){
+        var ch = null;
+        res.body.channels.forEach(function(c){ if(c && (c.part === 'pickle' || c.name === '#비서실-리마인드')) ch = c; });
+        if(!ch || !ch.ok){
+          REM_REMOTE = null;
+          renderReminders();
+          remNote('err', '🔔 Slack #비서실-리마인드 를 읽지 못했어요(' + ((ch && (ch.error || ch.message)) || 'no_channel') + ')');
+          return;
+        }
+        REM_REMOTE = (ch.recent || []).filter(function(m){ return m && m.ts; }).map(function(m){
+          return { ts:m.ts, at:m.at, text:remClean(m.text) };
+        });
+        mergeRemCache(REM_REMOTE);
+        renderReminders();
+      } else {
+        REM_REMOTE = null;
+        renderReminders();
+        remNote('err', 'Slack에서 리마인드를 불러오지 못했어요(' + errMsg(res) + ')');
+      }
+    }).catch(function(err){
+      REM_LOADING = false;
+      REM_AT = Date.now();
+      $('#todoRefresh').disabled = false;
+      REM_REMOTE = null;
+      renderReminders();
+      remNote('err', 'Worker에 연결하지 못했어요(' + ((err && err.message) || '네트워크') + ')');
+    });
+  }
+
   /* ---- 전담 비서 라우팅 (날짜·시간 있으면 일정·리마인드, 없으면 할 일) ---- */
   var WHEN_RE = new RegExp(
     '(오늘|내일|모레|글피|주말|이번\\s*주|다음\\s*주|이번\\s*달|다음\\s*달|'
@@ -1320,7 +1716,7 @@ function layerOpen(sheetSel){
       });
       box.appendChild(b);
     });
-    box.hidden = (CAL.cal !== 'N');
+    box.hidden = (MODE !== 'remind' || CAL.cal !== 'N');
   }
   function renderTargets(){
     $$('#qTarget button').forEach(function(b){
@@ -1378,6 +1774,12 @@ function layerOpen(sheetSel){
     return apiJson(cfg, '/command', 'POST', { channel: '비서실-리마인드', part: 'pickle', text: line, source: 'linkers-office-pwa' }).then(function(res){
       if(res.ok && res.body && res.body.ok){
         quickNote('ok', what + '로 접수 — ' + calLabel());
+        if(!toTask){
+          var fresh = [{ ts:(res.body.ts || ('local' + Date.now())), at:new Date().toISOString(), text:line }];
+          REM_REMOTE = fresh.concat(REM_REMOTE || []);
+          mergeRemCache(fresh);
+          renderReminders();
+        }
         return true;
       }
       quickNote('err', '전송 실패: ' + errMsg(res));
@@ -1421,6 +1823,38 @@ function layerOpen(sheetSel){
       return false;
     });
   }
+
+  /* ---- 입력 종류: ⏰ 리마인드 / 📝 할 일 ---- */
+  var MODE_KEY = 'linkers-office-qmode-v1';
+  var MODE = 'remind';
+  var HOURLY = false;
+  (function(){
+    var v = lsGet(MODE_KEY, '');
+    if(v === 'todo' || v === 'remind') MODE = v;
+  })();
+  function renderMode(){
+    $$('#qMode button').forEach(function(b){
+      var on = b.dataset.mode === MODE;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('#qTarget').hidden = (MODE !== 'remind');
+    if(MODE !== 'todo') HOURLY = false;
+    var hb = $('#qHourly');
+    hb.hidden = (MODE !== 'todo');
+    hb.classList.toggle('on', MODE === 'todo' && HOURLY);
+    hb.setAttribute('aria-pressed', (MODE === 'todo' && HOURLY) ? 'true' : 'false');
+    renderFolders();
+  }
+  $$('#qMode button').forEach(function(b){
+    b.addEventListener('click', function(){
+      MODE = b.dataset.mode;
+      lsSet(MODE_KEY, MODE);
+      renderMode();
+      try{ $('#qText').focus(); }catch(e){}
+    });
+  });
+  $('#qHourly').addEventListener('click', function(){ HOURLY = !HOURLY; renderMode(); });
 
   /* ---- 빠른 날짜·시간 칩: 입력창 앞머리에 끼워 넣기 ---- */
   var Q_DATE_RE = /^(오늘|내일|모레)(\s*)/;
@@ -1469,7 +1903,6 @@ function layerOpen(sheetSel){
   function syncChips(){
     var p = quickSplit($('#qText').value);
     $$('#qDate button').forEach(function(b){ b.classList.toggle('on', b.dataset.date === p.date); });
-    $$('#qTime button').forEach(function(b){ b.classList.toggle('on', b.dataset.time === p.time); });
   }
   $$('#qDate button').forEach(function(b){
     b.addEventListener('click', function(){
@@ -1480,18 +1913,6 @@ function layerOpen(sheetSel){
         return;
       }
       quickApply('date', b.dataset.date);
-    });
-  });
-  $$('#qTime button').forEach(function(b){
-    b.addEventListener('click', function(){
-      if(quickSplit($('#qText').value).time === b.dataset.time){
-        var ta = $('#qText');
-        var p = quickSplit(ta.value);
-        ta.value = (p.date ? p.date + ' ' : '') + ta.value.slice(p.tEnd).replace(/^\s+/, '');
-        autoGrow(ta); syncChips(); ta.focus();
-        return;
-      }
-      quickApply('time', b.dataset.time);
     });
   });
   $$('#qTarget button').forEach(function(b){
@@ -1514,17 +1935,23 @@ function layerOpen(sheetSel){
     if(!text){ ta.focus(); toast('내용을 적어 주세요'); return; }
     var send = $('#qSend');
     send.disabled = true;
+    var wasHourly = (MODE === 'todo' && HOURLY);
     var job;
-    if(CAL.cal === 'NT') job = sendRemind(text);
-    else if(CAL.cal === 'H' || String(CAL.cal) === 'H') job = addHourly(text);
-    else if(hasWhen(text)) job = sendRemind(text);
-    else job = addTodoRemote(text);
+    if(MODE === 'todo') job = wasHourly ? addHourly(text) : addTodoRemote(text);
+    else job = sendRemind(text);
     job.then(function(ok){
       send.disabled = false;
-      if(ok){ ta.value = ''; autoGrow(ta); syncChips(); }
+      if(ok){
+        ta.value = ''; autoGrow(ta); syncChips();
+        if(wasHourly){ HOURLY = false; renderMode(); }
+      }
     }).catch(function(){ send.disabled = false; });
   });
-  $('#todoRefresh').addEventListener('click', function(){ loadRemoteTodos(); toast('Slack에서 다시 불러왔어요'); });
+  $('#todoRefresh').addEventListener('click', function(){
+    loadRemoteReminders();
+    loadRemoteTodos();
+    toast('Slack에서 다시 불러왔어요');
+  });
 
   /* ================= 메모 ================= */
   var MEMO_KEY = 'linkers-office-memos-v1';
@@ -1550,8 +1977,22 @@ function layerOpen(sheetSel){
       var li = document.createElement('li');
       li.className = 'memo-item';
       var txt = document.createElement('div');
-      txt.className = 'memo-txt';
+      txt.className = 'memo-txt clamp1';
+      txt.setAttribute('role', 'button');
+      txt.setAttribute('tabindex', '0');
+      txt.setAttribute('aria-expanded', 'false');
+      txt.title = '누르면 전체 내용이 펼쳐져요';
       txt.textContent = m.text;
+      (function(box){
+        function flip(){
+          var open = box.classList.toggle('open');
+          box.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        box.addEventListener('click', flip);
+        box.addEventListener('keydown', function(e){
+          if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); }
+        });
+      })(txt);
       var when = document.createElement('span');
       when.className = 'when';
       when.textContent = m.updated ? ((m.at ? m.at + ' · ' : '') + '✏️ ' + m.updated + ' 수정') : (m.at || '');
@@ -1638,13 +2079,16 @@ function layerOpen(sheetSel){
   });
 
   renderTargets();
+  renderMode();
+  renderReminders();
   renderTodos();
   renderMemos();
   autoGrow($('#qText'));
-  if(connected()) loadRemoteTodos();
+  if(connected()){ loadRemoteReminders(); loadRemoteTodos(); }
 
   /* 앱으로 돌아오면 Slack 목록도 한 번 새로 (60초 간격) */
   function maybeReload(){
+    if(connected() && (Date.now() - REM_AT > 60000)) loadRemoteReminders();
     if(Date.now() - TODO_AT > 60000) loadRemoteTodos();
   }
   document.addEventListener('visibilitychange', function(){
@@ -1656,9 +2100,14 @@ function layerOpen(sheetSel){
   window.linkersToday = {
     setTab: setTab,
     renderTodos: renderTodos,
+    renderReminders: renderReminders,
+    mode: function(){ return MODE; },
     onCfgChanged: function(){
       TODO_REMOTE = null;
+      REM_REMOTE = null;
+      renderReminders();
       renderTodos();
+      loadRemoteReminders();
       loadRemoteTodos();
     }
   };
@@ -1675,9 +2124,81 @@ function layerOpen(sheetSel){
   var KEY = 'linkers_jarvis_tasks_v1';
   var LIVE_KEY = 'linkers_jarvis_live_v1';
   var EDIT_KEY = 'linkers_jarvis_live_edits_v1';
+  var SEED_DONE_KEY = 'linkers_jarvis_seed_done_v1';
   var LIVE_GAP = 60000;
   var CFG_KEY = 'linkers-office-worker-v1';
   var JV = { tasks: [], at: 0, error: '', loading: false, invites: [], loaded: false };
+
+  /* ---------- 피클이 실제로 돌리는 자동화·업무 시드 (첫 실행 때 보드에 깔고, 이후엔 내 카드처럼 고칠 수 있다) ---------- */
+  var PICKLE_SEED = [
+    { id:'pk-morning-brief', title:'매일 07:30 아침 브리핑', channel:'#비서',
+      brief:'날씨·#비서실-할일·오늘 일정을 한 번에 정리해 보낸다 (my-day-preparation)',
+      progress:'매일 07:30 · 10분 전 스캔 시작', status:'active' },
+    { id:'pk-shorts-mission', title:'08:30 유행 쇼츠·릴스 촬영 미션', channel:'#바이럴마케팅',
+      brief:'조회수가 잘 나오는 30초 이내 최신 포맷을 조사해 촬영 미션 2~3건을 기획해 올린다',
+      progress:'매일 08:30 · 이동 중 1~2분 촬영 미션', status:'active' },
+    { id:'pk-gwangjin-news', title:'08:30 광진실업 아침 기사 확인', channel:'#비서실',
+      brief:'광진실업 관련 아침 기사를 확인하고 필요한 것만 보고한다',
+      progress:'매일 08:30', status:'active' },
+    { id:'pk-dreamboat', title:'09:30·21:30 드림보트 피드백 확인', channel:'#한눈네비',
+      brief:'드림보트(dreamboat.kr)의 한눈네비·AI SPORTS 조회수·좋아요·댓글·운영팀 메일을 확인',
+      progress:'매일 09:30 · 21:30 두 번', status:'active' },
+    { id:'pk-kmong', title:'10:00 크몽 서비스 승인 확인', channel:'#비서실',
+      brief:'크몽에 올린 서비스의 승인·문의 상태를 확인해 알린다',
+      progress:'매일 10:00', status:'active' },
+    { id:'pk-coupang', title:'16:00~21:10 쿠팡파트너스 루틴', channel:'#비서실-할일',
+      brief:'오늘 [매일 MM/DD] 쿠팡파트너스 항목이 ✓ 처리되지 않았으면 1시간 간격으로 리마인드',
+      progress:'매일 16·17·18·19·20시 · 21:10', status:'active' },
+    { id:'pk-outlier', title:'21:00~23:00 Outlier Aether 루틴', channel:'#비서실-할일',
+      brief:'Outlier(app.outlier.ai, Aether $13.20/hr) 작업 시간 리마인드 · 완료 시 ✓',
+      progress:'매일 21·22·23시', status:'active' },
+    { id:'pk-office-remind-watch', title:'5분 비서실 리마인드 감시', channel:'#비서실-리마인드',
+      brief:'새 리마인드를 읽어 태그([G]·[N: 폴더]·[N-할일])에 맞춰 캘린더 등록과 정시 알람을 건다',
+      progress:'5분마다', status:'active' },
+    { id:'pk-review-room-watch', title:'5분 프로젝트 검토실 감시', channel:'#프로젝트-검토실',
+      brief:'검토실 새 글·스레드를 읽고 필요한 지시를 받아 처리 · 09:00·18:00 일일 보고',
+      progress:'5분마다 · 보고 09:00·18:00', status:'active' },
+    { id:'pk-dudu-visitors', title:'6시간 두두제나두 3채널 방문자 보고', channel:'#비서실',
+      brief:'두두제나두 A그룹 3채널 유입 대시보드와 채널 페이지의 최신 수치를 확인해 보고',
+      progress:'6시간마다', status:'active' },
+    { id:'pk-soca-tiffany', title:'1시간 쏘카·티파니 회신 감시', channel:'#비서실',
+      brief:'쏘카 손해배상·티파니 마닐라 영수증 문의 회신 메일을 확인해 알린다',
+      progress:'1시간마다 (⚖️ 쏘카 · 💎 티파니)', status:'active' },
+    { id:'pk-line-creators', title:'15분 라인 크리에이터스 인증메일 감시', channel:'#비서실',
+      brief:'라인 크리에이터스 인증 메일이 오면 바로 알린다',
+      progress:'15분마다', status:'active' },
+    { id:'pk-slack-limit', title:'1시간 Slack 무료 한도 감시', channel:'#비서실',
+      brief:'Slack 무료 플랜 한도·체험 종료 안내를 확인해 결제가 필요 없는 상태인지 점검',
+      progress:'1시간마다', status:'active' },
+    { id:'pk-hannun-seo', title:'매주 수·토 한눈네비 SEO 감시', channel:'#한눈네비',
+      brief:'한눈네비 구글 SEO 루틴 실행 직후 #한눈네비 보고글을 확인해 정리',
+      progress:'수·토 13:30 · 14:00', status:'active' },
+    { id:'pk-mom-plan', title:'2027년 엄마 요금제·부가서비스 예약', channel:'#비서실',
+      brief:'약정 종료일(부가서비스 2027-04-04 · 요금제 2027-06-04)에 맞춰 변경 절차를 챙긴다',
+      progress:'2027-04-04 부가서비스 · 2027-06-04 요금제', status:'waiting' }
+  ];
+  function ensureSeeds(){
+    var done = lsGet(SEED_DONE_KEY, null) || {};
+    var list = load();
+    var have = {};
+    list.forEach(function(t){ if(t && t.id) have[t.id] = true; });
+    var added = 0;
+    PICKLE_SEED.forEach(function(s){
+      if(have[s.id] || (done && done[s.id])) return;   /* 이미 있거나 내가 지운 카드 */
+      var t = norm({ id:s.id, ai:'pickle', title:s.title, channel:s.channel, date:todayYmd(),
+        brief:s.brief, status:s.status, progress:s.progress });
+      t.seed = true;
+      list.push(t);
+      added++;
+    });
+    if(added) save(list);
+  }
+  function markSeedRemoved(id){
+    if(String(id).indexOf('pk-') !== 0) return;
+    var done = lsGet(SEED_DONE_KEY, null) || {};
+    done[id] = true;
+    lsSet(SEED_DONE_KEY, done);
+  }
 
   var ST = {
     active:  { label:'가동중', rank:0 },
@@ -1727,7 +2248,8 @@ function layerOpen(sheetSel){
       date: /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? t.date : todayYmd(),
       brief: String(t.brief || '').trim(),
       status: ST[t.status] ? t.status : 'waiting',
-      progress: String(t.progress || '').trim()
+      progress: String(t.progress || '').trim(),
+      seed: !!t.seed
     };
   }
   function load(){ return (lsGet(KEY, []) || []).filter(Boolean).map(norm); }
@@ -1853,6 +2375,7 @@ function layerOpen(sheetSel){
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
     el.dataset.id = t.id;
+    el.dataset.ai = (AI[t.ai] ? t.ai : 'claude');
 
     var top = document.createElement('div');
     top.className = 'jv-top';
@@ -1876,7 +2399,8 @@ function layerOpen(sheetSel){
     var mt = document.createElement('div');
     mt.className = 'meta';
     var when = document.createElement('span');
-    when.textContent = t.live ? ('LIVE · ' + shortDate(t.date)) : (shortDate(t.date) + ' 지시');
+    when.textContent = t.live ? ('LIVE · ' + shortDate(t.date))
+      : (t.seed ? '🤖 자동화' : (shortDate(t.date) + ' 지시'));
     var where = document.createElement('span');
     where.className = 'where';
     var dot = document.createElement('i');
@@ -1957,7 +2481,14 @@ function layerOpen(sheetSel){
       render();
     });
   });
-  $('#jvRefresh').addEventListener('click', function(){ loadJarvis(true); });
+  $('#jvRefresh') && $('#jvRefresh').addEventListener('click', function(){ loadJarvis(true); });
+  var jvUp = $('#jvUpdate');
+  if(jvUp){
+    jvUp.addEventListener('click', function(){
+      loadJarvis(true);
+      toast('🔄 Slack에서 지금 새로 불러왔어요');
+    });
+  }
 
   /* ---------- 상세 · 편집 시트 ---------- */
   var editingId = null, formAi = 'claude', formStatus = 'waiting';
@@ -2064,6 +2595,7 @@ function layerOpen(sheetSel){
     var t = findBy(editingId);
     if(!t) return;
     if(!window.confirm('"' + t.title + '" 업무를 보드에서 지울까요?')) return;
+    markSeedRemoved(editingId);
     save(load().filter(function(x){ return x.id !== editingId; }));
     render(); closeSheet();
     toast('업무를 지웠어요');
@@ -2075,7 +2607,7 @@ function layerOpen(sheetSel){
     document.body.classList.add('jv-full');
     if(window.linkersToday) window.linkersToday.setTab('jarvis');
     $('#scroll').scrollTop = 0;
-    loadJarvis(false);
+    loadJarvis(true);
     try{
       if(!/[?&]view=jarvis/.test(location.search)) history.replaceState({ lo:'jarvis' }, '', '?view=jarvis');
     }catch(e){}
@@ -2099,16 +2631,20 @@ function layerOpen(sheetSel){
     }catch(e){ return false; }
   }
 
+  /* 앱을 열 때·탭을 옴길 때·포그라운드 복귀·focus·pageshow 마다 바로 새 로 불러온다 */
   document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState === 'visible') loadJarvis(false);
+    if(document.visibilityState === 'visible') loadJarvis(true);
   });
+  window.addEventListener('focus', function(){ loadJarvis(true); });
+  window.addEventListener('pageshow', function(){ loadJarvis(true); });
   window.addEventListener('online', function(){ loadJarvis(true); });
 
   /* 시작 */
   jvCacheLoad();
+  ensureSeeds();
   render();
-  loadJarvis(false);
-  setTimeout(function(){ loadJarvis(false); }, 1200);
+  loadJarvis(true);
+  setTimeout(function(){ loadJarvis(true); }, 1200);
   if(wantsJarvisView()){ setTimeout(openFull, 80); setTimeout(function(){ if(!isFull()) openFull(); }, 700); }
 
   window.jarvisSummary = function(){
@@ -2132,9 +2668,11 @@ function layerOpen(sheetSel){
   var PRIO_LABEL = { urgent:'긴급', first:'1순위', normal:'보통' };
   var TYPES = {
     income: [ { v:'planned', l:'예정 수입' }, { v:'routine', l:'루틴 수입' } ],
-    expense: [ { v:'dated', l:'날짜별 지출' }, { v:'routine', l:'루틴 지출' }, { v:'asap', l:'바로' } ]
+    expense: [ { v:'dated', l:'날짜별 지출' }, { v:'asap', l:'즉시 지출' }, { v:'routine', l:'루틴 지출' } ]
   };
   var ui = { kind:'income', type:'planned', prio:'normal', filter:'all', view:'planned', editId:null, flowOpen:false };
+  /* 일자별 자금 흐름에서 같은 날 안의 순서 — 수입 먼저, 지출은 날짜별 → 즉시 → 루틴 */
+  var FLOW_RANK = { planned:0, routine:0, dated:1, asap:2 };
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function startOfToday(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
@@ -2270,9 +2808,9 @@ function layerOpen(sheetSel){
   var EMPTY = {
     planned:'등록된 예정 수입이 없어요. 항목 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
     'routine-in':'등록된 루틴 수입이 없어요. 매월 같은 날 들어오는 돈을 넣어 두세요.',
-    dated:'날짜별로 나갈 돈이 없어요.',
+    dated:'날짜별 지출이 없어요.',
+    asap:'즉시 지출이 없어요. 돈이 생기면 바로 나가야 하는 돈을 넣어 두세요.',
     'routine-out':'등록된 루틴 지출이 없어요. 매월 나가는 고정비를 넣어 두면 삭제 전까지 계속 반복돼요.',
-    asap:'돈 생기면 바로 나갈 돈이 없어요.',
     done:'아직 완료한 내역이 없어요.'
   };
 
@@ -2376,6 +2914,9 @@ function layerOpen(sheetSel){
       if(a.date.getTime() !== b.date.getTime()) return a.date.getTime() - b.date.getTime();
       var ai = a.amount >= 0 ? 0 : 1, bi = b.amount >= 0 ? 0 : 1;
       if(ai !== bi) return ai - bi;
+      var ra = a.it.kind === 'expense' ? (FLOW_RANK[a.it.type] || 1) : 0;
+      var rb = b.it.kind === 'expense' ? (FLOW_RANK[b.it.type] || 1) : 0;
+      if(ra !== rb) return ra - rb;
       return a.order - b.order;
     });
     return evs;
