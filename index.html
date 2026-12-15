@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 다크 골드 보드판 · 4개 파트 진행 현황 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=43">
+<link rel="manifest" href="manifest.webmanifest?v=44">
 <meta name="theme-color" content="#0d0e11">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=43">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=43">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=43">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=44">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=44">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=44">
 <title>LINKERS 비서실</title>
 <style>
   :root{
@@ -2091,6 +2091,19 @@ html.jv-full,body.jv-full{overflow:hidden;}
 }
 .jv-toast.show{opacity:1;transform:translate(-50%,0);}
 
+/* v44: 뒤로가기 가드 안내 토스트 (안드로이드 Back 두 번 눌러 종료) */
+.nx-toast{
+  position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:96;
+  transform:translate(-50%,10px);padding:10px 16px;border-radius:14px;
+  font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:#f6e9c8;text-align:center;line-height:1.4;
+  max-width:88vw;
+  background:linear-gradient(165deg,rgba(44,38,27,.98),rgba(22,19,14,.98));
+  border:1px solid rgba(226,190,110,.55);
+  box-shadow:0 14px 30px -12px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,235,190,.14);
+  opacity:0;pointer-events:none;transition:opacity .18s ease, transform .18s ease;
+}
+.nx-toast.show{opacity:1;transform:translate(-50%,0);}
+
 /* v41: 팝업·전체화면 열림 동안 뒤 화면 스크롤 잠금 */
 html.bd-open,body.bd-open{overflow:hidden;}
 html.map-full-open,body.map-full-open{overflow:hidden;}
@@ -2101,7 +2114,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
 <div class="app">
 
   <header class="topbar">
-    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=43" alt="LINKERS" width="105" height="42"></div>
+    <div class="brand-logo"><img src="assets/linkers-logo-v38.webp?v=44" alt="LINKERS" width="105" height="42"></div>
     <div class="brand-text">
       <h1>비서실</h1>
       <p><span class="dot"></span><span class="bt">대표님 전용 비서실</span></p>
@@ -2273,7 +2286,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
       <button type="button" class="jv-full-exit" id="jvFullExit" hidden>✕ 닫기</button>
     </section>
 
-    <div class="tail">J.A.R.V.I.S. AI COMMAND BOARD · <span style="opacity:.7">v43</span></div>
+    <div class="tail">J.A.R.V.I.S. AI COMMAND BOARD · <span style="opacity:.7">v44</span></div>
 
     <!-- v42: 예전 2.5D 오피스 맵은 화면에서 내리고 DOM만 남긴다.
          (캐릭터·배지·Slack 실시간 스크립트가 이 ID들을 그대로 쓰기 때문에 지우지 않는다) -->
@@ -2690,6 +2703,7 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
   </form>
 </div>
 <div class="jv-toast" id="jvToast" role="status" aria-live="polite"></div>
+<div class="nx-toast" id="nxToast" role="status" aria-live="polite"></div>
 
 <div class="cfg-mask" id="cfgMask">
   <div class="cfg" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
@@ -7169,6 +7183,123 @@ loadLive(true);
     Object.keys(fields).forEach(function(id){var el=document.getElementById(id);if(el)localStorage.setItem(fields[id],el.value.trim());});
     document.getElementById('aiKeyNote').textContent='저장했어요. 실제 API 연결은 다음 단계에서 붙여요.';
   });
+})();
+</script>
+<script>
+/* ---------- v44: 안드로이드 뒤로가기 가드 ----------
+   폰의 Back 버튼·제스처를 눌렀을 때 앱이 바로 종료되지 않게 한다.
+     ① 모달·시트·전체화면이 열려 있으면 → 그 오버레이만 닫힌다 (히스토리 어긋남 없음)
+     ② 비서보고서가 아닌 탭에 있으면 → 비서보고서 첫 탭으로 돌아온다
+     ③ 비서보고서 루트면 → 토스트가 뜨고, 2초 안에 한 번 더 누를 때만 앱을 벗어난다
+   히스토리에는 항상 가드 엔트리 1개만 얹는다(pushState). popstate 가 오면 화면 상태를 보고
+   오버레이 하나를 닫거나 탭을 첫 화면으로 돌린 뒤 가드를 다시 얹는다. 화면의 ✕·배경 클릭으로
+   닫아도 엔트리를 되돌리지 않으므로(1개 재사용) 히스토리가 쌓이거나 어긋나지 않는다. */
+(function(){
+  var EXIT_WINDOW = 2000;      /* 두 번 눌러 종료로 인정하는 시간 */
+  var bufActive = false;       /* 지금 가드 엔트리가 얹혀 있는지 */
+  var warnedAt = 0;            /* 종료 안내 토스트를 띄운 시각 */
+  var warnTimer = null;
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function now(){ return Date.now(); }
+
+  function showToast(msg){
+    var el = $('nxToast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+  }
+
+  /* 화면에 떠 있는 오버레이 — 위에 뜬 것부터. closeBtn 은 앱이 원래 쓰는 닫기 버튼 */
+  var LAYERS = [
+    { name:'jvModal',   isOpen:function(){ var e=$('jvModal');     return !!e && e.classList.contains('show'); }, closeBtn:'jvClose' },
+    { name:'bdModal',   isOpen:function(){ var e=$('bdModal');     return !!e && e.classList.contains('show'); }, closeBtn:'bdClose' },
+    { name:'cfg',       isOpen:function(){ var e=$('cfgMask');     return !!e && e.classList.contains('show'); }, closeBtn:'cfgCancel' },
+    { name:'sheet',     isOpen:function(){ var e=$('sheet');       return !!e && e.classList.contains('show'); }, closeBtn:'sheetClose' },
+    { name:'memoSheet', isOpen:function(){ var e=$('memoSheet');   return !!e && !e.hidden; },                      closeBtn:'memoSheetClose' },
+    { name:'finSheet',  isOpen:function(){ var e=$('finSheet');    return !!e && !e.hidden; },                      closeBtn:'finSheetClose' },
+    { name:'jarvis',    isOpen:function(){ var e=$('jarvisBoard'); return !!e && e.classList.contains('is-full'); }, closeBtn:'jvFullExit' },
+    { name:'mapFull',   isOpen:function(){ var e=$('mapCard');     return !!e && e.classList.contains('is-full'); }, closeBtn:'mapExit' }
+  ];
+
+  function topLayer(){
+    for(var i = 0; i < LAYERS.length; i++){ if(LAYERS[i].isOpen()) return LAYERS[i]; }
+    return null;
+  }
+  function activeTab(){
+    var t = document.querySelector('.tab.is-active');
+    return t ? t.dataset.tab : 'map';
+  }
+  function goFirstTab(){
+    var first = document.querySelector('.tab[data-tab="map"]');
+    if(first) first.click();
+  }
+
+  /* 가드 엔트리 1개 유지 / 걷어내기 */
+  function guard(){
+    if(bufActive) return;
+    try{ history.pushState({ lo:'guard', at:now() }, ''); bufActive = true; }catch(e){}
+  }
+  function disarm(){
+    clearTimeout(warnTimer);
+    warnTimer = setTimeout(function(){ warnedAt = 0; guard(); }, EXIT_WINDOW);
+  }
+
+  function onPop(){
+    bufActive = false;                 /* 방금 가드 엔트리가 소비됨 */
+
+    var lay = topLayer();
+    if(lay){
+      warnedAt = 0; clearTimeout(warnTimer);
+      var btn = $(lay.closeBtn);
+      if(btn){ btn.click(); }          /* 앱이 쓰는 닫기 경로 그대로 — 상태 정리·포커스 복귀 포함 */
+      guard();
+      return;
+    }
+
+    if(activeTab() !== 'map'){
+      warnedAt = 0; clearTimeout(warnTimer);
+      goFirstTab();
+      guard();
+      return;
+    }
+
+    /* 비서보고서 루트 — 한 번 더 눌러야 종료 */
+    if(warnedAt && (now() - warnedAt) < EXIT_WINDOW){
+      warnedAt = 0; clearTimeout(warnTimer);
+      return;                          /* 가드를 얹지 않으므로 이번 뒤로가기는 앱을 벗어난다 */
+    }
+    warnedAt = now();
+    showToast('뒤로가기를 한 번 더 누르면 종료됩니다');
+    disarm();
+  }
+
+  /* 어떤 탭·버튼을 눌러도 가드가 비어 있으면 다시 얹는다 (모달은 항상 클릭으로 열린다) */
+  function ensureGuard(){
+    if(!bufActive && !warnedAt) guard();
+  }
+
+  try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(e){}
+
+  window.addEventListener('popstate', onPop);
+  document.addEventListener('click', ensureGuard, true);
+  document.addEventListener('touchend', ensureGuard, { capture:true, passive:true });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible') ensureGuard();
+  });
+
+  guard();
+
+  /* 점검용 */
+  window.linkersBackGuard = {
+    layers: LAYERS,
+    state: function(){ return { guard: bufActive, warned: warnedAt, tab: activeTab() }; },
+    top: function(){ var l = topLayer(); return l ? l.name : null; },
+    guard: guard
+  };
 })();
 </script>
 <script>

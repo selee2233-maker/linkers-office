@@ -1,4 +1,13 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v44: 안드로이드 뒤로가기(Back 버튼·제스처)로 앱이 바로 종료되던 문제 수정.
+        history.pushState/popstate 기반 가드 엔트리 1개를 항상 유지하고, 뒤로가기가 오면
+        화면 상태를 보고 처리한 뒤 다시 얹는다.
+        · 모달·시트·전체화면(jvModal·bdModal·⚙️cfgMask·전담비서 시트·메모 수정 시트·회계 수정 시트·
+          자비스 전체화면·오피스 전체화면)이 열려 있으면 그 오버레이만 닫힌다 — ✕·배경 클릭과 동일 경로.
+        · 비서보고서가 아닌 탭(회계업무·경영지원·업무중·직원들·AI채팅·메모)이면 비서보고서 탭으로 돌아온다.
+        · 비서보고서 루트면 '뒤로가기를 한 번 더 누르면 종료됩니다' 토스트를 띄우고,
+          2초 안에 한 번 더 눌러야 앱을 벗어난다(?view=jarvis 진입도 전체화면 닫기부터).
+        manifest·아이콘 요청 ?v=43 → ?v=44, 캐시 이름을 v44 로 올림.
    v43: J.A.R.V.I.S. 보드 실시간 자동 업데이트 — 앱을 열 때·포그라운드 복귀·탭 전환·새로고침 때
         Worker GET /jarvis 로 클로드·지피티가 일하는 7개 프로젝트 채널(#프로젝트-검토실 · #한눈네비 ·
         #집이사2 · #바이럴마케팅 · #중고딩-커피챗 · #스포츠분석앱 · #구글seo)의 최근 작업을 불러와
@@ -141,13 +150,13 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v43';
+var CACHE = 'linkers-office-v44';
 var PRECACHE = ['assets/office-v17.webp?v=17',
   'assets/crew/secretary.png?v=17', 'assets/crew/ceo.png?v=17', 'assets/crew/hq.png?v=17',
   'assets/crew/sports.png?v=17', 'assets/crew/coffee.png?v=17', 'assets/crew/viral.png?v=17',
-  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=43',
-  'icon-192.png?v=43', 'icon-512.png?v=43',
-  'icon-maskable-192.png?v=43', 'icon-maskable-512.png?v=43'];
+  'assets/crew/yt.png?v=17', 'assets/linkers-logo-v38.webp?v=44',
+  'icon-192.png?v=44', 'icon-512.png?v=44',
+  'icon-maskable-192.png?v=44', 'icon-maskable-512.png?v=44'];
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
