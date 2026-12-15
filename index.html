@@ -1962,8 +1962,9 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
   color:#8fd0e4;background:rgba(10,26,42,.9);border:1px solid rgba(0,229,255,.20);border-radius:999px;padding:3px 8px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .jv-unc-chip:active{transform:translateY(1px);}
-.jv-linkrow{margin:8px 0 0;font-size:9px;font-weight:800;}
-.jv-linkrow a{color:#9df3ff;text-decoration:none;border-bottom:1px dotted rgba(157,243,255,.5);}
+.jv-linkrow{margin:10px 0 2px;font-size:9px;font-weight:800;}
+.jv-linkrow a{display:inline-block;padding:5px 9px;border-radius:8px;color:#9df3ff;text-decoration:none;
+  background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.28);}
 html.jv-lock,body.jv-lock{overflow:hidden;}
 
 /* ---------- 전체화면 ---------- */
@@ -2676,10 +2677,10 @@ html.map-full-open,body.map-full-open{overflow:hidden;}
       <button type="button" data-st="done">✅ 완료</button>
     </div>
 
+    <p class="jv-linkrow" id="jvLinkRow" hidden><a id="jvChannelLink" href="#" target="_blank" rel="noopener noreferrer">↗ Slack 채널 열기</a></p>
+
     <label class="jv-lab" for="jvProgress">최근 진행 상황</label>
     <textarea id="jvProgress" rows="2" maxlength="300" placeholder="예: 12/11 1·2·3번 제작 완료"></textarea>
-
-    <p class="jv-linkrow" id="jvLinkRow" hidden><a id="jvChannelLink" href="#" target="_blank" rel="noopener noreferrer">↗ Slack 채널 열기</a></p>
 
     <div class="jv-modal-actions">
       <button type="submit" class="jv-save" id="jvSave">저장</button>
