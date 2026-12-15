@@ -22,8 +22,12 @@
           — 목록은 리마인드 우선(상단) → 할 일(아래), 리마인드·메모는 한 줄 말줄임(누르면 펼침)
           — 리마인드는 Worker GET /status 의 #비서실-리마인드 최근 글 + 기기 캐시(linkers_office_reminders_v1)
   · 자비스: 아이언맨 HUD 톤(시안·골드 글로우·아크 리액터·스캔라인·테크 그리드), 🔄 업데이트 버튼,
-          앱 로드·탭 전환·visibilitychange·focus·pageshow 마다 GET /jarvis 즉시 재조회, 피클 자동화 15건 시드
-  · 자금: 세그먼트 예정 수입 · 루틴 수입 · 날짜별 지출 · 즉시 지출 · 루틴 지출 (지출은 날짜별 → 즉시 → 루틴)
+          앱 로드·탭 전환·visibilitychange·focus·pageshow 마다 GET /jarvis 즉시 재조회, 피클 자동화 13건 시드
+          — 카드 삭제/숨김은 이 화면(localStorage linkers_jarvis_tasks_v1·linkers_jarvis_live_edits_v1)에서만,
+            Slack·Worker 로 POST·PUT·PATCH·DELETE 를 보내지 않음
+  · 자금: 세그먼트 예정 수입 · 루틴 수입 · 날짜별 지출 · 즉시 지출 · 루틴 지출 (지출은 날짜별 → 즉시 → 루틴),
+          상단 요약(들어올 돈·나갈 돈·순차액)은 이번 달 1일~말일 기준(이번 주 필터만 오늘부터 7일),
+          순차액 = 들어올 돈 - 나갈 돈
   · 저장 키: linkers-office-worker-v1 · linkers-office-todos-v1 · linkers_hidden_todo_ts · linkers-office-memos-v1
     linkers-office-cal-v1 · linkers-office-cal-folder-v1 · linkers-office-qmode-v1 · linkers_office_reminders_v1
     linkers_hidden_reminder_ts · linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1
@@ -303,6 +307,17 @@ table.flow tr.neg td.bal{color:var(--coral-ink)}
   padding:9px 14px;border-radius:11px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30;max-width:320px;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ================= v46.2 · 자비스 삭제/숨김은 이 화면에서만 ================= */
+.jv-note{flex:0 0 auto;margin:10px 16px 0;padding:9px 11px;border-radius:10px;font-size:10.5px;line-height:1.55;
+  font-weight:600;letter-spacing:-.1px;color:#FCD34D;background:rgba(251,191,36,.10);
+  border:1px solid rgba(251,191,36,.28)}
+.jv-note b{color:#FDE68A;font-weight:800}
+.jv-note[hidden]{display:none}
+
+/* ================= v46.2 · 자금 상단 요약 기준 기간 라벨 ================= */
+.sum .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sumInK,#sumOutK{font-size:9.5px;letter-spacing:-.2px}
 
 /* ================= v45 배포본 추가 컴포넌트 ================= */
 /* 날짜·시간 칩이 앞머리에 들어간 상태 표시 */
@@ -772,8 +787,8 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
       </div>
 
       <div class="sum" id="finSum">
-        <div><span class="k">들어올 돈</span><b class="v in num" id="sumIn">0원</b></div>
-        <div><span class="k">나갈 돈</span><b class="v out num" id="sumOut">0원</b></div>
+        <div><span class="k" id="sumInK">들어올 돈</span><b class="v in num" id="sumIn">0원</b></div>
+        <div><span class="k" id="sumOutK">나갈 돈</span><b class="v out num" id="sumOut">0원</b></div>
         <div><span class="k">순차액</span><b class="v net num" id="sumNet">0원</b></div>
       </div>
       <p class="sum-note" id="sumNote">등록된 수입·지출이 없어요</p>
@@ -888,6 +903,7 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
+    <p class="jv-note" id="jvNote" hidden></p>
     <form class="sheet-body" id="jvForm">
       <p class="sheet-msg" id="jvLinkRow" hidden><a id="jvChannelLink" href="#" target="_blank" rel="noopener noreferrer">↗ Slack 채널 열기</a></p>
       <div class="field">
@@ -932,7 +948,7 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
       </div>
     </form>
     <div class="sheet-foot">
-      <button class="btn warn" type="button" id="jvDelete" hidden>삭제</button>
+      <button class="btn warn" type="button" id="jvDelete" hidden>이 화면에서 지우기</button>
       <button class="btn pri grow" type="button" id="jvSave">저장</button>
     </div>
   </div>
@@ -964,7 +980,7 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
       </div>
       <div class="field">
         <label for="finName">항목명</label>
-        <input id="finName" type="text" maxlength="120" placeholder="예) 생계급여">
+        <input id="finName" type="text" maxlength="120" placeholder="예) 행운의 현금">
       </div>
       <div class="field">
         <label for="finAmt">금액 (원)</label>
@@ -2149,9 +2165,6 @@ function layerOpen(sheetSel){
     { id:'pk-coupang', title:'16:00~21:10 쿠팡파트너스 루틴', channel:'#비서실-할일',
       brief:'오늘 [매일 MM/DD] 쿠팡파트너스 항목이 ✓ 처리되지 않았으면 1시간 간격으로 리마인드',
       progress:'매일 16·17·18·19·20시 · 21:10', status:'active' },
-    { id:'pk-outlier', title:'21:00~23:00 Outlier Aether 루틴', channel:'#비서실-할일',
-      brief:'Outlier(app.outlier.ai, Aether $13.20/hr) 작업 시간 리마인드 · 완료 시 ✓',
-      progress:'매일 21·22·23시', status:'active' },
     { id:'pk-office-remind-watch', title:'5분 비서실 리마인드 감시', channel:'#비서실-리마인드',
       brief:'새 리마인드를 읽어 태그([G]·[N: 폴더]·[N-할일])에 맞춰 캘린더 등록과 정시 알람을 건다',
       progress:'5분마다', status:'active' },
@@ -2161,15 +2174,12 @@ function layerOpen(sheetSel){
     { id:'pk-dudu-visitors', title:'6시간 두두제나두 3채널 방문자 보고', channel:'#비서실',
       brief:'두두제나두 A그룹 3채널 유입 대시보드와 채널 페이지의 최신 수치를 확인해 보고',
       progress:'6시간마다', status:'active' },
-    { id:'pk-soca-tiffany', title:'1시간 쏘카·티파니 회신 감시', channel:'#비서실',
-      brief:'쏘카 손해배상·티파니 마닐라 영수증 문의 회신 메일을 확인해 알린다',
-      progress:'1시간마다 (⚖️ 쏘카 · 💎 티파니)', status:'active' },
-    { id:'pk-line-creators', title:'15분 라인 크리에이터스 인증메일 감시', channel:'#비서실',
-      brief:'라인 크리에이터스 인증 메일이 오면 바로 알린다',
-      progress:'15분마다', status:'active' },
-    { id:'pk-slack-limit', title:'1시간 Slack 무료 한도 감시', channel:'#비서실',
-      brief:'Slack 무료 플랜 한도·체험 종료 안내를 확인해 결제가 필요 없는 상태인지 점검',
-      progress:'1시간마다', status:'active' },
+    { id:'pk-soca-tiffany', title:'매일 10시 반 쏘카·티파니 회신 감시', channel:'#비서실',
+      brief:'쏘카 손해배상·티파니 마닐라 영수증 문의 회신 메일을 하루 한 번(오전 10시 30분) 확인해 알린다',
+      progress:'매일 10:30 (⚖️ 쏘카 · 💎 티파니)', status:'active' },
+    { id:'pk-line-creators', title:'매일 10시 라인 크리에이터스 인증메일 감시', channel:'#비서실',
+      brief:'라인 크리에이터스 인증 메일이 왔는지 하루 한 번(오전 10시) 확인해 알린다',
+      progress:'매일 10:00', status:'active' },
     { id:'pk-hannun-seo', title:'매주 수·토 한눈네비 SEO 감시', channel:'#한눈네비',
       brief:'한눈네비 구글 SEO 루틴 실행 직후 #한눈네비 보고글을 확인해 정리',
       progress:'수·토 13:30 · 14:00', status:'active' },
@@ -2177,9 +2187,38 @@ function layerOpen(sheetSel){
       brief:'약정 종료일(부가서비스 2027-04-04 · 요금제 2027-06-04)에 맞춰 변경 절차를 챙긴다',
       progress:'2027-04-04 부가서비스 · 2027-06-04 요금제', status:'waiting' }
   ];
+  /* v46.3 — 시드 정리: 없어진 자동화는 보드에서도 빼고, 일정이 바뀐 자동화는 카드도 갱신한다 (한 번만) */
+  var SEED_RETIRED = { 'pk-slack-limit':true, 'pk-outlier':true };
+  var SEED_UPDATE = {
+    'pk-line-creators': { title:'매일 10시 라인 크리에이터스 인증메일 감시', channel:'#비서실',
+      brief:'라인 크리에이터스 인증 메일이 왔는지 하루 한 번(오전 10시) 확인해 알린다', progress:'매일 10:00' },
+    'pk-soca-tiffany': { title:'매일 10시 반 쏘카·티파니 회신 감시', channel:'#비서실',
+      brief:'쏘카 손해배상·티파니 마닐라 영수증 문의 회신 메일을 하루 한 번(오전 10시 30분) 확인해 알린다',
+      progress:'매일 10:30 (⚖️ 쏘카 · 💎 티파니)' }
+  };
+  var SEED_MIG_KEY = 'linkers_jarvis_seed_mig_v1', SEED_MIG_VER = 1;
+  function migrateSeeds(list){
+    if(Number(lsGet(SEED_MIG_KEY, 0) || 0) >= SEED_MIG_VER) return false;
+    var done = lsGet(SEED_DONE_KEY, null) || {}, changed = false, out = [];
+    list.forEach(function(t){
+      if(!t || !t.id){ out.push(t); return; }
+      if(SEED_RETIRED[t.id]){ done[t.id] = true; changed = true; return; }
+      var up = SEED_UPDATE[t.id];
+      if(up && String(t.id).indexOf('pk-') === 0){
+        Object.keys(up).forEach(function(k){ if(t[k] !== up[k]){ t[k] = up[k]; changed = true; } });
+        t.updatedAt = Date.now();
+      }
+      out.push(t);
+    });
+    if(changed){ list.length = 0; out.forEach(function(x){ list.push(x); }); }
+    lsSet(SEED_DONE_KEY, done);
+    lsSet(SEED_MIG_KEY, SEED_MIG_VER);
+    return changed;
+  }
   function ensureSeeds(){
     var done = lsGet(SEED_DONE_KEY, null) || {};
     var list = load();
+    var migrated = migrateSeeds(list);
     var have = {};
     list.forEach(function(t){ if(t && t.id) have[t.id] = true; });
     var added = 0;
@@ -2191,7 +2230,7 @@ function layerOpen(sheetSel){
       list.push(t);
       added++;
     });
-    if(added) save(list);
+    if(added || migrated) save(list);
   }
   function markSeedRemoved(id){
     if(String(id).indexOf('pk-') !== 0) return;
@@ -2512,6 +2551,14 @@ function layerOpen(sheetSel){
     $('#jvBrief').value = t ? (t.brief || '') : '';
     $('#jvProgress').value = t ? (t.progress || '') : '';
     $('#jvDelete').hidden = !t;
+    /* v46.2 — 지우기·숨기기는 이 화면(localStorage)에서만. Slack·Worker로 아무 요청도 보내지 않는다 */
+    var note = $('#jvNote');
+    if(note){
+      note.hidden = !t;
+      note.innerHTML = !t ? '' : (t.live
+        ? '🛰️ <b>비서실 화면에서만</b> 숨겨져요. Slack 채널·기록과 실제 업무는 그대로이고, Slack으로 아무 명령도 보내지 않아요.'
+        : '🗑 <b>비서실 화면에서만</b> 지워져요. Slack·다른 곳의 업무에는 영향이 없고, 아무 명령도 보내지 않아요.');
+    }
     var linkRow = $('#jvLinkRow'), link = $('#jvChannelLink');
     if(t && t.live && t.channel_url){
       link.href = t.channel_url;
@@ -2584,21 +2631,21 @@ function layerOpen(sheetSel){
     if(String(editingId).indexOf('sl-') === 0){
       var lv = liveCards(), name = '이 Slack 카드';
       for(var k=0;k<lv.length;k++){ if(lv[k].id === editingId){ name = lv[k].title; break; } }
-      if(!window.confirm('"' + name + '" 카드를 보드에서 숨길까요? (Slack 채널 기록은 그대로예요)')) return;
+      if(!window.confirm('"' + name + '" 카드를 이 비서실 화면에서만 숨길까요?\nSlack 채널 기록과 실제 업무는 그대로예요.')) return;
       var edits = jvEdits();
       edits[editingId] = Object.assign({}, edits[editingId] || {}, { hidden:true });
       jvSaveEdits(edits);
       render(); closeSheet();
-      toast('이 기기 보드에서 숨겼어요');
+      toast('이 비서실 화면에서만 숨겼어요 · Slack은 그대로예요');
       return;
     }
     var t = findBy(editingId);
     if(!t) return;
-    if(!window.confirm('"' + t.title + '" 업무를 보드에서 지울까요?')) return;
+    if(!window.confirm('"' + t.title + '" 업무를 이 비서실 화면에서만 지울까요?\nSlack·다른 곳의 업무에는 영향이 없어요.')) return;
     markSeedRemoved(editingId);
     save(load().filter(function(x){ return x.id !== editingId; }));
     render(); closeSheet();
-    toast('업무를 지웠어요');
+    toast('이 비서실 화면에서만 지웠어요 · Slack은 그대로예요');
   });
 
   /* ---------- 전체화면 (?view=jarvis · #jarvis) ---------- */
@@ -2998,23 +3045,59 @@ function layerOpen(sheetSel){
     }
   }
 
-  /* ---------- 요약 ---------- */
+  /* ---------- 요약 (v46.2 — 이번 달 1일~말일 기준, `이번 주`만 오늘부터 한 주) ---------- */
+  function monthWindow(){
+    var t = startOfToday();
+    return { start: new Date(t.getFullYear(), t.getMonth(), 1),
+             end:   new Date(t.getFullYear(), t.getMonth() + 1, 0) };
+  }
+  /* 요약용 기준일 — 루틴은 이번 달 발생일(이번 달 처리한 항목도 이번 달 돈으로 센다) */
+  function sumDate(it){
+    if(!it) return null;
+    if(it.type === 'asap') return startOfToday();
+    if(it.type === 'routine'){
+      var t = startOfToday();
+      return occurrence(t.getFullYear(), t.getMonth(), routineDay(it));
+    }
+    return parseYmd(it.date);
+  }
+  function inSumPeriod(d){
+    if(!d) return false;
+    var t = startOfToday();
+    if(ui.filter === 'week'){
+      var wEnd = new Date(t.getTime() + 7 * WEEK);
+      return d.getTime() >= t.getTime() && d.getTime() <= wEnd.getTime();
+    }
+    var w = monthWindow();
+    return d.getTime() >= w.start.getTime() && d.getTime() <= w.end.getTime();
+  }
+  function sumPeriodLabel(){
+    if(ui.filter === 'week') return '이번 주';
+    return (startOfToday().getMonth() + 1) + '월';
+  }
   function renderSum(){
-    var shown = loadFin().filter(function(it){ return !it.done && passes(it); });
     var inSum = 0, outSum = 0, incN = 0, outN = 0;
-    shown.forEach(function(it){
+    loadFin().forEach(function(it){
+      if(!it || it.done) return;
+      if(it.kind !== 'income' && it.kind !== 'expense') return;
+      if(!inSumPeriod(sumDate(it))) return;
       if(it.kind === 'income'){ inSum += Number(it.amount || 0); incN++; }
-      else if(it.kind === 'expense'){ outSum += Number(it.amount || 0); outN++; }
+      else { outSum += Number(it.amount || 0); outN++; }
     });
-    var net = inSum - outSum;
+    var net = inSum - outSum, pl = sumPeriodLabel();
     $('#sumIn').textContent = wonS(inSum) + '원';
     $('#sumOut').textContent = wonS(outSum) + '원';
     $('#sumNet').textContent = (net < 0 ? '−' : '') + wonS(Math.abs(net)) + '원';
     $('#sumNet').classList.toggle('neg', net < 0);
-    var label = ui.filter === 'all' ? '전체' : (ui.filter === 'week' ? '이번 주' : '이번 달');
-    $('#sumNote').textContent = !shown.length
-      ? '등록된 수입·지출이 없어요'
-      : (label + ' 들어올 돈 ' + incN + '건 · 나갈 돈 ' + outN + '건 · ' +
+    var kIn = $('#sumInK'), kOut = $('#sumOutK');
+    if(kIn) kIn.textContent = pl + ' 들어올 돈';
+    if(kOut) kOut.textContent = pl + ' 나갈 돈';
+    var basis = ui.filter === 'week'
+      ? '이번 주(오늘부터 7일)'
+      : (startOfToday().getMonth() + 1) + '월 기준';
+    $('#sumNote').textContent = !(incN + outN)
+      ? (basis + ' 수입·지출이 없어요')
+      : (basis + ' · 들어올 돈 ' + incN + '건 · 나갈 돈 ' + outN + '건 · ' +
          (net < 0 ? wonS(-net) + '원 부족' : '여유 ' + wonS(net) + '원'));
   }
 
