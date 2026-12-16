@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 오늘 · 자비스 · 자금 3탭 미니멀 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=46.5">
+<link rel="manifest" href="manifest.webmanifest?v=46.6">
 <meta name="theme-color" content="#14161A">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=46.5">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=46.5">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=46.5">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=46.6">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=46.6">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=46.6">
 <title>LINKERS 비서실</title>
 <!--
-  LINKERS 비서실 v46.5 — 3탭(오늘 · 자비스 · 자금).
+  LINKERS 비서실 v46.6 — 3탭(오늘 · 자비스 · 자금).
   · 오늘: 시간 칩 제거, 입력 위에 ⏰ 리마인드 / 📝 할 일 선택(linkers-office-qmode-v1)
           — 리마인드는 POST /command(part pickle, [G]·[N: 폴더]·[N-할일]), 할 일은 POST /todos(🔔 1시간은 [1시간 리마인드])
           — 목록은 리마인드 우선(상단) → 할 일(아래), 리마인드·메모는 한 줄 말줄임(누르면 펼침)
@@ -33,6 +33,8 @@
           글줄을 누르면 펼침/접힘(✓·✏️·🗑 버튼은 그대로 동작, 펼친 상태는 다시 그려져도 유지)
   · v46.5: 자금 탭 수입·지출 동시 표시(수입 민트/초록 · 지출 코랄/레드 포인트),
           오늘 탭 할 일 글씨·섹션 제목·입력 선택 버튼을 티파니색(#81D8D0)으로 구분
+  · v46.6: 오늘 탭 할 일의 날짜·시간 배지를 리마인드와 같은 원래 파란색(.tag.blue var(--blue))으로 복원,
+          할 일 본문 글씨·섹션 제목·선택 버튼은 티파니색(#81D8D0) 유지(회색 태그 '기기에만'·'완료'는 기본 회색)
   · 저장 키: linkers-office-worker-v1 · linkers-office-todos-v1 · linkers_hidden_todo_ts · linkers-office-memos-v1
     linkers-office-cal-v1 · linkers-office-cal-folder-v1 · linkers-office-qmode-v1 · linkers_office_reminders_v1
     linkers_hidden_reminder_ts · linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1
@@ -679,9 +681,8 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
 .task.todo .body p{color:#81D8D0}
 .task.todo .body p.clamp1.open{color:#81D8D0}
 .task.todo .edit-ta{color:#81D8D0}
-.task.todo .tags .tag{background:rgba(129,216,208,.10);color:rgba(129,216,208,.86)}
-.task.todo .tags .tag.blue{background:rgba(129,216,208,.18);color:#81D8D0}
-.task.todo .tags .tag.amber{background:var(--amber-50);color:var(--amber)}
+/* v46.6 — 할 일 항목의 날짜·시간 배지(.tag.blue)와 회색 일반 태그(기기에만·완료)는
+   v46.5 이전 기본 스타일(var(--blue) / rgba(255,255,255,.06) 회색) 그대로 둔다. */
 
 </style>
 </head>
@@ -1385,7 +1386,8 @@ function layerOpen(sheetSel){
       tags.className = 'tags';
       if(t.at){
         var tg = document.createElement('span');
-        tg.className = 'tag';
+        /* v46.6 — 날짜·시간 배지는 리마인드와 같은 원래 파란색(.tag.blue) */
+        tg.className = 'tag blue';
         tg.textContent = todoWhen(t.at);
         tags.appendChild(tg);
       }
