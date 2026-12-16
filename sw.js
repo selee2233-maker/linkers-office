@@ -1,4 +1,7 @@
 /* LINKERS 비서실 — 최소 서비스 워커 (설치 가능 조건 + 오프라인 시 마지막 응답)
+   v46.5: 자금 탭 수입·지출 두 섹션 동시 표시(유형 배지·+ 추가·완료 내역 별도 목록),
+        오늘 탭 할 일 글씨·제목·선택 버튼 티파니색(#81D8D0). manifest·아이콘·폰트 요청 ?v=46.5,
+        캐시 이름을 linkers-office-v465 로 올림.
    v46: 오늘·자비스·자금 3탭 개편.
         · 오늘: 입력 카드의 시간 칩(09·12·14·18·20)을 없애고, 입력 위에 ⏰ 리마인드 / 📝 할 일 선택을 둔다.
           고른 쪽으로 전송 — 리마인드는 POST /command(part pickle, [G]·[N: 폴더]·[N-할일]),
@@ -174,12 +177,12 @@
         localStorage 키 linkers_finance_v1 구조 유지. manifest·아이콘 요청 ?v=33 → ?v=34, 캐시 이름을 v34 로 올림.
    v12: 앱 아이콘 교체 + 오피스 맵 2048 HD, 지도 핀치 확대·캐릭터 토글.
    v11: 아이콘 이중 테두리 제거 — 매트 블랙 풀블리드 + 크림 창·스타버스트 60% 중앙 배치. */
-var CACHE = 'linkers-office-v46';
-var PRECACHE = ['assets/linkers-wordmark.png?v=46',
-  'assets/fonts/Pretendard-Regular.woff2?v=46', 'assets/fonts/Pretendard-Medium.woff2?v=46',
-  'assets/fonts/Pretendard-SemiBold.woff2?v=46', 'assets/fonts/Pretendard-Bold.woff2?v=46',
-  'icon-192.png?v=46', 'icon-512.png?v=46',
-  'icon-maskable-192.png?v=46', 'icon-maskable-512.png?v=46',
+var CACHE = 'linkers-office-v465';
+var PRECACHE = ['assets/linkers-wordmark.png?v=46.5',
+  'assets/fonts/Pretendard-Regular.woff2?v=46.5', 'assets/fonts/Pretendard-Medium.woff2?v=46.5',
+  'assets/fonts/Pretendard-SemiBold.woff2?v=46.5', 'assets/fonts/Pretendard-Bold.woff2?v=46.5',
+  'icon-192.png?v=46.5', 'icon-512.png?v=46.5',
+  'icon-maskable-192.png?v=46.5', 'icon-maskable-512.png?v=46.5',
   './'];
 
 self.addEventListener('install', function (event) {

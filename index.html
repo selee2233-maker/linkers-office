@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="LINKERS 비서실 — 오늘 · 자비스 · 자금 3탭 미니멀 대시보드">
-<link rel="manifest" href="manifest.webmanifest?v=46">
+<link rel="manifest" href="manifest.webmanifest?v=46.5">
 <meta name="theme-color" content="#14161A">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="비서실">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=46">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=46">
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=46">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=46.5">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=46.5">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=46.5">
 <title>LINKERS 비서실</title>
 <!--
-  LINKERS 비서실 v46 — 3탭(오늘 · 자비스 · 자금).
+  LINKERS 비서실 v46.5 — 3탭(오늘 · 자비스 · 자금).
   · 오늘: 시간 칩 제거, 입력 위에 ⏰ 리마인드 / 📝 할 일 선택(linkers-office-qmode-v1)
           — 리마인드는 POST /command(part pickle, [G]·[N: 폴더]·[N-할일]), 할 일은 POST /todos(🔔 1시간은 [1시간 리마인드])
           — 목록은 리마인드 우선(상단) → 할 일(아래), 리마인드·메모는 한 줄 말줄임(누르면 펼침)
@@ -25,11 +25,14 @@
           앱 로드·탭 전환·visibilitychange·focus·pageshow 마다 GET /jarvis 즉시 재조회, 피클 자동화 13건 시드
           — 카드 삭제/숨김은 이 화면(localStorage linkers_jarvis_tasks_v1·linkers_jarvis_live_edits_v1)에서만,
             Slack·Worker 로 POST·PUT·PATCH·DELETE 를 보내지 않음
-  · 자금: 세그먼트 예정 수입 · 루틴 수입 · 날짜별 지출 · 즉시 지출 · 루틴 지출 (지출은 날짜별 → 즉시 → 루틴),
-          상단 요약(들어올 돈·나갈 돈·순차액)은 이번 달 1일~말일 기준(이번 주 필터만 오늘부터 7일),
-          순차액 = 들어올 돈 - 나갈 돈
+  · 자금: 상단에 **수입 섹션(전체·예정 수입·루틴 수입) → 지출 섹션(전체·날짜별·즉시·루틴 지출)** 을 나란히 렌더링,
+          각 항목 .meta 에 유형 배지(예정 수입/루틴 수입/날짜별 지출/즉시 지출/루틴 지출)를 붙여 구분,
+          섹션 헤더에 건수와 `+ 추가`(수입/지출 kind 로 시트 열림), 완료 내역은 별도 토글 목록(#finDoneList),
+          상단 요약(들어올 돈·나갈 돈·순차액)은 이번 달 1일~말일 기준(이번 주 필터만 오늘부터 7일), 순차액 = 들어올 돈 - 나갈 돈
   · v46.4: 오늘 탭 `할 일` 목록도 리마인드·메모처럼 첫 줄 말줄임(.clamp1)으로 두고,
           글줄을 누르면 펼침/접힘(✓·✏️·🗑 버튼은 그대로 동작, 펼친 상태는 다시 그려져도 유지)
+  · v46.5: 자금 탭 수입·지출 동시 표시(수입 민트/초록 · 지출 코랄/레드 포인트),
+          오늘 탭 할 일 글씨·섹션 제목·입력 선택 버튼을 티파니색(#81D8D0)으로 구분
   · 저장 키: linkers-office-worker-v1 · linkers-office-todos-v1 · linkers_hidden_todo_ts · linkers-office-memos-v1
     linkers-office-cal-v1 · linkers-office-cal-folder-v1 · linkers-office-qmode-v1 · linkers_office_reminders_v1
     linkers_hidden_reminder_ts · linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1
@@ -635,6 +638,51 @@ body.jv-full #jvFullExit{height:29px;padding:0 9px;font-size:10px;font-weight:90
   box-shadow:0 10px 20px -10px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.7)}
 body.jv-full #jvFullExit svg{width:12px;height:12px}
 
+/* ================= v46.5 · 자금: 수입·지출 두 섹션 동시 표시 ================= */
+.finsec{margin-top:16px}
+.finsec-head{display:flex;align-items:center;gap:6px;margin:0 3px 8px}
+.finsec-head h3{margin:0;font-size:13.5px;font-weight:700;letter-spacing:-.35px}
+.finsec-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.finsec-in .finsec-dot{background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.finsec-out .finsec-dot{background:var(--coral);box-shadow:0 0 0 3px rgba(248,113,113,.15)}
+.finsec-in .finsec-head h3{color:#6EE7B7}
+.finsec-out .finsec-head h3{color:#FCA5A5}
+.finsec-count{font-size:11.5px;font-weight:600;color:var(--ink-4)}
+.finsec-in .finsec-count{color:rgba(110,231,183,.62)}
+.finsec-out .finsec-count{color:rgba(252,165,165,.62)}
+.finsec-add{margin-left:auto;flex:0 0 auto;height:27px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.02);font-size:11px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.finsec-in .finsec-add{color:#6EE7B7;border-color:rgba(52,211,153,.32);background:rgba(52,211,153,.08)}
+.finsec-out .finsec-add{color:#FCA5A5;border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.08)}
+.finsec-add:active{transform:scale(.98)}
+.finsec .seg{margin-top:0}
+.finsec .seg-in button.on{background:rgba(52,211,153,.16);color:#6EE7B7}
+.finsec .seg-out button.on{background:rgba(248,113,113,.16);color:#FCA5A5}
+.finsec .finlist{margin-top:8px}
+.finsec-in .list.finlist{border-color:rgba(52,211,153,.15)}
+.finsec-out .list.finlist{border-color:rgba(248,113,113,.13)}
+.tag.type{font-weight:700}
+.tag.tin{background:rgba(52,211,153,.14);color:#6EE7B7}
+.tag.tout{background:rgba(248,113,113,.14);color:#FCA5A5}
+#finDoneList{margin-top:8px}
+#finDoneList[hidden]{display:none}
+.finsec + .fin-toggle{margin-top:14px}
+
+/* ================= v46.5 · 오늘: 리마인드 vs 할 일 색 구분 (할 일 = 티파니 #81D8D0) ================= */
+:root{--tiffany:#81D8D0;--tiffany-50:rgba(129,216,208,.14);--tiffany-line:rgba(129,216,208,.42)}
+.mode[data-mode="todo"]{color:#81D8D0;border-color:rgba(129,216,208,.24)}
+.mode[data-mode="todo"] svg{opacity:.9}
+.mode[data-mode="todo"].on{background:var(--tiffany-50);border-color:var(--tiffany-line);color:#81D8D0}
+.mode[data-mode="todo"].on svg{opacity:1}
+.sec-todo h3{color:#81D8D0}
+.sec-todo .count{color:rgba(129,216,208,.62)}
+.task.todo .body p{color:#81D8D0}
+.task.todo .body p.clamp1.open{color:#81D8D0}
+.task.todo .edit-ta{color:#81D8D0}
+.task.todo .tags .tag{background:rgba(129,216,208,.10);color:rgba(129,216,208,.86)}
+.task.todo .tags .tag.blue{background:rgba(129,216,208,.18);color:#81D8D0}
+.task.todo .tags .tag.amber{background:var(--amber-50);color:var(--amber)}
+
 </style>
 </head>
 <body>
@@ -700,7 +748,7 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
         <p class="syncline" id="qNote" hidden></p>
       </form>
 
-      <div class="sec">
+      <div class="sec sec-rem">
         <h3>리마인드</h3>
         <span class="count" id="remCount">0</span>
         <div class="right">
@@ -714,7 +762,7 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
       <ul class="list" id="remList"></ul>
       <p class="syncline" id="remSync"></p>
 
-      <div class="sec">
+      <div class="sec sec-todo">
         <h3>할 일</h3>
         <span class="count" id="todoCount">0</span>
       </div>
@@ -802,22 +850,43 @@ body.jv-full #jvFullExit svg{width:12px;height:12px}
         <button class="fchip sm" type="button" data-filter="month">이번 달</button>
       </div>
 
-      <div class="seg-scroll">
-        <div class="seg" id="finSeg" role="tablist" aria-label="자금 항목 구분">
-          <button class="on" type="button" data-view="planned">예정 수입</button>
-          <button type="button" data-view="routine-in">루틴 수입</button>
-          <button type="button" data-view="dated">날짜별 지출</button>
-          <button type="button" data-view="asap">즉시 지출</button>
-          <button type="button" data-view="routine-out">루틴 지출</button>
+      <section class="finsec finsec-in" id="finSecIn" aria-label="수입">
+        <div class="finsec-head">
+          <span class="finsec-dot" aria-hidden="true"></span>
+          <h3>수입</h3>
+          <span class="finsec-count" id="finInCount">0건</span>
+          <button class="finsec-add" type="button" id="finAddIn" data-kind="income" aria-label="수입 추가">+ 추가</button>
         </div>
-      </div>
+        <div class="seg-scroll">
+          <div class="seg seg-in" id="finSegIn" role="tablist" aria-label="수입 구분">
+            <button class="on" type="button" data-kind="income" data-view="all">전체</button>
+            <button type="button" data-kind="income" data-view="planned">예정 수입</button>
+            <button type="button" data-kind="income" data-view="routine">루틴 수입</button>
+          </div>
+        </div>
+        <ul class="list finlist" id="finListIn"></ul>
+      </section>
 
-      <ul class="list finlist" id="finList"></ul>
-      <button class="fin-toggle" type="button" id="finDoneToggle">완료 내역</button>
-      <button class="fin-add" type="button" id="finAdd">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        항목 추가
-      </button>
+      <section class="finsec finsec-out" id="finSecOut" aria-label="지출">
+        <div class="finsec-head">
+          <span class="finsec-dot" aria-hidden="true"></span>
+          <h3>지출</h3>
+          <span class="finsec-count" id="finOutCount">0건</span>
+          <button class="finsec-add" type="button" id="finAddOut" data-kind="expense" aria-label="지출 추가">+ 추가</button>
+        </div>
+        <div class="seg-scroll">
+          <div class="seg seg-out" id="finSegOut" role="tablist" aria-label="지출 구분">
+            <button class="on" type="button" data-kind="expense" data-view="all">전체</button>
+            <button type="button" data-kind="expense" data-view="dated">날짜별 지출</button>
+            <button type="button" data-kind="expense" data-view="asap">즉시 지출</button>
+            <button type="button" data-kind="expense" data-view="routine">루틴 지출</button>
+          </div>
+        </div>
+        <ul class="list finlist" id="finListOut"></ul>
+      </section>
+
+      <button class="fin-toggle" type="button" id="finDoneToggle" aria-expanded="false" aria-controls="finDoneList">완료 내역</button>
+      <ul class="list finlist" id="finDoneList" hidden></ul>
 
       <div class="card flowcard">
         <div class="flowhead">
@@ -1278,7 +1347,7 @@ function layerOpen(sheetSel){
 
     list.forEach(function(t){
       var li = document.createElement('li');
-      li.className = 'task' + (t.done ? ' done' : '');
+      li.className = 'task todo' + (t.done ? ' done' : '');
       li.dataset.key = t.key;
 
       var body = document.createElement('div');
@@ -2740,7 +2809,7 @@ function layerOpen(sheetSel){
     income: [ { v:'planned', l:'예정 수입' }, { v:'routine', l:'루틴 수입' } ],
     expense: [ { v:'dated', l:'날짜별 지출' }, { v:'asap', l:'즉시 지출' }, { v:'routine', l:'루틴 지출' } ]
   };
-  var ui = { kind:'income', type:'planned', prio:'normal', filter:'all', view:'planned', editId:null, flowOpen:false };
+  var ui = { kind:'income', type:'planned', prio:'normal', filter:'all', viewIn:'all', viewOut:'all', doneOpen:false, editId:null, flowOpen:false };
   /* 일자별 자금 흐름에서 같은 날 안의 순서 — 수입 먼저, 지출은 날짜별 → 즉시 → 루틴 */
   var FLOW_RANK = { planned:0, routine:0, dated:1, asap:2 };
 
@@ -2863,26 +2932,57 @@ function layerOpen(sheetSel){
   }
 
   /* ---------- 목록 ---------- */
-  function itemsFor(view){
-    var all = loadFin().filter(function(it){ return passes(it) || it.done; });
-    if(view === 'done') return loadFin().filter(function(it){ return it.done; })
+  /* v46.5 — 수입·지출을 한 화면에 두 섹션으로 나란히 보여 준다.
+     · 수입: 전체(예정 + 루틴, 날짜순) | 예정 수입 | 루틴 수입
+     · 지출: 전체(날짜별 → 즉시 → 루틴) | 날짜별 지출 | 즉시 지출 | 루틴 지출 */
+  function typeLabel(it){
+    if(it.kind === 'income') return it.type === 'planned' ? '예정 수입' : '루틴 수입';
+    if(it.type === 'dated') return '날짜별 지출';
+    if(it.type === 'asap') return '즉시 지출';
+    return '루틴 지출';
+  }
+  function liveOf(kind){
+    return loadFin().filter(function(it){ return it && it.kind === kind && !it.done && passes(it); });
+  }
+  function incomeItems(){
+    var live = liveOf('income');
+    if(ui.viewIn === 'planned') return live.filter(function(it){ return it.type === 'planned'; }).sort(byDue);
+    if(ui.viewIn === 'routine') return live.filter(function(it){ return it.type === 'routine'; }).sort(byDue);
+    return live.filter(function(it){ return it.type === 'planned' || it.type === 'routine'; }).sort(byDue);
+  }
+  function expenseItems(){
+    var live = liveOf('expense');
+    function pick(type, cmp){ return live.filter(function(it){ return it.type === type; }).sort(cmp); }
+    if(ui.viewOut === 'dated') return pick('dated', byDue);
+    if(ui.viewOut === 'asap') return pick('asap', byPrio);
+    if(ui.viewOut === 'routine') return pick('routine', byDue);
+    return [].concat(pick('dated', byDue), pick('asap', byPrio), pick('routine', byDue));
+  }
+  function doneItems(){
+    return loadFin().filter(function(it){ return it && it.done; })
       .sort(function(a,b){ return (b.doneSort || b.createdAt || 0) - (a.doneSort || a.createdAt || 0); });
-    var live = all.filter(function(it){ return !it.done; });
-    if(view === 'planned') return live.filter(function(it){ return it.kind === 'income' && it.type === 'planned'; }).sort(byDue);
-    if(view === 'routine-in') return live.filter(function(it){ return it.kind === 'income' && it.type === 'routine'; }).sort(byDue);
-    if(view === 'dated') return live.filter(function(it){ return it.kind === 'expense' && it.type === 'dated'; }).sort(byDue);
-    if(view === 'routine-out') return live.filter(function(it){ return it.kind === 'expense' && it.type === 'routine'; }).sort(byDue);
-    if(view === 'asap') return live.filter(function(it){ return it.kind === 'expense' && it.type === 'asap'; }).sort(byPrio);
-    return [];
   }
   var EMPTY = {
-    planned:'등록된 예정 수입이 없어요. 항목 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
-    'routine-in':'등록된 루틴 수입이 없어요. 매월 같은 날 들어오는 돈을 넣어 두세요.',
-    dated:'날짜별 지출이 없어요.',
+    inAll:'등록된 수입이 없어요. + 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
+    inPlanned:'등록된 예정 수입이 없어요. + 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
+    inRoutine:'등록된 루틴 수입이 없어요. 매월 같은 날 들어오는 돈을 넣어 두세요.',
+    outAll:'등록된 지출이 없어요. + 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
+    dated:'날짜별 지출이 없어요. + 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
     asap:'즉시 지출이 없어요. 돈이 생기면 바로 나가야 하는 돈을 넣어 두세요.',
-    'routine-out':'등록된 루틴 지출이 없어요. 매월 나가는 고정비를 넣어 두면 삭제 전까지 계속 반복돼요.',
+    outRoutine:'등록된 루틴 지출이 없어요. 매월 나가는 고정비를 넣어 두면 삭제 전까지 계속 반복돼요.',
     done:'아직 완료한 내역이 없어요.'
   };
+  function emptyTextFor(section){
+    if(section === 'income'){
+      if(ui.viewIn === 'planned') return EMPTY.inPlanned;
+      if(ui.viewIn === 'routine') return EMPTY.inRoutine;
+      return EMPTY.inAll;
+    }
+    if(ui.viewOut === 'dated') return EMPTY.dated;
+    if(ui.viewOut === 'asap') return EMPTY.asap;
+    if(ui.viewOut === 'routine') return EMPTY.outRoutine;
+    return EMPTY.outAll;
+  }
 
   function row(it, opts){
     opts = opts || {};
@@ -2894,8 +2994,9 @@ function layerOpen(sheetSel){
     var p = el('p', null, it.title || '(제목 없음)');
     body.appendChild(p);
     var meta = el('div', 'meta');
-    if(it.type === 'routine') meta.appendChild(el('span', 'tag blue', '루틴'));
-    else if(it.type === 'asap') meta.appendChild(el('span', 'tag amber', PRIO_LABEL[it.priority] || '보통'));
+    /* v46.5 — 어떤 수입/지출인지 바로 구분되는 유형 배지 */
+    meta.appendChild(el('span', 'tag type ' + (it.kind === 'income' ? 'tin' : 'tout'), typeLabel(it)));
+    if(it.type === 'asap') meta.appendChild(el('span', 'tag amber', PRIO_LABEL[it.priority] || '보통'));
     if(it.type !== 'asap'){
       var due = dueOf(it);
       meta.appendChild(el('span', 'tag', dateLabel(it, due)));
@@ -2937,19 +3038,38 @@ function layerOpen(sheetSel){
     return li;
   }
 
-  function renderList(){
-    var ul = $('#finList');
+  function renderSection(section){
+    var isIn = section === 'income';
+    var ul = isIn ? $('#finListIn') : $('#finListOut');
+    var cnt = isIn ? $('#finInCount') : $('#finOutCount');
+    if(!ul) return;
+    var items = isIn ? incomeItems() : expenseItems();
     ul.innerHTML = '';
-    var items = itemsFor(ui.view);
+    if(cnt) cnt.textContent = items.length + '건';
     if(!items.length){
       var li0 = el('li', 'fin');
       var b0 = el('div', 'body');
-      b0.appendChild(el('p', 'empty', EMPTY[ui.view] || '항목이 없어요.'));
+      b0.appendChild(el('p', 'empty', emptyTextFor(section)));
       li0.appendChild(b0);
       ul.appendChild(li0);
       return;
     }
-    items.forEach(function(it){ ul.appendChild(row(it, ui.view === 'done' ? { done:true } : null)); });
+    items.forEach(function(it){ ul.appendChild(row(it, null)); });
+  }
+  function renderDoneList(){
+    var ul = $('#finDoneList');
+    if(!ul) return;
+    var items = doneItems();
+    ul.innerHTML = '';
+    if(!items.length){
+      var li0 = el('li', 'fin');
+      var b0 = el('div', 'body');
+      b0.appendChild(el('p', 'empty', EMPTY.done));
+      li0.appendChild(b0);
+      ul.appendChild(li0);
+      return;
+    }
+    items.forEach(function(it){ ul.appendChild(row(it, { done:true })); });
   }
 
   /* ---------- 일자별 자금 흐름 ---------- */
@@ -3125,34 +3245,43 @@ function layerOpen(sheetSel){
   }
 
   function renderSegs(){
-    $$('#finSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.view === ui.view); });
-    var dt = $('#finDoneToggle');
+    $$('#finSegIn button').forEach(function(b){ b.classList.toggle('on', b.dataset.view === ui.viewIn); });
+    $$('#finSegOut button').forEach(function(b){ b.classList.toggle('on', b.dataset.view === ui.viewOut); });
+    var dt = $('#finDoneToggle'), dl = $('#finDoneList');
     if(dt){
-      var doneN = loadFin().filter(function(it){ return it.done; }).length;
-      dt.classList.toggle('on', ui.view === 'done');
-      dt.textContent = ui.view === 'done' ? '완료 내역 닫기' : ('완료 내역 ' + doneN + '건');
+      var doneN = doneItems().length;
+      dt.classList.toggle('on', ui.doneOpen);
+      dt.setAttribute('aria-expanded', ui.doneOpen ? 'true' : 'false');
+      dt.textContent = ui.doneOpen ? '완료 내역 닫기' : ('완료 내역 ' + doneN + '건');
     }
+    if(dl) dl.hidden = !ui.doneOpen;
     $$('[data-filter]').forEach(function(b){ b.classList.toggle('on', b.dataset.filter === ui.filter); });
   }
 
   function renderFinance(){
     renderSegs();
     renderSum();
-    renderList();
+    renderSection('income');
+    renderSection('expense');
+    renderDoneList();
     renderFlow();
   }
   window.linkersFinance = { render: renderFinance };
   window.renderFinance = renderFinance;
 
-  $$('#finSeg button').forEach(function(b){
-    b.addEventListener('click', function(){ ui.view = b.dataset.view; renderFinance(); });
+  $$('#finSegIn button').forEach(function(b){
+    b.addEventListener('click', function(){ ui.viewIn = b.dataset.view; renderFinance(); });
+  });
+  $$('#finSegOut button').forEach(function(b){
+    b.addEventListener('click', function(){ ui.viewOut = b.dataset.view; renderFinance(); });
   });
   $$('[data-filter]').forEach(function(b){
     b.addEventListener('click', function(){ ui.filter = b.dataset.filter; renderFinance(); });
   });
-  $('#finAdd').addEventListener('click', function(){ openForm(null); });
+  $('#finAddIn').addEventListener('click', function(){ openForm(null, 'income'); });
+  $('#finAddOut').addEventListener('click', function(){ openForm(null, 'expense'); });
   $('#finDoneToggle').addEventListener('click', function(){
-    ui.view = (ui.view === 'done') ? 'planned' : 'done';
+    ui.doneOpen = !ui.doneOpen;
     renderFinance();
   });
 
@@ -3186,12 +3315,12 @@ function layerOpen(sheetSel){
     m.className = 'sheet-msg' + (isErr ? ' err' : '');
   }
 
-  function openForm(id){
+  function openForm(id, kind){
     var it = id ? loadFin().filter(function(x){ return x.id === id; })[0] : null;
     if(id && !it) return;
     ui.editId = it ? it.id : null;
-    ui.kind = it ? it.kind : 'expense';
-    ui.type = it ? it.type : 'dated';
+    ui.kind = it ? it.kind : (kind === 'income' ? 'income' : 'expense');
+    ui.type = it ? it.type : TYPES[ui.kind][0].v;
     ui.prio = (it && it.priority) || 'normal';
     $('#finSheetTitle').textContent = it ? '✏️ 항목 수정' : '＋ 자금 항목';
     $('#finSheetSub').textContent = it ? ('"' + (it.title || '이 항목') + '" 수정 중') : '수입·지출을 넣어 두면 날짜별로 계산해 드려요';
