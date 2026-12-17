@@ -35,6 +35,8 @@
           오늘 탭 할 일 글씨·섹션 제목·입력 선택 버튼을 티파니색(#81D8D0)으로 구분
   · v46.6: 오늘 탭 할 일의 날짜·시간 배지를 리마인드와 같은 원래 파란색(.tag.blue var(--blue))으로 복원,
           할 일 본문 글씨·섹션 제목·선택 버튼은 티파니색(#81D8D0) 유지(회색 태그 '기기에만'·'완료'는 기본 회색)
+  · v46.7: (1) 하단 3탭(.tabbar) position:fixed 고정 및 뒤로가기 가드 안정화로 뒤로가기 시 메뉴탭 사라짐 방지
+          (2) 자금 루틴 수입/지출 체크 시 이번 달 목록·상단 요약에서 즉시 제외하고, 다음 달 1일에 다시 표시
   · 저장 키: linkers-office-worker-v1 · linkers-office-todos-v1 · linkers_hidden_todo_ts · linkers-office-memos-v1
     linkers-office-cal-v1 · linkers-office-cal-folder-v1 · linkers-office-qmode-v1 · linkers_office_reminders_v1
     linkers_hidden_reminder_ts · linkers_jarvis_tasks_v1 · linkers_jarvis_live_v1 · linkers_jarvis_live_edits_v1
@@ -77,7 +79,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.26);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:'Pretendard','Noto Sans CJK KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
@@ -92,7 +94,7 @@ svg{display:block}
 .num{font-variant-numeric:tabular-nums}
 
 /* ---------- 앱 골격 ---------- */
-.app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto;max-width:520px;margin:0 auto;background:var(--bg)}
+.app{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;max-width:520px;margin:0 auto;background:var(--bg)}
 
 /* ---------- 상단 바 ---------- */
 .appbar{
@@ -108,7 +110,7 @@ svg{display:block}
 .gear svg{width:21px;height:21px}
 
 /* ---------- 스크롤 영역 ---------- */
-.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .scroll::-webkit-scrollbar{display:none}
 .panel{display:none;padding:4px 16px 26px}
 .panel.on{display:block}
@@ -296,6 +298,7 @@ table.flow tr.neg td.bal{color:var(--coral-ink)}
 
 /* ---------- 하단 탭 ---------- */
 .tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
   background:rgba(20,22,26,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);
   padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));max-width:520px;width:100%;margin:0 auto;
@@ -2749,9 +2752,6 @@ function layerOpen(sheetSel){
     if(window.linkersToday) window.linkersToday.setTab('jarvis');
     $('#scroll').scrollTop = 0;
     loadJarvis(true);
-    try{
-      if(!/[?&]view=jarvis/.test(location.search)) history.replaceState({ lo:'jarvis' }, '', '?view=jarvis');
-    }catch(e){}
   }
   function closeFull(){
     if(!isFull()) return;
@@ -2944,7 +2944,7 @@ function layerOpen(sheetSel){
     return '루틴 지출';
   }
   function liveOf(kind){
-    return loadFin().filter(function(it){ return it && it.kind === kind && !it.done && passes(it); });
+    return loadFin().filter(function(it){ return it && it.kind === kind && !it.done && !routineProcessed(it) && passes(it); });
   }
   function incomeItems(){
     var live = liveOf('income');
@@ -2961,8 +2961,8 @@ function layerOpen(sheetSel){
     return [].concat(pick('dated', byDue), pick('asap', byPrio), pick('routine', byDue));
   }
   function doneItems(){
-    return loadFin().filter(function(it){ return it && it.done; })
-      .sort(function(a,b){ return (b.doneSort || b.createdAt || 0) - (a.doneSort || a.createdAt || 0); });
+    return loadFin().filter(function(it){ return it && (it.done || routineProcessed(it)); })
+      .sort(function(a,b){ return (b.doneSort || b.updatedAt || b.createdAt || 0) - (a.doneSort || a.updatedAt || a.createdAt || 0); });
   }
   var EMPTY = {
     inAll:'등록된 수입이 없어요. + 추가로 넣어 두면 날짜별 자금 흐름에 바로 반영돼요.',
@@ -3006,7 +3006,8 @@ function layerOpen(sheetSel){
       if(dd && !opts.done) meta.appendChild(el('span', 'tag ' + dd.cls, dd.text));
     }
     if(processed) meta.appendChild(el('span', 'tag', '이번 달 처리'));
-    if(opts.done && it.doneAt) meta.appendChild(el('span', 'tag', '완료 ' + it.doneAt));
+    if(opts.done && it.type === 'routine' && it.lastPaidAt) meta.appendChild(el('span', 'tag', '이번 달 처리 ' + it.lastPaidAt));
+    else if(opts.done && it.doneAt) meta.appendChild(el('span', 'tag', '완료 ' + it.doneAt));
     if(it.memo) meta.appendChild(el('span', 'tag', it.memo));
     body.appendChild(meta);
 
@@ -3223,7 +3224,7 @@ function layerOpen(sheetSel){
   function renderSum(){
     var inSum = 0, outSum = 0, incN = 0, outN = 0;
     loadFin().forEach(function(it){
-      if(!it || it.done) return;
+      if(!it || it.done || routineProcessed(it)) return;
       if(it.kind !== 'income' && it.kind !== 'expense') return;
       if(!inSumPeriod(sumDate(it))) return;
       if(it.kind === 'income'){ inSum += Number(it.amount || 0); incN++; }
@@ -3413,7 +3414,7 @@ function layerOpen(sheetSel){
     if(!hit) return;
     saveFin(list);
     renderFinance();
-    toast('이번 달 처리했어요 · 다음은 ' + mdText(routineDue(hit)) + '에 다시 떠요');
+    toast('이번 달 처리했어요 · 다음 달 1일에 다시 보여요');
   }
   function undoRoutine(id){
     var list = loadFin(), hit = null;
@@ -3428,7 +3429,10 @@ function layerOpen(sheetSel){
   }
   function setDone(id, done){
     var it = loadFin().filter(function(x){ return x.id === id; })[0];
-    if(it && it.type === 'routine' && done){ markRoutine(id); return; }
+    if(it && it.type === 'routine'){
+      if(done) markRoutine(id); else undoRoutine(id);
+      return;
+    }
     saveFin(loadFin().map(function(x){
       if(x.id !== id) return x;
       x.done = !!done;
@@ -3588,10 +3592,12 @@ function layerOpen(sheetSel){
     }
     if(activeTab() !== 'today'){
       warnedAt = 0; clearTimeout(warnTimer);
+      document.body.classList.remove('jv-full');
       goFirstTab();
       guard();
       return;
     }
+    document.body.classList.remove('jv-full');
     if(warnedAt && (now() - warnedAt) < EXIT_WINDOW){
       warnedAt = 0; clearTimeout(warnTimer);
       return;
